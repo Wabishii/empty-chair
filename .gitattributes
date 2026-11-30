@@ -1,0 +1,20 @@
+# 统一换行
+* text=auto
+
+# Unity 场景 / 预制体 / 资源文件标为二进制
+# 原因：Unity YAML 的 GUID 引用在文本合并时极易损坏，
+#      冲突时应当用 JSON 重新生成场景，而不是手动合并。
+*.unity   binary
+*.prefab  binary
+*.asset   binary
+*.mat     binary
+*.scenetemplate binary
+
+# 文本文件统一 LF
+*.cs      text eol=lf
+*.json    text eol=lf
+*.md      text eol=lf
+*.py      text eol=lf
+
+# Git 语言统计
+*.cs      linguist-language=C#
