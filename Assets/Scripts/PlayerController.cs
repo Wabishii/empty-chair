@@ -1,0 +1,178 @@
+using UnityEngine;
+
+/// <summary>
+/// 主角移动控制：走路 / 跑步 / 跳跃 / 冲刺 / 攀爬
+/// 挂在 Player 根节点上（需要 Rigidbody2D + BoxCollider2D）
+/// 攀爬要求墙体在 Layer 8（User Layer 0）
+/// </summary>
+[RequireComponent(typeof(Rigidbody2D))]
+public class PlayerController : MonoBehaviour
+{
+    public enum State { Idle, Walk, Run, Jump, Fall, Dash, Climb }
+
+    [Header("移动")]
+    public float moveSpeed = 4.5f;
+    public float accel = 45f;
+    public float airControl = 0.55f;
+    public float walkThreshold = 2.6f;    // 低于此速度算走路
+
+    [Header("跳跃")]
+    public float jumpVelocity = 11f;
+    public float gravityScale = 3f;
+    public float fallMultiplier = 1.35f;
+    public float coyoteTime = 0.10f;
+    public float jumpBuffer = 0.10f;
+
+    [Header("冲刺")]
+    public float dashSpeed = 12f;
+    public float dashTime = 0.18f;
+    public float dashCooldown = 0.55f;
+
+    [Header("攀爬")]
+    public float climbSpeed = 2.4f;
+    public LayerMask wallMask = 1 << 8;   // Layer 8 = 墙
+    public float wallCheckDist = 0.34f;
+
+    [Header("地面检测")]
+    public Transform groundCheck;
+    public float groundRadius = 0.12f;
+    public LayerMask groundMask = ~(1 << 8);
+
+    [HideInInspector] public State state = State.Idle;
+    [HideInInspector] public Vector2 velocity;
+    [HideInInspector] public int facing = 1;
+
+    Rigidbody2D rb;
+    float coyote, buffer, dashTimer, dashCd;
+    float inputH, inputV;
+
+    public bool Grounded =>
+        groundCheck != null && Physics2D.OverlapCircle(groundCheck.position, groundRadius, groundMask);
+
+    public bool OnWall
+    {
+        get
+        {
+            var hit = Physics2D.Raycast(transform.position + Vector3.up * 0.7f,
+                                        Vector2.right * facing, wallCheckDist, wallMask);
+            return hit.collider != null;
+        }
+    }
+
+    void Awake()
+    {
+        rb = GetComponent<Rigidbody2D>();
+        rb.freezeRotation = true;
+        rb.gravityScale = gravityScale;
+    }
+
+    void Update()
+    {
+        inputH = 0f;
+        if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) inputH -= 1f;
+        if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) inputH += 1f;
+
+        inputV = 0f;
+        if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) inputV += 1f;
+        if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) inputV -= 1f;
+
+        if (inputH != 0 && state != State.Climb) facing = inputH > 0 ? 1 : -1;
+
+        if (Input.GetKeyDown(KeyCode.Space)) buffer = jumpBuffer;
+        buffer -= Time.deltaTime;
+
+        dashCd -= Time.deltaTime;
+        if ((Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift))
+            && dashCd <= 0f && state != State.Climb)
+        {
+            dashTimer = dashTime;
+            dashCd = dashCooldown;
+        }
+
+        // ---------- 攀爬 ----------
+        if (state == State.Climb)
+        {
+            if (Input.GetKeyDown(KeyCode.Space))            // 跳离墙
+            {
+                state = State.Jump;
+                rb.gravityScale = gravityScale;
+                rb.velocity = new Vector2(-facing * 3.5f, jumpVelocity * 0.9f);
+                return;
+            }
+            if (!OnWall)                                     // 没墙了就掉下去
+            {
+                state = State.Fall;
+                rb.gravityScale = gravityScale;
+                return;
+            }
+            if (Mathf.Abs(inputV) < 0.1f && Mathf.Abs(inputH) < 0.1f)
+            {
+                rb.velocity = Vector2.zero;                  // 挂在墙上
+                state = State.Climb;
+                return;
+            }
+            rb.gravityScale = 0f;
+            rb.velocity = new Vector2(0f, inputV * climbSpeed);
+            velocity = rb.velocity;
+            state = State.Climb;
+            return;
+        }
+
+        // 进入攀爬：贴墙 + 按上/下
+        if (OnWall && Mathf.Abs(inputV) > 0.1f && dashTimer <= 0f)
+        {
+            state = State.Climb;
+            rb.gravityScale = 0f;
+            rb.velocity = new Vector2(0f, inputV * climbSpeed);
+            return;
+        }
+
+        rb.gravityScale = gravityScale;
+
+        // ---------- 水平速度 ----------
+        float target = inputH * moveSpeed;
+        if (dashTimer > 0f) target = facing * dashSpeed;
+
+        float a = accel * (Grounded ? 1f : airControl);
+        float vx = Mathf.MoveTowards(rb.velocity.x, target, a * Time.deltaTime);
+        rb.velocity = new Vector2(vx, rb.velocity.y);
+
+        // ---------- 跳跃 ----------
+        bool g = Grounded;
+        if (g) coyote = coyoteTime; else coyote -= Time.deltaTime;
+
+        if (buffer > 0f && coyote > 0f)
+        {
+            rb.velocity = new Vector2(rb.velocity.x, jumpVelocity);
+            buffer = 0f; coyote = 0f;
+        }
+        if (rb.velocity.y < 0f)
+            rb.velocity += Vector2.up * Physics2D.gravity.y * (fallMultiplier - 1f) * Time.deltaTime;
+
+        // ---------- 状态机 ----------
+        dashTimer -= Time.deltaTime;
+        if (dashTimer > 0f) state = State.Dash;
+        else if (!g) state = rb.velocity.y > 0.1f ? State.Jump : State.Fall;
+        else
+        {
+            float ax = Mathf.Abs(rb.velocity.x);
+            if (ax < 0.25f) state = State.Idle;
+            else if (ax < walkThreshold) state = State.Walk;
+            else state = State.Run;
+        }
+
+        velocity = rb.velocity;
+    }
+
+    void OnDrawGizmosSelected()
+    {
+        if (groundCheck != null)
+        {
+            Gizmos.color = Color.yellow;
+            Gizmos.DrawWireSphere(groundCheck.position, groundRadius);
+        }
+        Gizmos.color = Color.cyan;
+        Gizmos.DrawLine(transform.position + Vector3.up * 0.7f,
+                        transform.position + Vector3.up * 0.7f + Vector3.right * facing * wallCheckDist);
+    }
+}
