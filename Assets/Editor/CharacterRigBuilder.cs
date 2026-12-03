@@ -35,6 +35,8 @@ namespace EmptyChair.EditorTools
         [Serializable] public class PartRec { public string name; public int x0, y0, x1, y1; }
         [Serializable] public class LayoutRec { public int[] canvas; public PartRec[] parts; }
 
+        [System.Serializable] public class WalkInfo { public int frames; public int w; public int h; public float ppu; public float footPad; }
+
         static LayoutRec _data;
         static readonly Dictionary<Transform, Vector3> _abs = new Dictionary<Transform, Vector3>();
         static float _cx, _bot;
@@ -152,6 +154,11 @@ namespace EmptyChair.EditorTools
                 idleGo.transform.localPosition = new Vector3(0f, 0.9f, 0f);  // 脚底对齐原点
             }
             else Debug.LogWarning("[Rig] 未找到 character_idle.png，待机将直接显示骨骼");
+
+            // ---------- 逐帧动画（绿幕视频转出来的序列帧） ----------
+            GameObject walkGo = BuildFrameVisual(actor.transform, "Assets/Art/Characters/WalkFrames", "walk_", "walk_info.json", 12f, 25);
+            GameObject runGo  = BuildFrameVisual(actor.transform, "Assets/Art/Characters/RunFrames",  "run_",  "run_info.json",  20f, 26);
+            if (walkGo == null && runGo == null) Debug.LogWarning("[Rig] 未找到逐帧动画素材");
 
             // ---------- 控制脚本 ----------
             var pctrl = player.AddComponent<PlayerController>();
@@ -292,7 +299,15 @@ namespace EmptyChair.EditorTools
             var sw = player.AddComponent<VisualSwitcher>();
             sw.pc = pctrl;
             sw.idleVisual = idleSp != null ? idleGo : null;
-            sw.moveRig = hip.gameObject;
+            sw.walkAnim = walkGo != null ? walkGo.GetComponent<SpriteFrameAnimator>() : null;
+            sw.runAnim  = runGo  != null ? runGo.GetComponent<SpriteFrameAnimator>()  : null;
+
+            // 已有逐帧动画 → 删除废弃的分件骨骼，避免任何情况下露出旧形象
+            if ((walkGo != null || runGo != null) && hip != null)
+            {
+                UnityEngine.Object.DestroyImmediate(hip.gameObject);
+                Debug.Log("[Rig] 已有逐帧动画，已移除废弃的分件骨骼");
+            }
 
             var sc = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
             EditorSceneManager.SaveScene(sc, ScenePath);
@@ -367,6 +382,46 @@ namespace EmptyChair.EditorTools
             if (sh == null) sh = Shader.Find("Sprites/Default");
             _unlit = new Material(sh) { name = "CharacterUnlit" };
             return _unlit;
+        }
+
+        /// <summary>加载某个目录下的 frame_XX.png 序列，生成一个逐帧动画对象</summary>
+        static GameObject BuildFrameVisual(Transform parent, string folder, string prefix,
+                                           string infoFile, float fps, int order)
+        {
+            if (!AssetDatabase.IsValidFolder(folder)) return null;
+            var list = new System.Collections.Generic.List<Sprite>();
+            for (int i = 0; i < 60; i++)
+            {
+                var sp = AssetDatabase.LoadAssetAtPath<Sprite>($"{folder}/{prefix}{i:00}.png");
+                if (sp == null) break;
+                list.Add(sp);
+            }
+            if (list.Count < 2) return null;
+
+            float footPad = 0f;
+            var infoPath = $"{folder}/{infoFile}";
+            if (File.Exists(infoPath))
+            {
+                var wi = JsonUtility.FromJson<WalkInfo>(File.ReadAllText(infoPath));
+                footPad = wi.footPad;
+            }
+
+            var go = new GameObject(folder.Contains("Run") ? "RunVisual" : "WalkVisual");
+            go.transform.SetParent(parent, false);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = list[0];
+            sr.sortingOrder = order;
+            sr.sharedMaterial = UnlitMat();
+            float spH = list[0].rect.height / list[0].pixelsPerUnit;
+            float k = 1.8f / spH;
+            go.transform.localScale = Vector3.one * k;
+            go.transform.localPosition = new Vector3(0f, 0.9f - footPad * k, 0f);
+            var fa = go.AddComponent<SpriteFrameAnimator>();
+            fa.sr = sr;
+            fa.frames = list.ToArray();
+            fa.fps = fps;
+            Debug.Log($"[Rig] {go.name}: {list.Count} 帧");
+            return go;
         }
 
         static Sprite _sq;

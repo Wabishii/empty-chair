@@ -38,7 +38,9 @@ namespace EmptyChair.EditorTools
 
                 ti.textureType = TextureImporterType.Sprite;
                 ti.spriteImportMode = SpriteImportMode.Single;
-                if (path.StartsWith("Assets/Art/Characters/SideParts")) ti.spritePixelsPerUnit = ppuSide;
+                if (path.StartsWith("Assets/Art/Characters/WalkFrames") ||
+                    path.StartsWith("Assets/Art/Characters/RunFrames")) ti.spritePixelsPerUnit = 200f;
+                else if (path.StartsWith("Assets/Art/Characters/SideParts")) ti.spritePixelsPerUnit = ppuSide;
                 else if (path.StartsWith("Assets/Art/Characters/Parts")) ti.spritePixelsPerUnit = ppuFront;
                 else ti.spritePixelsPerUnit = 100f;
                 ti.filterMode = FilterMode.Bilinear;      // 平涂手绘不要用 Point
