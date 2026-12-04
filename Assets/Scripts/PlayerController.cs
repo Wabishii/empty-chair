@@ -23,6 +23,11 @@ public class PlayerController : MonoBehaviour
     public float coyoteTime = 0.10f;
     public float jumpBuffer = 0.10f;
 
+    [Header("二段跳")]
+    public int maxJumps = 2;
+    public float doubleJumpVelocity = 9.5f;
+    [HideInInspector] public bool jumpedAir;   // 本次滞空是否用过二段跳
+
     [Header("冲刺")]
     public float dashSpeed = 12f;
     public float dashTime = 0.18f;
@@ -44,6 +49,7 @@ public class PlayerController : MonoBehaviour
 
     Rigidbody2D rb;
     float coyote, buffer, dashTimer, dashCd;
+    int jumpsLeft;
     float inputH, inputV;
 
     public bool Grounded =>
@@ -137,14 +143,33 @@ public class PlayerController : MonoBehaviour
         float vx = Mathf.MoveTowards(rb.velocity.x, target, a * Time.deltaTime);
         rb.velocity = new Vector2(vx, rb.velocity.y);
 
-        // ---------- 跳跃 ----------
+        // ---------- 跳跃（含二段跳） ----------
         bool g = Grounded;
-        if (g) coyote = coyoteTime; else coyote -= Time.deltaTime;
-
-        if (buffer > 0f && coyote > 0f)
+        if (g)
         {
-            rb.velocity = new Vector2(rb.velocity.x, jumpVelocity);
-            buffer = 0f; coyote = 0f;
+            coyote = coyoteTime;
+            jumpsLeft = maxJumps;          // 落地恢复跳跃次数
+        }
+        else coyote -= Time.deltaTime;
+
+        if (buffer > 0f)
+        {
+            if (g || coyote > 0f)
+            {
+                // 第一段：地面起跳
+                rb.velocity = new Vector2(rb.velocity.x, jumpVelocity);
+                jumpsLeft = maxJumps - 1;
+                buffer = 0f; coyote = 0f;
+                jumpedAir = false;
+            }
+            else if (jumpsLeft > 0)
+            {
+                // 第二段：空中再跳
+                rb.velocity = new Vector2(rb.velocity.x, doubleJumpVelocity);
+                jumpsLeft--;
+                buffer = 0f;
+                jumpedAir = true;          // 给动画/特效留的标记
+            }
         }
         if (rb.velocity.y < 0f)
             rb.velocity += Vector2.up * Physics2D.gravity.y * (fallMultiplier - 1f) * Time.deltaTime;

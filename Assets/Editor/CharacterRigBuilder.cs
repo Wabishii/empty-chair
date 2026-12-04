@@ -185,58 +185,57 @@ namespace EmptyChair.EditorTools
             anim.ankleL = anim.kneeL != null ? anim.kneeL.Find("AnkleL") : null;
             anim.ankleR = anim.kneeR != null ? anim.kneeR.Find("AnkleR") : null;
 
-            // ---------- 背幕 ----------
-            var bgGo = new GameObject("Backdrop");
-            float bgCenter = 272.7f;   // 相机居中高度，下面按实际算
-            var bgSp = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Act1/Backdrop/bg_act1_backstage.png");
-            if (bgSp != null)
-            {
-                var bsr = bgGo.AddComponent<SpriteRenderer>();
-                bsr.sprite = bgSp;
-                bsr.sortingOrder = -100;
-
-                // 等比缩放到 1920×1080 对应的 19.2×10.8 单位
-                float spW = bgSp.rect.width / bgSp.pixelsPerUnit;
-                float spH = bgSp.rect.height / bgSp.pixelsPerUnit;
-                float k = 19.2f / spW;
-                bgGo.transform.localScale = new Vector3(k, k, 1f);
-
-                // 实测：追光在地面的光斑中心，距背幕底 20.9%
-                float bgH = spH * k;                       // 10.8
-                const float floorFrac = 0.1906f;
-                float floorFromBottom = bgH * floorFrac;
-                float bottom = 270f - floorFromBottom;
-                bgCenter = bottom + bgH * 0.5f;
-                bgGo.transform.position = new Vector3(960f, bgCenter, 0f);
-                bgGo.AddComponent<BackdropAlign>();
-                Debug.Log($"[Rig] 背幕对齐：光斑中心 y=270（距底 {floorFrac:P1}）" +
-                          $"，背幕底 {bottom:F2}，中心 {bgCenter:F2}，高 {bgH:F2}");
-            }
-            else Debug.LogWarning("[Rig] 背幕载入失败");
+            // ---------- 背幕（可多张，各自对齐光斑） ----------
+            float bgCenter = BuildBackdrop(960f,  "Assets/Art/Act1/Backdrop/bg_act1_backstage.png", 0.1906f);
+            BuildBackdrop(979.2f, "Assets/Art/Act1/Backdrop/bg_act1_curtain.png",   0.2078f);
 
             // ---------- 地面（只留碰撞，不显示） ----------
             var ground = new GameObject("Ground");
-            ground.transform.position = new Vector3(960f, 269.5f, 0f);
+            ground.transform.position = new Vector3(985f, 269.5f, 0f);
             var gbox = ground.AddComponent<BoxCollider2D>();
-            gbox.size = new Vector2(60f, 1f);
+            gbox.size = new Vector2(120f, 1f);
 
             // 地面不显示（用背幕画出来的地板），只保留碰撞
 
-            // ---------- 可攀爬的墙 ----------
-            var wall = new GameObject("Wall_ClimbTest");
-            wall.layer = 8;
-            wall.transform.position = new Vector3(968f, 272.5f, 0f);
-            var wcol = wall.AddComponent<BoxCollider2D>();
-            wcol.size = new Vector2(0.7f, 6f);
-            var wsr = wall.AddComponent<SpriteRenderer>();
-            var wSp = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Platforms/Placeholder/plat_floor_mid.png");
-            if (wSp != null)
+            // ---------- 跳跃测试台阶（用木箱实物） ----------
+            var crateSp = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/prop_crate.png");
+            if (crateSp != null)
             {
-                wsr.sprite = wSp;
-                wsr.drawMode = SpriteDrawMode.Tiled;
-                wsr.size = new Vector2(0.7f, 6f);
+                float crateW = crateSp.rect.width / crateSp.pixelsPerUnit;
+                float crateH = crateSp.rect.height / crateSp.pixelsPerUnit;
+                // (中心x, 顶面世界y, 木箱个数, tintR, tintG, tintB)
+                // 四档：轻松 80 / 中等 150 / 极限 190 / 不可能 230
+                // 后台区（x<969）偏冷，给木箱打冷 tint；幕布区保持原色
+                float[,] steps = {
+                    { 963f, 270.8f, 3f, 0.88f, 0.98f, 1.18f },
+                    { 966f, 272.3f, 3f, 0.88f, 0.98f, 1.18f },
+                    { 969f, 274.2f, 3f, 1.00f, 1.00f, 1.00f },
+                    { 972f, 276.5f, 3f, 1.00f, 1.00f, 1.00f },
+                };
+                for (int i = 0; i < steps.GetLength(0); i++)
+                {
+                    float cx = steps[i, 0], topY = steps[i, 1];
+                    int count = (int)steps[i, 2];
+                    float totalW = crateW * count;
+                    var root = new GameObject($"TestStep_{i + 1}");
+                    root.transform.position = new Vector3(cx, topY - crateH * 0.5f, 0f);
+                    for (int c = 0; c < count; c++)
+                    {
+                        var go = new GameObject("crate_" + c);
+                        go.transform.SetParent(root.transform, false);
+                        go.transform.localPosition = new Vector3(-totalW * 0.5f + crateW * (c + 0.5f), 0f, 0f);
+                        var sr = go.AddComponent<SpriteRenderer>();
+                        sr.sprite = crateSp;
+                        sr.sortingOrder = 10;
+                        sr.sharedMaterial = UnlitMat();
+                        sr.color = new Color(steps[i, 3], steps[i, 4], steps[i, 5], 1f);
+                    }
+                    var bx = root.AddComponent<BoxCollider2D>();
+                    bx.size = new Vector2(totalW * 0.95f, crateH);
+                    Debug.Log($"[Rig] 测试台阶{i + 1}: x={cx} 顶面y={topY} 高出地面 {(topY - 270f) * 100f:F0}px  宽 {totalW:F2}  tint=({steps[i,3]:F2},{steps[i,4]:F2},{steps[i,5]:F2})");
+                }
             }
-            wsr.sortingOrder = -5;
+            else Debug.LogWarning("[Rig] 未找到 prop_crate.png");
 
             // ---------- 相机 ----------
             var cam = Camera.main;
@@ -422,6 +421,32 @@ namespace EmptyChair.EditorTools
             fa.fps = fps;
             Debug.Log($"[Rig] {go.name}: {list.Count} 帧");
             return go;
+        }
+
+        /// <summary>造一张背幕，把它的地面光斑中心对齐到世界 y=270</summary>
+        static float BuildBackdrop(float centerX, string path, float floorFrac)
+        {
+            var go = new GameObject(System.IO.Path.GetFileNameWithoutExtension(path));
+            var sp = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            if (sp == null) { Debug.LogWarning("[Rig] 背幕载入失败: " + path); return 273f; }
+
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sp;
+            sr.sortingOrder = -100;
+
+            float spW = sp.rect.width / sp.pixelsPerUnit;
+            float spH = sp.rect.height / sp.pixelsPerUnit;
+            float k = 19.2f / spW;                       // 统一宽度 19.2 单位
+            go.transform.localScale = new Vector3(k, k, 1f);
+
+            float bgH = spH * k;
+            float bottom = 270f - bgH * floorFrac;       // 光斑落在 y=270
+            float centerY = bottom + bgH * 0.5f;
+            go.transform.position = new Vector3(centerX, centerY, 0f);
+            go.AddComponent<BackdropAlign>();
+            Debug.Log($"[Rig] 背幕 {System.IO.Path.GetFileNameWithoutExtension(path)}: " +
+                      $"底 {bottom:F2} 中心 {centerY:F2} 高 {bgH:F2} 光斑距底 {floorFrac:P1}");
+            return centerY;
         }
 
         static Sprite _sq;
