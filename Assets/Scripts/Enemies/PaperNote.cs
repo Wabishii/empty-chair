@@ -1,0 +1,153 @@
+using UnityEngine;
+
+/// <summary>
+/// 节目单：纸人扔出来的抛物线投掷物。
+/// 落地后停留几秒再消失；碰到玩家造成伤害并消失。
+/// 不需要预制体——Spawn() 会自己造一个白纸片。
+/// </summary>
+public class PaperNote : MonoBehaviour
+{
+    public int damage = 1;
+    public float gravity = 18f;
+    public float lifeAfterLand = 3f;
+
+    Vector2 vel;
+    bool landed;
+    float timer;
+    SpriteRenderer sr;
+    static Sprite _paperSprite;
+
+    /// <summary>生成一张节目单</summary>
+    public static PaperNote Spawn(Vector3 pos, Vector2 velocity, float gravity, int damage, Sprite sprite = null)
+    {
+        var go = new GameObject("PaperNote");
+        go.transform.position = pos;
+
+        var srr = go.AddComponent<SpriteRenderer>();
+        if (sprite != null)
+        {
+            // 用美术给的节目单贴图，按宽度缩到 0.6 世界单位
+            srr.sprite = sprite;
+            float sw = sprite.bounds.size.x;
+            go.transform.localScale = Vector3.one * (sw > 0.001f ? 0.6f / sw : 0.5f);
+        }
+        else
+        {
+            // 没配图就用程序生成的白纸片
+            srr.sprite = PaperSprite();
+            go.transform.localScale = new Vector3(0.55f, 0.4f, 1f);
+        }
+        srr.color = Color.white;
+        srr.sortingOrder = 12;
+
+        var note = go.AddComponent<PaperNote>();
+        note.vel = velocity;
+        note.gravity = gravity;
+        note.damage = damage;
+        return note;
+    }
+
+    static Sprite PaperSprite()
+    {
+        if (_paperSprite != null) return _paperSprite;
+        var tex = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+        tex.SetPixel(0, 0, Color.white);
+        tex.Apply();
+        _paperSprite = Sprite.Create(tex, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f), 1f);
+        _paperSprite.hideFlags = HideFlags.HideAndDontSave;
+        return _paperSprite;
+    }
+
+    void Awake()
+    {
+        sr = GetComponent<SpriteRenderer>();
+    }
+
+    void Update()
+    {
+        timer += Time.deltaTime;
+
+        if (!landed)
+        {
+            vel.y -= gravity * Time.deltaTime;
+            transform.position += (Vector3)(vel * Time.deltaTime);
+            transform.Rotate(0f, 0f, -420f * Time.deltaTime);
+
+            // 命中：用 OverlapCircleAll 逐个看，不能用 OverlapCircle
+            // —— OverlapCircle 只返回"碰到的第一个"，经常是我方 Trigger 或地面，永远轮不到玩家。
+            // 这里直接找实现了 IDamageable 的物体，不依赖标签，也不在乎碰撞体挂在哪一层。
+            var hits = Physics2D.OverlapCircleAll(transform.position, 0.4f);
+            for (int i = 0; i < hits.Length; i++)
+            {
+                var h = hits[i];
+                if (h == null) continue;
+
+                var dmg = h.GetComponentInParent<IDamageable>();
+                if (dmg == null) continue;
+
+                dmg.TakeDamage(damage, transform.position);
+                Destroy(gameObject);
+                return;
+            }
+
+            // 落地：只认实体碰撞体
+            // 注意：纸人自己的碰撞体是 Trigger，而 Physics2D 默认会命中 Trigger，
+            // 所以这里必须过滤掉 Trigger 和玩家，否则纸片一出生就被判定"已落地"，原地不动。
+            if (Grounded())
+            {
+                landed = true;
+                timer = 0f;
+                transform.rotation = Quaternion.Euler(0f, 0f, Random.Range(-20f, 20f));
+            }
+        }
+        else
+        {
+            // 落地后淡出
+            float a = 1f - Mathf.Clamp01(timer / lifeAfterLand);
+            sr.color = new Color(sr.color.r, sr.color.g, sr.color.b, a);
+            if (timer >= lifeAfterLand) Destroy(gameObject);
+        }
+
+        // 飞出画面外就销毁
+        if (Mathf.Abs(transform.position.x) > 500f || transform.position.y < -50f) Destroy(gameObject);
+    }
+
+    bool Grounded()
+    {
+        var hits = Physics2D.RaycastAll(transform.position, Vector2.down, 0.3f);
+        for (int i = 0; i < hits.Length; i++)
+        {
+            var c = hits[i].collider;
+            if (c == null) continue;
+            if (c.isTrigger) continue;              // 跳过所有触发器（纸人自己、机关区）
+            if (c.CompareTag("Player")) continue;   // 跳过玩家
+            return true;
+        }
+        return false;
+    }
+}
+
+/// <summary>死亡时散落的纸片，纯程序化，不占美术。</summary>
+public class PaperScrap : MonoBehaviour
+{
+    public Vector2 velocity;
+    public float spin;
+    float life = 2.2f;
+    SpriteRenderer sr;
+
+    void Awake() { sr = GetComponent<SpriteRenderer>(); }
+
+    void Update()
+    {
+        life -= Time.deltaTime;
+        velocity.y -= 22f * Time.deltaTime;
+        transform.position += (Vector3)(velocity * Time.deltaTime);
+        transform.Rotate(0f, 0f, spin * Time.deltaTime);
+
+        if (life < 0.6f && sr != null)
+            sr.color = new Color(sr.color.r, sr.color.g, sr.color.b, Mathf.Clamp01(life / 0.6f));
+
+        if (life <= 0f) Destroy(gameObject);
+    }
+}
+
