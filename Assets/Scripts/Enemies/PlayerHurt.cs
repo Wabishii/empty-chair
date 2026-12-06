@@ -31,6 +31,10 @@ public class PlayerHurt : MonoBehaviour, IDamageable
         {
             float dir = Mathf.Sign(transform.position.x - fromPosition.x);
             rb.velocity = new Vector2(dir * knockback, Mathf.Max(rb.velocity.y, 3f));
+
+            // 让 PlayerController 进入受击硬直，否则击退会被它每帧的速度控制抹掉
+            var pc = GetComponent<PlayerController>();
+            if (pc != null) pc.HurtLock(0.20f);
         }
 
         Debug.Log("[PlayerHurt] 受到 " + amount + " 点伤害，剩余 " + Mathf.Max(hp, 0));

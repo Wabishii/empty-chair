@@ -20,6 +20,14 @@ public class SpriteFrameAnimator : MonoBehaviour
         if (frames != null && frames.Length > 0 && sr != null) sr.sprite = frames[0];
     }
 
+    // 每次被 VisualSwitcher 重新启用时，从第一帧开始播
+    void OnEnable()
+    {
+        idx = 0; t = 0f;
+        if (sr == null) sr = GetComponent<SpriteRenderer>();
+        if (frames != null && frames.Length > 0 && sr != null) sr.sprite = frames[0];
+    }
+
     void Update()
     {
         if (frames == null || frames.Length < 2) return;
