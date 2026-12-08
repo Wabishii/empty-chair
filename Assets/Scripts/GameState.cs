@@ -1,0 +1,56 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// 极简存档：记录拾取过的物品。用 PlayerPrefs，够用且不依赖文件系统。
+/// </summary>
+public static class GameState
+{
+    const string KeyItems = "ec_items";
+
+    static HashSet<string> items;
+    static bool loaded;
+
+    static void Load()
+    {
+        if (loaded) return;
+        loaded = true;
+        items = new HashSet<string>();
+        string raw = PlayerPrefs.GetString(KeyItems, "");
+        if (!string.IsNullOrEmpty(raw))
+            foreach (var s in raw.Split(','))
+                if (!string.IsNullOrEmpty(s)) items.Add(s);
+    }
+
+    public static bool HasItem(string id)
+    {
+        Load();
+        return items.Contains(id);
+    }
+
+    public static bool AddItem(string id)
+    {
+        Load();
+        if (!items.Add(id)) return false;
+        PlayerPrefs.SetString(KeyItems, string.Join(",", items));
+        PlayerPrefs.Save();
+        return true;
+    }
+
+    public static int ItemCount { get { Load(); return items.Count; } }
+
+    public static void ClearAll()
+    {
+        loaded = true;
+        items = new HashSet<string>();
+        PlayerPrefs.DeleteKey(KeyItems);
+        PlayerPrefs.Save();
+    }
+
+    /// <summary>调试用：列出已拾取</summary>
+    public static string Dump()
+    {
+        Load();
+        return items.Count == 0 ? "（无）" : string.Join("、", items);
+    }
+}
