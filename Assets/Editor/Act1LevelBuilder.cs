@@ -31,16 +31,18 @@ namespace EmptyChair.EditorTools
         const string Bg5        = "Assets/Art/Act1/Backdrop/bg_act1_rigging.png";
         const string Bg6        = "Assets/Art/Act1/Backdrop/bg_act1_proproom.png";
 
-        // 每屏用哪张背景 + 该图地面光斑/光带的距底比例（各自实测）
-        static readonly (string path, float floorFrac)[] ScreenBackdrops = {
-            (Bg3, 0.0970f),   // 屏1 后台走廊
-            (Bg2, 0.2078f),   // 屏2 幕布前
-            (Bg1, 0.1906f),   // 屏3 主舞台
-            (Bg2, 0.2078f),   // 屏4 幕布前
-            (Bg4, 0.1600f),   // 屏5 塌陷右翼
-            (Bg5, 0.0550f),   // 屏6 索具区
-            (Bg6, 0.0950f),   // 屏7 道具间
+        // 一个「房间」= 一张 21:9 背景 = 25.2 单位宽（相机 19.2，可在房间内平移 6 单位）
+        public const float RoomW = 25.2f;
+        static readonly string[] RoomBackdrops = {
+            "Assets/Art/Act1/Backdrop/room1_corridor.png",
+            "Assets/Art/Act1/Backdrop/room2_curtain.png",
+            "Assets/Art/Act1/Backdrop/room3_stage.png",
+            "Assets/Art/Act1/Backdrop/room4_collapse.png",
+            "Assets/Art/Act1/Backdrop/room5_rigging.png",
+            "Assets/Art/Act1/Backdrop/room6_proproom.png",
         };
+        // 每张图的地面交界距底比例（画参考线实测）
+        static readonly float[] RoomFloorFrac = { 0.145f, 0.148f, 0.150f, 0.200f, 0.160f, 0.150f };
 
         // 两张背幕各自的光斑距底比例（实测）
         const float Bg1FloorFrac = 0.1906f;
@@ -69,23 +71,23 @@ namespace EmptyChair.EditorTools
 
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            // ---------- 背幕：按屏铺，每屏一张，取表决定用哪张 ----------
+            // ---------- 背幕：一个房间一张 21:9 ----------
             var roots = new GameObject("Backdrops").transform;
             float bgCenterY = 2.7f + 5.4f;
-            int screenCount = Mathf.CeilToInt(levelW / 19.2f);
-            for (int i = 0; i < screenCount; i++)
+            int roomCount = Mathf.CeilToInt(levelW / RoomW);
+            for (int i = 0; i < roomCount; i++)
             {
-                var def = ScreenBackdrops[i % ScreenBackdrops.Length];
-                float cx = (i + 0.5f) * 19.2f;
-                bgCenterY = BuildBackdrop(roots, cx, def.path, def.floorFrac,
-                                          System.IO.Path.GetFileNameWithoutExtension(def.path));
+                int bi = i % RoomBackdrops.Length;
+                float cx = i * RoomW + RoomW * 0.5f;
+                bgCenterY = BuildBackdrop(roots, cx, RoomBackdrops[bi], RoomFloorFrac[bi],
+                                          System.IO.Path.GetFileNameWithoutExtension(RoomBackdrops[bi]), RoomW);
             }
-            Debug.Log($"[Level] 背幕共 {screenCount} 张");
+            Debug.Log($"[Level] 房间 {roomCount} 个（每个 {RoomW} 单位宽）");
 
             // ---------- 地面：分段，在第 5 屏塌陷区留缺口 ----------
             // 第 5 屏 = x 76.8~96.0；画里左边 ~45% 是完整地板，右边是塌陷
-            const float PitStart = 85.6f;
-            const float PitEnd   = 96.0f;
+            const float PitStart = 91.0f;
+            const float PitEnd   = 97.5f;
 
             var groundRoot = new GameObject("Ground").transform;
             MakeGround(groundRoot, 0f, PitStart);
@@ -119,12 +121,14 @@ namespace EmptyChair.EditorTools
             cam.transform.position = new Vector3(9.6f, bgCenterY, -10f);
             cam.backgroundColor = new Color(0.04f, 0.05f, 0.07f);
 
+            if (cam.GetComponent<CameraShake>() == null) cam.gameObject.AddComponent<CameraShake>();
+
             var follow = cam.GetComponent<CameraFollow>();
             if (follow == null) follow = cam.gameObject.AddComponent<CameraFollow>();
             follow.target = player.transform;
             follow.offset = new Vector2(0f, bgCenterY - GROUND_Y);
-            follow.minX = 9.6f;                     // 第一屏左边界
-            follow.maxX = levelW - 9.6f;            // 最后一屏右边界
+            follow.minX = RoomW * 0.5f - 3f;        // 房间内可平移 ±3
+            follow.maxX = RoomW * 0.5f + 3f;
             follow.minY = bgCenterY; follow.maxY = bgCenterY;   // 垂直锁定
 
             // ---------- 光照与后处理 ----------
@@ -154,13 +158,13 @@ namespace EmptyChair.EditorTools
             fader.cover = img;
 
             // ---------- 区域转场 ----------
-            int areaCount = Mathf.CeilToInt(levelW / 19.2f);
+            int areaCount = Mathf.CeilToInt(levelW / RoomW);
             var atGo = new GameObject("AreaTransition");
             var at = atGo.AddComponent<AreaTransition>();
             at.player = player.transform;
             at.camFollow = follow;
             at.pc = player.GetComponent<PlayerController>();
-            at.areaWidth = 19.2f;
+            at.areaWidth = RoomW;
             at.areaCount = areaCount;
             at.groundY = GROUND_Y;
 
@@ -187,7 +191,7 @@ namespace EmptyChair.EditorTools
             var hiddenRoot = new GameObject("HiddenArea").transform;
             MakeGround(hiddenRoot, HiddenX, HiddenX + 19.2f);
             BuildBackdrop(hiddenRoot, HiddenX + 9.6f,
-                          "Assets/Art/Act1/Backdrop/bg_act1_understage.png", 0.201f, "BG_Hidden");
+                          "Assets/Art/Act1/Backdrop/bg_act1_understage.png", 0.201f, "BG_Hidden", 19.2f);
 
             // 隐藏区出口：走到尽头触发
             var exitGo = new GameObject("HiddenExit");
@@ -204,6 +208,55 @@ namespace EmptyChair.EditorTools
             exitSr.sortingOrder = 5;
             Debug.Log($"[Level] 隐藏区域 x {HiddenX}~{HiddenX + 19.2f}，出口在 x={HiddenX + 18.4f}");
 
+            // ---------- 音效 ----------
+            var sfxGo = new GameObject("Sfx");
+            var sfx = sfxGo.AddComponent<Sfx>();
+            sfx.whip   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_whip.wav");
+            sfx.hit    = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_hit.wav");
+            sfx.hurt   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_hurt.wav");
+            sfx.pickup = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_pickup.wav");
+            sfx.jump   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_jump.wav");
+            sfx.land   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_land.wav");
+            sfx.note   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_note.wav");
+            Debug.Log($"[Level] 音效已挂载");
+
+            // ---------- 血量 UI ----------
+            var hpCanvasGo = new GameObject("HealthCanvas");
+            var hpCanvas = hpCanvasGo.AddComponent<Canvas>();
+            hpCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            hpCanvas.sortingOrder = 997;
+            hpCanvasGo.AddComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
+
+            var hpFull = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/lamp_lit.png");
+            var hpEmpty = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/lamp_off.png");
+            var hurt = player.GetComponent<PlayerHurt>();
+            int heartCount = hurt != null ? hurt.maxHp : 5;
+
+            var hearts = new Image[heartCount];
+            for (int i = 0; i < heartCount; i++)
+            {
+                var hGo = new GameObject("Heart" + i);
+                hGo.transform.SetParent(hpCanvasGo.transform, false);
+                var hRt = hGo.AddComponent<RectTransform>();
+                hRt.anchorMin = new Vector2(0f, 1f);
+                hRt.anchorMax = new Vector2(0f, 1f);
+                hRt.pivot = new Vector2(0f, 1f);
+                hRt.sizeDelta = new Vector2(44f, 53f);
+                hRt.anchoredPosition = new Vector2(24f + i * 50f, -22f);
+                var hImg = hGo.AddComponent<Image>();
+                hImg.sprite = hpFull;
+                hImg.color = Color.white;
+                hImg.raycastTarget = false;
+                hearts[i] = hImg;
+            }
+
+            var hui = hpCanvasGo.AddComponent<HealthUI>();
+            hui.player = hurt;
+            hui.hearts = hearts;
+            hui.fullSprite = hpFull;
+            hui.emptySprite = hpEmpty;
+            Debug.Log($"[Level] 血量 UI：{heartCount} 颗心");
+
             // ---------- 叙事文字 UI ----------
             var loreCanvasGo = new GameObject("LoreCanvas");
             var loreCanvas = loreCanvasGo.AddComponent<Canvas>();
@@ -219,7 +272,14 @@ namespace EmptyChair.EditorTools
             panelRt.offsetMin = Vector2.zero;
             panelRt.offsetMax = Vector2.zero;
             var panelImg = panelGo.AddComponent<Image>();
-            panelImg.color = new Color(0.04f, 0.05f, 0.07f, 0.88f);
+            var woodSp = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/panel_wood.png");
+            if (woodSp != null)
+            {
+                panelImg.sprite = woodSp;
+                panelImg.type = Image.Type.Sliced;
+                panelImg.color = new Color(0.85f, 0.85f, 0.85f, 0.96f);
+            }
+            else panelImg.color = new Color(0.04f, 0.05f, 0.07f, 0.88f);
             var cg = panelGo.AddComponent<CanvasGroup>();
             cg.alpha = 0f;
 
@@ -233,7 +293,7 @@ namespace EmptyChair.EditorTools
             titleTxt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             titleTxt.fontSize = 30;
             titleTxt.fontStyle = FontStyle.Bold;
-            titleTxt.color = new Color(0.95f, 0.88f, 0.70f);
+            titleTxt.color = new Color(1.00f, 0.90f, 0.66f);
             titleTxt.alignment = TextAnchor.MiddleLeft;
             titleTxt.text = "";
 
@@ -246,7 +306,7 @@ namespace EmptyChair.EditorTools
             var bodyTxt = bodyGo.AddComponent<Text>();
             bodyTxt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             bodyTxt.fontSize = 22;
-            bodyTxt.color = new Color(0.88f, 0.88f, 0.90f);
+            bodyTxt.color = new Color(0.98f, 0.95f, 0.90f);
             bodyTxt.alignment = TextAnchor.UpperLeft;
             bodyTxt.horizontalOverflow = HorizontalWrapMode.Wrap;
             bodyTxt.text = "";
@@ -295,6 +355,7 @@ namespace EmptyChair.EditorTools
             fr.areaTr = at;
             fr.hiddenX = HiddenX;
             fr.useHiddenArea = true;
+            if (hurt != null) hurt.respawn = fr;
 
             var he = exitGo.AddComponent<HiddenExit>();
             he.player = player.transform;
@@ -307,7 +368,7 @@ namespace EmptyChair.EditorTools
             EditorSceneManager.SaveScene(sc, ScenePath);
             AssetDatabase.Refresh();
             Debug.Log($"[Level] 关卡生成完成：{ScenePath}");
-            Debug.Log($"[Level] 分区 {data.zones.Length} 个，平台 {n} 个，关卡宽 {levelW:F1} 单位，共 {Mathf.CeilToInt(levelW / 19.2f)} 屏");
+            Debug.Log($"[Level] 分区 {data.zones.Length} 个，平台 {n} 个，关卡宽 {levelW:F1} 单位，共 {Mathf.CeilToInt(levelW / RoomW)} 房间");
         }
 
         // ---------------- 辅助 ----------------
@@ -354,7 +415,7 @@ namespace EmptyChair.EditorTools
             bc.size = new Vector2(x2 - x1, 1f);
         }
 
-        static float BuildBackdrop(Transform parent, float centerX, string path, float floorFrac, string tag)
+        static float BuildBackdrop(Transform parent, float centerX, string path, float floorFrac, string tag, float width = 19.2f)
         {
             var sp = AssetDatabase.LoadAssetAtPath<Sprite>(path);
             if (sp == null) { Debug.LogWarning("[Level] 背幕缺失: " + path); return 8.1f; }
@@ -367,7 +428,7 @@ namespace EmptyChair.EditorTools
 
             float spW = sp.rect.width / sp.pixelsPerUnit;
             float spH = sp.rect.height / sp.pixelsPerUnit;
-            float k = 19.2f / spW;
+            float k = width / spW;                        // 统一到指定宽度（21:9 图 → 宽 25.2、高 10.8）
             go.transform.localScale = new Vector3(k, k, 1f);
 
             float bgH = spH * k;
@@ -462,6 +523,13 @@ namespace EmptyChair.EditorTools
 
             if (player.GetComponent<PlayerHurt>() == null)
                 player.AddComponent<PlayerHurt>();
+
+            var atk = player.AddComponent<PlayerAttack>();
+            atk.pc = pc;
+            atk.whipSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/fx_whip.png");
+            atk.noteSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/fx_note.png");
+            if (atk.whipSprite == null) Debug.LogWarning("[Level] fx_whip.png 缺失");
+            if (atk.noteSprite == null) Debug.LogWarning("[Level] fx_note.png 缺失");
 
             var sw = player.AddComponent<VisualSwitcher>();
             sw.pc = pc;
