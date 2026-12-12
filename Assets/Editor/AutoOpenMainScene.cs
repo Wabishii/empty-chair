@@ -6,36 +6,49 @@ using UnityEngine;
 namespace EmptyChair.EditorTools
 {
     /// <summary>
-    /// 只在「Unity 打开了一个空白 Untitled 场景」时，自动打开主场景。
-    /// 不会干扰你主动打开其它场景。
+    /// 启动时如果停在空白 Untitled 场景，自动打开主场景。
+    /// 用轮询而不是一次性 delayCall —— 启动初期场景系统还没就绪。
     /// </summary>
     [InitializeOnLoad]
     public static class AutoOpenMainScene
     {
-        const string MainScene = "Assets/Scenes/CharacterRigSide.unity";
+        const string MainScene = "Assets/Scenes/Act1_Level.unity";
+        const double Deadline = 15.0;      // 最多等 15 秒
+        static double startTime;
+        static bool done;
 
         static AutoOpenMainScene()
         {
-            EditorApplication.delayCall += TryOpen;
+            if (Application.isBatchMode) { done = true; return; }
+            startTime = EditorApplication.timeSinceStartup;
+            EditorApplication.update += Tick;
         }
 
-        static void TryOpen()
+        static void Tick()
         {
-            if (Application.isBatchMode) return;
-            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            if (done) { EditorApplication.update -= Tick; return; }
 
-            // 本次会话只尝试一次，避免干扰你主动新建场景
-            if (SessionState.GetBool("AutoOpenMainScene.Done", false)) return;
-            SessionState.SetBool("AutoOpenMainScene.Done", true);
+            if (EditorApplication.timeSinceStartup - startTime > Deadline)
+            {
+                done = true;
+                EditorApplication.update -= Tick;
+                return;
+            }
+
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            if (EditorApplication.isCompiling || EditorApplication.isUpdating) return;
+            if (!File.Exists(MainScene)) { done = true; EditorApplication.update -= Tick; return; }
 
             var sc = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
-            // 只处理「未保存的空场景」：path 为空且没有改动
-            if (!string.IsNullOrEmpty(sc.path) || sc.isDirty) return;
-            if (UnityEngine.SceneManagement.SceneManager.sceneCount != 1) return;
-            if (!File.Exists(MainScene)) return;
+            // 已经打开了有路径的场景 → 不打扰
+            if (!string.IsNullOrEmpty(sc.path)) { done = true; EditorApplication.update -= Tick; return; }
+            // 空白场景有改动 → 不覆盖
+            if (sc.isDirty) { done = true; EditorApplication.update -= Tick; return; }
 
             EditorSceneManager.OpenScene(MainScene);
-            Debug.Log($"[AutoOpen] 打开主场景：{MainScene}");
+            Debug.Log("[AutoOpen] 已打开主场景：" + MainScene);
+            done = true;
+            EditorApplication.update -= Tick;
         }
     }
 }

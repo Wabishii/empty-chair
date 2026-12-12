@@ -36,11 +36,27 @@ namespace EmptyChair.EditorTools
                 var ti = AssetImporter.GetAtPath(path) as TextureImporter;
                 if (ti == null) continue;
 
+                // 只处理我们自己的素材，绝不改动队友的目录
+                bool mine = path.StartsWith("Assets/Art/Props")
+                         || path.StartsWith("Assets/Art/Act1")
+                         || path.StartsWith("Assets/Art/Platforms")
+                         || path.StartsWith("Assets/Art/Characters/WalkFrames")
+                         || path.StartsWith("Assets/Art/Characters/RunFrames")
+                         || path.StartsWith("Assets/Art/Characters/JumpFrames")
+                         || path.StartsWith("Assets/Art/Characters/FallFrames")
+                         || path.StartsWith("Assets/Art/Characters/LandFrames")
+                         || path.StartsWith("Assets/Art/Characters/_")
+                         || path == "Assets/Art/Characters/character_idle.png";
+                if (!mine) continue;
+
                 ti.textureType = TextureImporterType.Sprite;
                 ti.spriteImportMode = SpriteImportMode.Single;
                 if (path.StartsWith("Assets/Art/Props")) ti.spritePixelsPerUnit = 200f;
                 else if (path.StartsWith("Assets/Art/Characters/WalkFrames") ||
-                    path.StartsWith("Assets/Art/Characters/RunFrames")) ti.spritePixelsPerUnit = 200f;
+                    path.StartsWith("Assets/Art/Characters/RunFrames") ||
+                    path.StartsWith("Assets/Art/Characters/JumpFrames") ||
+                    path.StartsWith("Assets/Art/Characters/FallFrames") ||
+                    path.StartsWith("Assets/Art/Characters/LandFrames")) ti.spritePixelsPerUnit = 200f;
                 else if (path.StartsWith("Assets/Art/Characters/SideParts")) ti.spritePixelsPerUnit = ppuSide;
                 else if (path.StartsWith("Assets/Art/Characters/Parts")) ti.spritePixelsPerUnit = ppuFront;
                 else ti.spritePixelsPerUnit = 100f;

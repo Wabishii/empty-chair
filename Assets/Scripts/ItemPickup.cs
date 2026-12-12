@@ -1,0 +1,85 @@
+using UnityEngine;
+
+/// <summary>
+/// 可拾取物品：角色碰到 → 记入存档 → 弹出叙事文字 → 物品消失。
+/// 已拾取过的物品在场景加载时会自动隐藏。
+/// </summary>
+[RequireComponent(typeof(BoxCollider2D))]
+public class ItemPickup : MonoBehaviour
+{
+    [Header("身份")]
+    public string itemId = "broken_string";
+    public string itemName = "断裂的琴弦";
+    [TextArea] public string[] lore = new string[0];
+
+    [Header("引用")]
+    public LorePopup popup;
+    public Transform visual;
+
+    [Header("浮动动画")]
+    public float bobHeight = 0.15f;
+    public float bobSpeed = 1.8f;
+    [Header("脉冲发光")]
+    public bool pulse = true;
+    public float pulseScale = 0.12f;
+    public float pulseSpeed = 2.6f;
+    public float glowAlpha = 0.55f;
+
+    Vector3 basePos;
+    Vector3 baseScale;
+    SpriteRenderer sr;
+    bool taken;
+
+    void Start()
+    {
+        basePos = visual != null ? visual.localPosition : Vector3.zero;
+        baseScale = visual != null ? visual.localScale : Vector3.one;
+        sr = visual != null ? visual.GetComponent<SpriteRenderer>() : null;
+
+        // 已经捡过了 → 直接不出现
+        if (GameState.HasItem(itemId))
+        {
+            gameObject.SetActive(false);
+            return;
+        }
+        var col = GetComponent<BoxCollider2D>();
+        col.isTrigger = true;
+    }
+
+    void Update()
+    {
+        if (visual == null) return;
+
+        // 上下浮动
+        float y = Mathf.Sin(Time.time * bobSpeed) * bobHeight;
+        visual.localPosition = basePos + new Vector3(0f, y, 0f);
+
+        // 呼吸式缩放 + 明暗，让它在暗场景里显眼
+        if (pulse)
+        {
+            float k = 1f + Mathf.Sin(Time.time * pulseSpeed) * pulseScale;
+            visual.localScale = baseScale * k;
+            if (sr != null)
+            {
+                var c = sr.color;
+                c.a = 1f;
+                c.r = Mathf.Lerp(0.85f, 1f, (k - (1f - pulseScale)) / (2f * pulseScale));
+                sr.color = c;
+            }
+        }
+    }
+
+    void OnTriggerEnter2D(Collider2D other)
+    {
+        if (taken) return;
+        if (!other.CompareTag("Player")) return;
+
+        taken = true;
+        GameState.AddItem(itemId);
+
+        if (popup != null) popup.Show(itemName, lore);
+        else Debug.Log($"[Item] 拾取 {itemName}（{itemId}）");
+
+        gameObject.SetActive(false);
+    }
+}

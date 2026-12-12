@@ -8,7 +8,7 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody2D))]
 public class PlayerController : MonoBehaviour
 {
-    public enum State { Idle, Walk, Run, Jump, Fall, Dash, Climb }
+    public enum State { Idle, Walk, Run, Jump, Fall, Dash, Climb, Land }
 
     [Header("移动")]
     public float moveSpeed = 6.0f;
@@ -22,6 +22,9 @@ public class PlayerController : MonoBehaviour
     public float fallMultiplier = 1.35f;
     public float coyoteTime = 0.10f;
     public float jumpBuffer = 0.10f;
+
+    [Header("落地")]
+    public float landTime = 0.14f;
 
     [Header("二段跳")]
     public int maxJumps = 2;
@@ -41,7 +44,7 @@ public class PlayerController : MonoBehaviour
     [Header("地面检测")]
     public Transform groundCheck;
     public float groundRadius = 0.12f;
-    public LayerMask groundMask = ~(1 << 8);
+    public LayerMask groundMask = ~((1 << 8) | (1 << 9));   // 排除墙层8 和 玩家层9
 
     [HideInInspector] public State state = State.Idle;
     [HideInInspector] public Vector2 velocity;
@@ -49,8 +52,15 @@ public class PlayerController : MonoBehaviour
 
     Rigidbody2D rb;
     float coyote, buffer, dashTimer, dashCd;
+    float hurtLock;   // 受击硬直：这段时间不接管水平速度
+    float landTimer;  // 落地缓冲剩余时间
+    float airTime;    // 本次滞空累计
+    bool prevGrounded;
     int jumpsLeft;
     float inputH, inputV;
+
+    /// <summary>受击硬直：期间不接管水平速度，让击退生效</summary>
+    public void HurtLock(float t) { hurtLock = Mathf.Max(hurtLock, t); }
 
     public bool Grounded =>
         groundCheck != null && Physics2D.OverlapCircle(groundCheck.position, groundRadius, groundMask);
@@ -139,9 +149,17 @@ public class PlayerController : MonoBehaviour
         float target = inputH * moveSpeed;
         if (dashTimer > 0f) target = facing * dashSpeed;
 
-        float a = accel * (Grounded ? 1f : airControl);
-        float vx = Mathf.MoveTowards(rb.velocity.x, target, a * Time.deltaTime);
-        rb.velocity = new Vector2(vx, rb.velocity.y);
+        if (hurtLock > 0f)
+        {
+            hurtLock -= Time.deltaTime;          // 硬直中：保留击退速度，只做减速
+            rb.velocity = new Vector2(Mathf.MoveTowards(rb.velocity.x, 0f, 18f * Time.deltaTime), rb.velocity.y);
+        }
+        else
+        {
+            float a = accel * (Grounded ? 1f : airControl);
+            float vx = Mathf.MoveTowards(rb.velocity.x, target, a * Time.deltaTime);
+            rb.velocity = new Vector2(vx, rb.velocity.y);
+        }
 
         // ---------- 跳跃（含二段跳） ----------
         bool g = Grounded;
@@ -171,12 +189,20 @@ public class PlayerController : MonoBehaviour
                 jumpedAir = true;          // 给动画/特效留的标记
             }
         }
+        // ---------- 落地检测 ----------
+        if (g && !prevGrounded && airTime > 0.08f)
+            landTimer = landTime;               // 从空中落地，进入缓冲
+        prevGrounded = g;
+        airTime = g ? 0f : airTime + Time.deltaTime;
+        landTimer -= Time.deltaTime;
+
         if (rb.velocity.y < 0f)
             rb.velocity += Vector2.up * Physics2D.gravity.y * (fallMultiplier - 1f) * Time.deltaTime;
 
         // ---------- 状态机 ----------
         dashTimer -= Time.deltaTime;
         if (dashTimer > 0f) state = State.Dash;
+        else if (landTimer > 0f && g) state = State.Land;
         else if (!g) state = rb.velocity.y > 0.1f ? State.Jump : State.Fall;
         else
         {

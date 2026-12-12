@@ -297,6 +297,7 @@ namespace EmptyChair.EditorTools
 
             var sw = player.AddComponent<VisualSwitcher>();
             sw.pc = pctrl;
+            sw.flipRoot = rig.transform;
             sw.idleVisual = idleSp != null ? idleGo : null;
             sw.walkAnim = walkGo != null ? walkGo.GetComponent<SpriteFrameAnimator>() : null;
             sw.runAnim  = runGo  != null ? runGo.GetComponent<SpriteFrameAnimator>()  : null;
