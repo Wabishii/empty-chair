@@ -33,6 +33,8 @@ namespace EmptyChair.EditorTools
 
         // 一个「房间」= 一张 21:9 背景 = 25.2 单位宽（相机 19.2，可在房间内平移 6 单位）
         public const float RoomW = 25.2f;
+        // 木偶脚底微调：正值抬高，负值下沉。实测自动对齐后是 0，留作手动微调
+        public const float MarionetteFootLift = 0f;
         static readonly string[] RoomBackdrops = {
             "Assets/Art/Act1/Backdrop/room1_corridor.png",
             "Assets/Art/Act1/Backdrop/room2_curtain.png",
@@ -175,12 +177,16 @@ namespace EmptyChair.EditorTools
             {
                 foreach (var e in data.enemies)
                 {
-                    if (e.type != "paper_audience") continue;   // marionette 暂无素材
                     float ex = e.x / PPU;
                     float ey = e.y / PPU;
                     // 贴近地面的吸附到地面，高处的保持原高度
                     ey = (ey > GROUND_Y + 1f) ? ey - 0.2f : GROUND_Y;
-                    BuildEnemy(enemyRoot, ex, ey, -1);
+
+                    if (e.type == "marionette")
+                        BuildMarionette(enemyRoot, ex, ey);
+                    else if (e.type == "paper_audience")
+                        BuildEnemy(enemyRoot, ex, ey, -1);
+                    else continue;
                     enemyCount++;
                 }
             }
@@ -207,6 +213,193 @@ namespace EmptyChair.EditorTools
             if (sq != null) { exitSr.sprite = sq; exitSr.drawMode = SpriteDrawMode.Sliced; exitSr.size = new Vector2(0.5f, 3f); }
             exitSr.sortingOrder = 5;
             Debug.Log($"[Level] 隐藏区域 x {HiddenX}~{HiddenX + 19.2f}，出口在 x={HiddenX + 18.4f}");
+
+            // ---------- 第一幕终点 ----------
+            var endCanvasGo = new GameObject("EndCanvas");
+            var endCanvas = endCanvasGo.AddComponent<Canvas>();
+            endCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            endCanvas.sortingOrder = 1001;
+            var endScaler = endCanvasGo.AddComponent<CanvasScaler>();
+            endScaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            endScaler.referenceResolution = new Vector2(1920f, 1080f);
+
+            var endBgGo = new GameObject("EndBG");
+            endBgGo.transform.SetParent(endCanvasGo.transform, false);
+            var endBgRt = endBgGo.AddComponent<RectTransform>();
+            endBgRt.anchorMin = Vector2.zero; endBgRt.anchorMax = Vector2.one;
+            endBgRt.offsetMin = Vector2.zero; endBgRt.offsetMax = Vector2.zero;
+            var endBgImg = endBgGo.AddComponent<Image>();
+            endBgImg.color = new Color(0.02f, 0.015f, 0.02f, 1f);
+            endBgImg.raycastTarget = false;
+            var endCg = endBgGo.AddComponent<CanvasGroup>();
+
+            var endFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Text MakeEndText(string nm, string txt, float y, int size, bool bold, Color col)
+            {
+                var g = new GameObject(nm);
+                g.transform.SetParent(endBgGo.transform, false);
+                var rt = g.AddComponent<RectTransform>();
+                rt.anchorMin = new Vector2(0.5f, y); rt.anchorMax = new Vector2(0.5f, y);
+                rt.sizeDelta = new Vector2(1400f, 120f);
+                var t2 = g.AddComponent<Text>();
+                t2.font = endFont; t2.fontSize = size;
+                t2.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
+                t2.alignment = TextAnchor.MiddleCenter;
+                var c2 = col; c2.a = 0f; t2.color = c2;
+                t2.text = txt; t2.raycastTarget = false;
+                return t2;
+            }
+
+            var endAct  = MakeEndText("EndAct",  "A C T   I", 0.60f, 40, false, new Color(0.86f,0.76f,0.60f));
+            var endName = MakeEndText("EndName", "更 深 处", 0.48f, 68, true, new Color(0.97f,0.93f,0.85f));
+            var endHint = MakeEndText("EndHint", "按任意键继续", 0.30f, 26, false, new Color(0.75f,0.72f,0.66f));
+
+            // 触发器
+            var endTrigGo = new GameObject("ActEndTrigger");
+            endTrigGo.transform.position = new Vector3(levelW - 1.2f, GROUND_Y + 1.5f, 0f);
+            var endCol = endTrigGo.AddComponent<BoxCollider2D>();
+            endCol.isTrigger = true;
+            endCol.size = new Vector2(1.6f, 3.0f);
+            var actEnd = endTrigGo.AddComponent<ActEnd>();
+            actEnd.group = endCg;
+            actEnd.actText = endAct;
+            actEnd.endText = endName;
+            actEnd.hintText = endHint;
+            Debug.Log($"[Level] 结束触发点 x={levelW - 1.2f:F1}");
+
+            // ---------- EventSystem（暂停菜单按钮需要）----------
+            if (UnityEngine.Object.FindObjectOfType<UnityEngine.EventSystems.EventSystem>() == null)
+            {
+                var esGo = new GameObject("EventSystem");
+                esGo.AddComponent<UnityEngine.EventSystems.EventSystem>();
+                esGo.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
+            }
+
+            // ---------- 暂停菜单 ----------
+            var pauseCanvasGo = new GameObject("PauseCanvas");
+            var pauseCanvas = pauseCanvasGo.AddComponent<Canvas>();
+            pauseCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            pauseCanvas.sortingOrder = 1000;
+            var pauseScaler = pauseCanvasGo.AddComponent<CanvasScaler>();
+            pauseScaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            pauseScaler.referenceResolution = new Vector2(1920f, 1080f);
+            pauseCanvasGo.AddComponent<UnityEngine.UI.GraphicRaycaster>();
+
+            var pausePanelGo = new GameObject("PausePanel");
+            pausePanelGo.transform.SetParent(pauseCanvasGo.transform, false);
+            var pauseRt = pausePanelGo.AddComponent<RectTransform>();
+            pauseRt.anchorMin = Vector2.zero; pauseRt.anchorMax = Vector2.one;
+            pauseRt.offsetMin = Vector2.zero; pauseRt.offsetMax = Vector2.zero;
+            var pauseDim = pausePanelGo.AddComponent<Image>();
+            pauseDim.color = new Color(0.02f, 0.02f, 0.03f, 0.78f);
+            var pauseCg = pausePanelGo.AddComponent<CanvasGroup>();
+
+            var pauseFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+            var pTitleGo = new GameObject("PauseTitle");
+            pTitleGo.transform.SetParent(pausePanelGo.transform, false);
+            var pTitleRt = pTitleGo.AddComponent<RectTransform>();
+            pTitleRt.anchorMin = new Vector2(0.5f, 0.72f); pTitleRt.anchorMax = new Vector2(0.5f, 0.72f);
+            pTitleRt.sizeDelta = new Vector2(800f, 120f);
+            var pTitle = pTitleGo.AddComponent<Text>();
+            pTitle.font = pauseFont; pTitle.fontSize = 76; pTitle.fontStyle = FontStyle.Bold;
+            pTitle.alignment = TextAnchor.MiddleCenter;
+            pTitle.color = new Color(0.96f, 0.92f, 0.84f, 1f);
+            pTitle.text = "暂 停";
+            pTitle.raycastTarget = false;
+
+            Button MakePauseBtn(string nm, string label, float y)
+            {
+                var g = new GameObject(nm);
+                g.transform.SetParent(pausePanelGo.transform, false);
+                var rt = g.AddComponent<RectTransform>();
+                rt.anchorMin = new Vector2(0.5f, y); rt.anchorMax = new Vector2(0.5f, y);
+                rt.sizeDelta = new Vector2(400f, 84f);
+                var im = g.AddComponent<Image>();
+                var wSp = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/panel_wood.png");
+                if (wSp != null) { im.sprite = wSp; im.type = Image.Type.Sliced; im.color = new Color(0.42f,0.40f,0.38f,0.96f); }
+                else im.color = new Color(0.12f,0.11f,0.12f,0.95f);
+                var bt = g.AddComponent<Button>();
+                var labGo = new GameObject("Label");
+                labGo.transform.SetParent(g.transform, false);
+                var lrt = labGo.AddComponent<RectTransform>();
+                lrt.anchorMin = Vector2.zero; lrt.anchorMax = Vector2.one;
+                lrt.offsetMin = Vector2.zero; lrt.offsetMax = Vector2.zero;
+                var lt = labGo.AddComponent<Text>();
+                lt.font = pauseFont; lt.fontSize = 38; lt.fontStyle = FontStyle.Bold;
+                lt.alignment = TextAnchor.MiddleCenter;
+                lt.color = new Color(0.99f, 0.95f, 0.86f, 1f);
+                lt.text = label; lt.raycastTarget = false;
+                var shd = labGo.AddComponent<Shadow>();
+                shd.effectColor = new Color(0f,0f,0f,0.9f); shd.effectDistance = new Vector2(2f,-2f);
+                return bt;
+            }
+
+            var btnResume  = MakePauseBtn("BtnResume",  "继续演出", 0.50f);
+            var btnRestart = MakePauseBtn("BtnRestart", "重新开始", 0.40f);
+            var btnMenu    = MakePauseBtn("BtnToMenu",  "返回主菜单", 0.30f);
+
+            var pauseCtrl = pauseCanvasGo.AddComponent<PauseMenu>();
+            pauseCtrl.panel = pauseCg;
+            pauseCtrl.resumeButton = btnResume;
+            pauseCtrl.restartButton = btnRestart;
+            pauseCtrl.menuButton = btnMenu;
+
+            // ---------- 开场章节卡 ----------
+            var ctCanvasGo = new GameObject("ChapterCanvas");
+            var ctCanvas = ctCanvasGo.AddComponent<Canvas>();
+            ctCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            ctCanvas.sortingOrder = 999;
+            ctCanvasGo.AddComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            ctCanvasGo.GetComponent<CanvasScaler>().referenceResolution = new Vector2(1920f, 1080f);
+            var ctFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+            Image MakeCtImage(string nm, Vector2 aMin, Vector2 aMax, Color col)
+            {
+                var g = new GameObject(nm);
+                g.transform.SetParent(ctCanvasGo.transform, false);
+                var r = g.AddComponent<RectTransform>();
+                r.anchorMin = aMin; r.anchorMax = aMax;
+                r.offsetMin = Vector2.zero; r.offsetMax = Vector2.zero;
+                var im = g.AddComponent<Image>();
+                im.color = col; im.raycastTarget = false;
+                return im;
+            }
+
+            var ctArt = MakeCtImage("CtArt", Vector2.zero, Vector2.one, new Color(1f,1f,1f,0f));
+            var ctSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Act1/Backdrop/bg_act1_mirrorstage.png");
+            if (ctSprite != null) { ctArt.sprite = ctSprite; ctArt.preserveAspect = false; }
+
+            var ctBlack = MakeCtImage("CtBlack", Vector2.zero, Vector2.one, new Color(0f,0f,0f,1f));
+
+            var actGo = new GameObject("CtAct");
+            actGo.transform.SetParent(ctCanvasGo.transform, false);
+            var actRt = actGo.AddComponent<RectTransform>();
+            actRt.anchorMin = new Vector2(0.5f, 0.40f); actRt.anchorMax = new Vector2(0.5f, 0.40f);
+            actRt.sizeDelta = new Vector2(900f, 70f);
+            var actTxt = actGo.AddComponent<Text>();
+            actTxt.font = ctFont; actTxt.fontSize = 34;
+            actTxt.alignment = TextAnchor.MiddleCenter;
+            actTxt.color = new Color(0.86f, 0.76f, 0.60f, 0f);
+            actTxt.text = "A C T   I";
+            actTxt.raycastTarget = false;
+
+            var nmGo = new GameObject("CtName");
+            nmGo.transform.SetParent(ctCanvasGo.transform, false);
+            var nmRt = nmGo.AddComponent<RectTransform>();
+            nmRt.anchorMin = new Vector2(0.5f, 0.335f); nmRt.anchorMax = new Vector2(0.5f, 0.335f);
+            nmRt.sizeDelta = new Vector2(1100f, 110f);
+            var nmTxt = nmGo.AddComponent<Text>();
+            nmTxt.font = ctFont; nmTxt.fontSize = 62; nmTxt.fontStyle = FontStyle.Bold;
+            nmTxt.alignment = TextAnchor.MiddleCenter;
+            nmTxt.color = new Color(0.97f, 0.93f, 0.85f, 0f);
+            nmTxt.text = "THE CHANGING SCENES";
+            nmTxt.raycastTarget = false;
+            var nmSh = nmGo.AddComponent<Shadow>();
+            nmSh.effectColor = new Color(0f,0f,0f,0.9f); nmSh.effectDistance = new Vector2(2f,-2f);
+
+            var ct = ctCanvasGo.AddComponent<ChapterTitle>();
+            ct.art = ctArt; ct.black = ctBlack; ct.actText = actTxt; ct.nameText = nmTxt;
 
             // ---------- 音效 ----------
             var sfxGo = new GameObject("Sfx");
@@ -405,6 +598,36 @@ namespace EmptyChair.EditorTools
             ai.debugKeys = false;
         }
 
+        static void BuildMarionette(Transform parent, float x, float y)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Marionette.prefab");
+            if (prefab == null) { Debug.LogWarning("[Level] Marionette 预制体缺失"); return; }
+
+            var go = (GameObject)UnityEditor.PrefabUtility.InstantiatePrefab(prefab, parent);
+            go.name = $"Marionette_{x:F0}";
+            go.transform.position = Vector3.zero;
+
+            // 预制体原点不一定在脚底 —— 量出所有 SpriteRenderer 的最低点，
+            // 把它抬到 y=0，这样脚底就落在给定的地面高度上
+            float minY = float.MaxValue;
+            foreach (var sr0 in go.GetComponentsInChildren<SpriteRenderer>(true))
+            {
+                if (sr0.sprite == null) continue;
+                minY = Mathf.Min(minY, sr0.bounds.min.y);
+            }
+            float lift = (minY == float.MaxValue) ? 0f : -minY;
+            go.transform.position = new Vector3(x, y + lift + MarionetteFootLift, 0f);
+            Debug.Log($"[Level] 木偶 x={x:F1} 自动校正 {lift:+0.000;-0.000;0}，手动 {MarionetteFootLift:+0.000;-0.000;0}，最终 y={y + lift + MarionetteFootLift:F3}");
+
+            // 预制体本身没有碰撞体，补一个，玩家才打得到
+            if (go.GetComponent<Collider2D>() == null)
+            {
+                var bc = go.AddComponent<BoxCollider2D>();
+                bc.size = new Vector2(0.6f, 1.6f);
+                bc.offset = new Vector2(0f, 0.8f);
+            }
+        }
+
         static void MakeGround(Transform parent, float x1, float x2)
         {
             if (x2 - x1 < 0.1f) return;
@@ -487,7 +710,7 @@ namespace EmptyChair.EditorTools
             }
         }
 
-        static GameObject BuildPlayer(Vector3 pos)
+        public static GameObject BuildPlayer(Vector3 pos)
         {
             var player = new GameObject("Player");
             player.tag = "Player";
@@ -545,7 +768,7 @@ namespace EmptyChair.EditorTools
         }
 
         static Material _unlit;
-        static Material Unlit()
+        public static Material Unlit()
         {
             if (_unlit != null) return _unlit;
             var sh = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
@@ -554,7 +777,7 @@ namespace EmptyChair.EditorTools
             return _unlit;
         }
 
-        static GameObject BuildFrameVisual(Transform parent, string folder, string prefix,
+        public static GameObject BuildFrameVisual(Transform parent, string folder, string prefix,
                                            string infoFile, float fps, int order, bool single)
         {
             if (!AssetDatabase.IsValidFolder(folder) && !folder.Contains("Characters")) return null;
