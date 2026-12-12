@@ -1,0 +1,102 @@
+﻿// ============================================================
+//  PlaySmokeTest.cs —— 自动进 Play 跑几秒，抓运行时报错 + 角色位移
+//  用法：Theater → 15. Play Smoke Test（或命令行 -executeMethod）
+//  注意：不往场景里加对象（进 Play 会重载场景，加的对象会丢），
+//        改用编辑器 update 轮询 + SessionState 跨域重载续跑。
+// ============================================================
+#if UNITY_EDITOR
+using System.Text;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace EmptyChair.EditorTools
+{
+    [InitializeOnLoad]
+    public static class PlaySmokeTest
+    {
+        const string PendingKey = "ec_smoke_pending";
+        static double _t0;
+        static int _errors;
+        static readonly StringBuilder _errLog = new StringBuilder();
+        static int _ticks;
+        static Vector3 _firstPos;
+        static bool _hooked;
+
+        static PlaySmokeTest()
+        {
+            if (SessionState.GetBool(PendingKey, false)) Hook();
+        }
+
+        [MenuItem("Theater/15. Play Smoke Test", false, 15)]
+        public static void Run()
+        {
+            EditorSceneManager.OpenScene("Assets/Scenes/Act1_EmptyChair.unity", OpenSceneMode.Single);
+            SessionState.SetBool(PendingKey, true);
+            _t0 = 0; _errors = 0; _ticks = 0; _hooked = false;
+            _errLog.Clear();
+            Application.logMessageReceived -= OnLog;
+            Application.logMessageReceived += OnLog;
+            Hook();
+            EditorApplication.isPlaying = true;
+        }
+
+        static void Hook()
+        {
+            if (_hooked) return;
+            _hooked = true;
+            EditorApplication.update += Tick;
+            Application.logMessageReceived -= OnLog;
+            Application.logMessageReceived += OnLog;
+        }
+
+        static void OnLog(string msg, string stack, LogType type)
+        {
+            if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert)
+            {
+                _errors++;
+                if (_errLog.Length < 3000) _errLog.AppendLine($"[{type}] {msg}\n{stack}\n");
+            }
+        }
+
+        static void Tick()
+        {
+            if (!EditorApplication.isPlaying) return;
+
+            if (_t0 == 0) { _t0 = EditorApplication.timeSinceStartup; return; }
+            if (EditorApplication.timeSinceStartup - _t0 < _ticks * 0.5) return;
+
+            _ticks++;
+            var pc = Object.FindObjectOfType<PlayerController>();
+            var foe = Object.FindObjectOfType<MarionetteAI>();
+            var boss = Object.FindObjectOfType<BossPaper>();
+            var cam = Camera.main;
+            string pos = pc != null ? pc.transform.position.ToString() : "无";
+            if (_ticks == 1 && pc != null) _firstPos = pc.transform.position;
+            if (_ticks == 3 && boss != null) { boss.TakeDamage(70, boss.transform.position); Debug.Log("[Smoke] 强制把 Boss 打到二阶段"); }
+            if (_ticks == 6 && boss != null) { var pp = boss.transform.position; boss.transform.position = new Vector3(pp.x - 8f, pp.y, 0f); Debug.Log("[Smoke] 把 Boss 挪近，逼它出招"); }
+            Debug.Log($"[Smoke] {_ticks * 0.5f:F1}s pos={pos} 木偶={(foe != null ? foe.transform.position.ToString() : "无")} Boss={(boss != null ? boss.transform.position.x.ToString("F1") : "无")} cam={(cam != null ? cam.transform.position.ToString() : "无")} 报错={_errors}");
+
+            if (_ticks < 8) return;
+
+            var sb = new StringBuilder();
+            sb.AppendLine("=== 运行时体检 ===");
+            sb.AppendLine($"跑 {_ticks * 0.5f:F1}s，报错 {_errors} 条");
+            sb.AppendLine(pc != null ? $"玩家起点 {_firstPos} → 终点 {pc.transform.position}" : "! 玩家控制器找不到");
+            sb.AppendLine(cam != null ? $"主相机 {cam.transform.position} orthoSize={cam.orthographicSize}" : "! 没有 MainCamera");
+            if (_errors > 0) sb.AppendLine(_errLog.ToString());
+            Debug.Log(sb.ToString());
+
+            SessionState.SetBool(PendingKey, false);
+            EditorApplication.update -= Tick;
+            Application.logMessageReceived -= OnLog;
+            EditorApplication.Exit(0);
+        }
+    }
+}
+#endif
+
+
+
+
+
