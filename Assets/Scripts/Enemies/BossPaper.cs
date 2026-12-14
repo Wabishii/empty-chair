@@ -114,6 +114,7 @@ public class BossPaper : MonoBehaviour, IDamageable
     int hp;
     BossPhaseFX fx;
     BossStrings strings;
+    BossStringPull pull;
 
     int kickIdx;
     float kickT;
@@ -258,7 +259,7 @@ public class BossPaper : MonoBehaviour, IDamageable
                     var sf = CurrentSwingFrames();
                     if (sf == null || swingIdx >= sf.Length) { atk = Atk.None; cd = attackCooldown; ApplySprite(); }
                     else if (visual != null) visual.sprite = sf[swingIdx];
-                    if (strings != null && atk == Atk.None) strings.Hide();
+                    if (strings != null && atk == Atk.None) { strings.Hide(); if (pull != null) pull.Stop(); }
                 }
                 break;
             }
@@ -396,6 +397,10 @@ public class BossPaper : MonoBehaviour, IDamageable
         if (strings == null) strings = GetComponent<BossStrings>();
         if (strings == null) strings = gameObject.AddComponent<BossStrings>();
         strings.Show(dur);
+        if (pull == null) pull = GetComponent<BossStringPull>();
+        if (pull == null) pull = gameObject.AddComponent<BossStringPull>();
+        var pl = player != null ? player : FindPlayer();
+        if (pl != null) pull.Play(pl);
         Debug.Log("[BossPaper] 提线出现");
     }
 
@@ -535,6 +540,7 @@ public class BossPaper : MonoBehaviour, IDamageable
         Gizmos.DrawWireSphere(transform.position + new Vector3(facing * swingForward, 1.2f, 0f), swingRadius);
     }
 }
+
 
 
 
