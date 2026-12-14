@@ -95,9 +95,10 @@ public class VisualSwitcher : MonoBehaviour
     void OnGUI()
     {
         if (pc == null) return;
-        var style = new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold };
+        var style = new GUIStyle(GUI.skin.label) { fontSize = 20, fontStyle = FontStyle.Bold };
         var box = new GUIStyle(GUI.skin.box);
-        GUILayout.BeginArea(new Rect(12, 12, 520, 260), box);
+        GUILayout.BeginArea(new Rect(12, 12, 620, 460), box);
+        GUILayout.Label($">>> 玩家脚底 {(GetFoot(true)):F3}   最近敌脚底 {(GetFoot(false)):F3}   差 {GetFoot(false)-GetFoot(true):+0.000;-0.000;0}", style);
         GUILayout.Label($"State : {pc.state}", style);
         GUILayout.Label($"速度  : ({pc.velocity.x:F2}, {pc.velocity.y:F2})", style);
         GUILayout.Label($"地面  : {pc.Grounded}", style);
@@ -109,7 +110,61 @@ public class VisualSwitcher : MonoBehaviour
                             ? $"  sprite={jumpAnim.sr.sprite.name}" : "  sprite=空"), style);
         GUILayout.Label($"Fall  : {(fallAnim != null && fallAnim.gameObject.activeSelf)}", style);
         GUILayout.Label($"Land  : {(landAnim != null && landAnim.gameObject.activeSelf)}", style);
+
+        // 脚底对齐排查：玩家和最近敌人的世界 y
+        GUILayout.Label($"玩家 y: {pc.transform.position.y:F3}", style);
+        var rends = pc.GetComponentsInChildren<Renderer>(true);
+        if (rends.Length > 0)
+        {
+            Bounds b = rends[0].bounds;
+            foreach (var r in rends) b.Encapsulate(r.bounds);
+            GUILayout.Label($"玩家脚底: {b.min.y:F3}", style);
+        }
+        float best = 999f; string who = "-"; float bestFoot = 0f;
+        foreach (var mb in FindObjectsOfType<MonoBehaviour>(true))
+        {
+            if (!(mb is IDamageable) || mb is PlayerHurt) continue;
+            float d = Mathf.Abs(mb.transform.position.x - pc.transform.position.x);
+            if (d < best)
+            {
+                best = d; who = mb.GetType().Name;
+                var rr = mb.GetComponentsInChildren<Renderer>(true);
+                if (rr.Length > 0)
+                {
+                    Bounds bb = rr[0].bounds;
+                    foreach (var r in rr) bb.Encapsulate(r.bounds);
+                    bestFoot = bb.min.y;
+                }
+            }
+        }
+        if (who != "-")
+        {
+            GUILayout.Label($"最近敌人: {who}  x差{best:F1}  y={bestFoot:F3}", style);
+            GUILayout.Label($"差值(敌-玩): {bestFoot - (pc.transform.position.y - 0.055f):F3}", style);
+        }
         GUILayout.EndArea();
+    }
+
+    float GetFoot(bool self)
+    {
+        Renderer[] rr;
+        if (self) rr = pc.GetComponentsInChildren<Renderer>(true);
+        else
+        {
+            MonoBehaviour best = null; float bd = 999f;
+            foreach (var mb in FindObjectsOfType<MonoBehaviour>(true))
+            {
+                if (!(mb is IDamageable) || mb is PlayerHurt) continue;
+                float d = Mathf.Abs(mb.transform.position.x - pc.transform.position.x);
+                if (d < bd) { bd = d; best = mb; }
+            }
+            if (best == null) return 0f;
+            rr = best.GetComponentsInChildren<Renderer>(true);
+        }
+        if (rr.Length == 0) return 0f;
+        Bounds b = rr[0].bounds;
+        foreach (var r in rr) b.Encapsulate(r.bounds);
+        return b.min.y;
     }
 
     static void SetActive(GameObject go, bool on)

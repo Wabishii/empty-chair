@@ -11,7 +11,7 @@ public class PlayerController : MonoBehaviour
     public enum State { Idle, Walk, Run, Jump, Fall, Dash, Climb, Land }
 
     [Header("移动")]
-    public float moveSpeed = 6.0f;
+    public float moveSpeed = 5.2f;
     public float accel = 65f;
     public float airControl = 0.6f;
     public float walkThreshold = 3.5f;    // 低于此速度算走路
@@ -179,6 +179,7 @@ public class PlayerController : MonoBehaviour
                 jumpsLeft = maxJumps - 1;
                 buffer = 0f; coyote = 0f;
                 jumpedAir = false;
+                Sfx.PlayJump();
             }
             else if (jumpsLeft > 0)
             {
@@ -191,7 +192,10 @@ public class PlayerController : MonoBehaviour
         }
         // ---------- 落地检测 ----------
         if (g && !prevGrounded && airTime > 0.08f)
+        {
             landTimer = landTime;               // 从空中落地，进入缓冲
+            Sfx.PlayLand();
+        }
         prevGrounded = g;
         airTime = g ? 0f : airTime + Time.deltaTime;
         landTimer -= Time.deltaTime;

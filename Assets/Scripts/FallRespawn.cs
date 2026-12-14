@@ -37,6 +37,19 @@ public class FallRespawn : MonoBehaviour
             StartCoroutine(Respawn());
     }
 
+    /// <summary>死亡后回到当前屏的起点（给 PlayerHurt 调）</summary>
+    public void TeleportToAreaStart()
+    {
+        if (player == null) return;
+        if (areaTr == null) { player.position = lastSafe; return; }
+
+        int cur = areaTr.CurrentArea;
+        if (areaTr.inHiddenArea) { areaTr.inHiddenArea = false; }
+        areaTr.ForceArea(cur);
+        player.position = new Vector3(cur * areaTr.AreaWidth + 1.4f, respawnY, 0f);
+        lastSafe = player.position;
+    }
+
     IEnumerator Respawn()
     {
         busy = true;

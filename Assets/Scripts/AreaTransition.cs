@@ -2,8 +2,8 @@ using System.Collections;
 using UnityEngine;
 
 /// <summary>
-/// 按「屏」切换：走到当前屏的右/左边缘 → 渐黑 → 角色瞬移到相邻屏的边缘 → 渐亮。
-/// 相机固定在该屏中心，不跨屏滚动。
+/// 按「房间」切换：走到房间的右/左边缘 → 渐黑 → 角色瞬移到相邻房间的边缘 → 渐亮。
+/// 房间宽 25.2 单位，相机视野 19.2 单位，所以相机可以在房间内平移 6 单位。
 /// </summary>
 public class AreaTransition : MonoBehaviour
 {
@@ -13,8 +13,9 @@ public class AreaTransition : MonoBehaviour
     public PlayerController pc;
 
     [Header("分屏")]
-    public float areaWidth = 19.2f;     // 一屏的世界宽度
-    public int areaCount = 7;
+    public float areaWidth = 25.2f;     // 一个房间的世界宽度（= 一张 21:9 背景）
+    public float cameraWidth = 19.2f;   // 相机视野宽度
+    public int areaCount = 6;
     public float groundY = 2.70f;
 
     [Header("手感")]
@@ -101,10 +102,12 @@ public class AreaTransition : MonoBehaviour
     void SnapCamera()
     {
         float cx = current * areaWidth + areaWidth * 0.5f;
+        // 背景比相机宽，相机可以在房间内平移，但不会露出背景外的空白
+        float pan = Mathf.Max(0f, (areaWidth - cameraWidth) * 0.5f);
         if (camFollow != null)
         {
-            camFollow.minX = cx;
-            camFollow.maxX = cx;
+            camFollow.minX = cx - pan;
+            camFollow.maxX = cx + pan;
         }
     }
 }

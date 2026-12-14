@@ -1,0 +1,354 @@
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using System.Collections.Generic;
+
+namespace EmptyChair.EditorTools
+{
+    /// <summary>生成 Boss 场地场景 Assets/Scenes/BossArena.unity</summary>
+    public static class BossArenaBuilder
+    {
+        const string ScenePath = "Assets/Scenes/BossArena.unity";
+        const float GROUND_Y = 2.70f;
+        const float ViewH = 14.4f;                   // 相机视野高度（比关卡大 33%）
+        const float ViewW = ViewH * 16f / 9f;        // 25.6
+        const float HalfViewW = ViewW * 0.5f;        // 12.8
+        // ---- 单张 21:9 模式（优先）：高 25.2 → 宽 58.8，无接缝 ----
+        const string FullPath = "Assets/Art/Boss/boss_arena_full.png";
+        const float BgH = 25.2f;                     // 背景高度
+        static float FullWCalc()
+        {
+            var sp = AssetDatabase.LoadAssetAtPath<Sprite>(FullPath);
+            if (sp == null) return BgH * 21f / 9f;
+            return BgH * (sp.rect.width / sp.rect.height);
+        }
+        const float FullFloorFrac = 0.22f;           // 实测距底 22%
+        static bool UseFull => AssetDatabase.LoadAssetAtPath<Sprite>(FullPath) != null;
+        // ---- 三张 4:3 拼接的备用模式 ----
+        const float BgW = 33.6f;                     // 单张 4:3 宽 → 高 25.2
+        const float ArenaRooms = 3f;
+        static float ArenaW => UseFull ? FullWCalc() : (BgW * ArenaRooms);
+        const float PPU = 100f;
+        // 默认机位：让地面落在屏幕下方约 78% 处，上方留出垂绳与黑暗
+        const float DefaultCamY = 2.70f + (0.78f - 0.5f) * ViewH;   // 6.73
+
+        [MenuItem("Theater/15. Build Boss Arena", false, 15)]
+        public static void BuildAndSave()
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            float bgCenterY = BuildBackdrops();
+            BuildGround();
+            if (!UseFull) BuildSeamPillars();
+            BuildWalls();
+            var player = BuildPlayer();
+            var cam = BuildCamera(bgCenterY, player);
+            var boss = BuildBoss();
+            BuildUI(cam, player, boss);
+
+            System.IO.Directory.CreateDirectory("Assets/Scenes");
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            AddToBuildSettings();
+            Debug.Log($"[Boss] 场地已生成：{ScenePath}  {ArenaW:F1}×{BgH:F1} 单位，视野 {ViewW:F1}×{ViewH:F1}，可上下移动 {BgH-ViewH:F1}");
+        }
+
+        // ---------------- 背景：3 张 21:9 并排 ----------------
+        static float BuildBackdrops()
+        {
+            // 单张 21:9 优先
+            if (UseFull)
+            {
+                var rootF = new GameObject("Backdrops").transform;
+                var spF = AssetDatabase.LoadAssetAtPath<Sprite>(FullPath);
+                var goF = new GameObject("BG_Full");
+                goF.transform.SetParent(rootF, false);
+                var srF = goF.AddComponent<SpriteRenderer>();
+                srF.sprite = spF;
+                srF.sortingOrder = -100;
+                float spWF = spF.rect.width / spF.pixelsPerUnit;
+                float spHF = spF.rect.height / spF.pixelsPerUnit;
+                float kF = BgH / spHF;
+                goF.transform.localScale = new Vector3(kF, kF, 1f);
+                float bgHF = spHF * kF;
+                float bottomF = GROUND_Y - bgHF * FullFloorFrac;
+                float centerYF = bottomF + bgHF * 0.5f;
+                goF.transform.position = new Vector3(FullWCalc() * 0.5f, centerYF, 0f);
+                Debug.Log($"[Boss] 单图模式：{FullWCalc():F1}×{BgH:F1} 单位，无接缝");
+                return centerYF;
+            }
+
+            var root = new GameObject("Backdrops").transform;
+            string[] paths = {
+                "Assets/Art/Boss/boss_arena_left.png",
+                "Assets/Art/Boss/boss_arena_mid.png",
+                "Assets/Art/Boss/boss_arena_right.png",
+            };
+            // 美术图还没到时用主舞台图占位
+            string fallback = "Assets/Art/Act1/Backdrop/room3_stage.png";
+            float[] floorFrac = { 0.200f, 0.205f, 0.200f };   // 三张统一在 20% 附近（实测）
+
+            float centerY = 0f;
+            for (int i = 0; i < 3; i++)
+            {
+                var sp = AssetDatabase.LoadAssetAtPath<Sprite>(paths[i]);
+                bool isFallback = sp == null;
+                if (isFallback) sp = AssetDatabase.LoadAssetAtPath<Sprite>(fallback);
+                if (sp == null) { Debug.LogWarning("[Boss] 背景缺失: " + paths[i]); continue; }
+
+                var go = new GameObject(isFallback ? $"BG_{i}_placeholder" : $"BG_{i}");
+                go.transform.SetParent(root, false);
+                var sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = sp;
+                sr.sortingOrder = -100;
+
+                float spW = sp.rect.width / sp.pixelsPerUnit;
+                float spH = sp.rect.height / sp.pixelsPerUnit;
+                float k = BgW / spW;
+                go.transform.localScale = new Vector3(k, k, 1f);
+
+                float bgH = spH * k;
+                float bottom = GROUND_Y - bgH * floorFrac[i];
+                float centerYI = bottom + bgH * 0.5f;
+                go.transform.position = new Vector3(i * BgW + BgW * 0.5f, centerYI, 0f);
+                if (i == 0) centerY = centerYI;
+            }
+            if (centerY == 0f) centerY = GROUND_Y + ViewH * 0.5f;
+            return centerY;
+        }
+
+        // ---------------- 接缝遮挡柱 ----------------
+        static void BuildSeamPillars()
+        {
+            var sp = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/prop_pillar.png");
+            if (sp == null) { Debug.LogWarning("[Boss] prop_pillar.png 缺失，接缝会露出来"); return; }
+
+            var root = new GameObject("SeamPillars").transform;
+            float spH = sp.rect.height / sp.pixelsPerUnit;
+            float spW = sp.rect.width / sp.pixelsPerUnit;
+            const float PillarH = 20f;                       // 顶部超出视野上限
+            float k = PillarH / spH;
+            float pw = spW * k;
+
+            for (int i = 1; i < 3; i++)                          // 两条接缝：x = 33.6 / 67.2
+            {
+                float x = i * BgW;
+                var go = new GameObject($"SeamPillar_{i}");
+                go.transform.SetParent(root, false);
+                var sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = sp;
+                sr.sortingOrder = 5;                             // 在背景(-100)之前，角色(18+)之后
+                go.transform.localScale = new Vector3(k, k, 1f);
+                go.transform.position = new Vector3(x, GROUND_Y + PillarH * 0.5f, 0f);
+                Debug.Log($"[Boss] 接缝柱 x={x:F1}  宽 {pw:F2} 高 {PillarH}");
+            }
+        }
+
+        static void BuildGround()
+        {
+            var go = new GameObject("Ground");
+            go.transform.position = new Vector3(ArenaW * 0.5f, GROUND_Y - 0.5f, 0f);
+            var bc = go.AddComponent<BoxCollider2D>();
+            bc.size = new Vector2(ArenaW + 2f, 1f);
+        }
+
+        static void BuildWalls()
+        {
+            // 左右两道看不见的墙（战斗开始时启用）
+            var root = new GameObject("Doors").transform;
+
+            var l = new GameObject("LeftDoor");
+            l.transform.SetParent(root, false);
+            l.transform.position = new Vector3(0.4f, GROUND_Y + 3f, 0f);
+            var lc = l.AddComponent<BoxCollider2D>();
+            lc.size = new Vector2(0.8f, 8f);
+            lc.enabled = false;
+
+            var r = new GameObject("RightDoor");
+            r.transform.SetParent(root, false);
+            r.transform.position = new Vector3(ArenaW - 0.4f, GROUND_Y + 3f, 0f);
+            var rc = r.AddComponent<BoxCollider2D>();
+            rc.size = new Vector2(0.8f, 8f);
+            rc.enabled = false;
+        }
+
+        // ---------------- 玩家（复用关卡构建逻辑，含全部视觉层级）----------------
+        static PlayerController BuildPlayer()
+        {
+            var go = Act1LevelBuilder.BuildPlayer(new Vector3(10f, GROUND_Y, 0f));
+            Debug.Log("[Boss] 玩家已生成（复用 Act1 的 BuildPlayer）");
+            return go.GetComponent<PlayerController>();
+        }
+
+        static Camera BuildCamera(float bgCenterY, PlayerController pc)
+        {
+            var cam = Camera.main;
+            if (cam == null)
+            {
+                var cgo = new GameObject("Main Camera");
+                cgo.tag = "MainCamera";
+                cam = cgo.AddComponent<Camera>();
+                cgo.AddComponent<AudioListener>();
+            }
+            cam.orthographic = true;
+            cam.orthographicSize = ViewH * 0.5f;
+            cam.transform.position = new Vector3(18f, DefaultCamY, -10f);
+            cam.backgroundColor = new Color(0.04f, 0.05f, 0.07f);
+
+            if (cam.GetComponent<CameraShake>() == null) cam.gameObject.AddComponent<CameraShake>();
+            var follow = cam.GetComponent<CameraFollow>();
+            if (follow == null) follow = cam.gameObject.AddComponent<CameraFollow>();
+            follow.target = pc.transform;
+            follow.offset = new Vector2(0f, DefaultCamY - GROUND_Y);
+            follow.minX = HalfViewW;
+            follow.maxX = ArenaW - HalfViewW;
+            // 垂直：背景高 25.2，视野 14.4，可上下移动 10.8 单位
+            float bgBottom = GROUND_Y - BgH * (UseFull ? FullFloorFrac : 0.20f);
+            float bgTop = bgBottom + BgH;
+            follow.minY = bgBottom + ViewH * 0.5f;
+            follow.maxY = bgTop - ViewH * 0.5f;
+            return cam;
+        }
+
+        // ---------------- Boss（先用放大的木偶占位）----------------
+        static BossHealth BuildBoss()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Marionette.prefab");
+            if (prefab == null) { Debug.LogWarning("[Boss] 没有 Marionette 预制体，用空物体占位"); }
+
+            var go = prefab != null
+                ? (GameObject)PrefabUtility.InstantiatePrefab(prefab)
+                : new GameObject("Boss");
+            go.name = "Boss";
+            go.transform.position = new Vector3(ArenaW * 0.76f, GROUND_Y, 0f);
+            go.transform.localScale = new Vector3(5.5f, 5.5f, 1f);   // 放大 5.5 倍当巨偶
+
+            // 碰撞体（放大后要跟着放大）
+            if (go.GetComponent<Collider2D>() == null)
+            {
+                var bc = go.AddComponent<BoxCollider2D>();
+                bc.size = new Vector2(0.7f, 1.8f);
+                bc.offset = new Vector2(0f, 0.9f);
+            }
+
+            // 占位用的 AI 先关掉，避免它追着玩家跑
+            var ai = go.GetComponent("MarionetteAI");
+            if (ai != null) (ai as MonoBehaviour).enabled = false;
+
+            var bh = go.AddComponent<BossHealth>();
+            bh.displayName = "巨 偶";
+            bh.maxHp = 60;
+            bh.hp = 60;
+
+            // Boss 音效 / 受击抖动靠 BossHealth 内部处理
+            Debug.Log($"[Boss] Boss 已放置（占位：放大 5.5 倍的木偶，约 {1.8f*5.5f:F1} 单位高）");
+            return bh;
+        }
+
+        // ---------------- UI ----------------
+        static void BuildUI(Camera cam, PlayerController pc, BossHealth boss)
+        {
+            // EventSystem
+            if (UnityEngine.Object.FindObjectOfType<UnityEngine.EventSystems.EventSystem>() == null)
+            {
+                var es = new GameObject("EventSystem");
+                es.AddComponent<UnityEngine.EventSystems.EventSystem>();
+                es.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
+            }
+
+            var canvasGo = new GameObject("BossCanvas");
+            var canvas = canvasGo.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 900;
+            var scaler = canvasGo.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            canvasGo.AddComponent<GraphicRaycaster>();
+
+            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+            // 血条容器
+            var barRoot = new GameObject("BossBar");
+            barRoot.transform.SetParent(canvasGo.transform, false);
+            var barRt = barRoot.AddComponent<RectTransform>();
+            barRt.anchorMin = new Vector2(0.5f, 1f);
+            barRt.anchorMax = new Vector2(0.5f, 1f);
+            barRt.pivot = new Vector2(0.5f, 1f);
+            barRt.sizeDelta = new Vector2(1100f, 90f);
+            barRt.anchoredPosition = new Vector2(0f, -60f);
+            var barCg = barRoot.AddComponent<CanvasGroup>();
+
+            // 名字
+            var nameGo = new GameObject("BossName");
+            nameGo.transform.SetParent(barRoot.transform, false);
+            var nameRt = nameGo.AddComponent<RectTransform>();
+            nameRt.anchorMin = new Vector2(0f, 1f);
+            nameRt.anchorMax = new Vector2(1f, 1f);
+            nameRt.pivot = new Vector2(0.5f, 1f);
+            nameRt.sizeDelta = new Vector2(0f, 40f);
+            nameRt.anchoredPosition = Vector2.zero;
+            var nameTxt = nameGo.AddComponent<Text>();
+            nameTxt.font = font; nameTxt.fontSize = 34; nameTxt.fontStyle = FontStyle.Bold;
+            nameTxt.alignment = TextAnchor.MiddleCenter;
+            nameTxt.color = new Color(0.96f, 0.90f, 0.78f);
+            nameTxt.text = "巨 偶";
+            nameTxt.raycastTarget = false;
+            var nsh = nameGo.AddComponent<Shadow>();
+            nsh.effectColor = new Color(0f, 0f, 0f, 0.9f); nsh.effectDistance = new Vector2(2f, -2f);
+
+            // 底槽
+            var bgGo = new GameObject("BarBG");
+            bgGo.transform.SetParent(barRoot.transform, false);
+            var bgRt = bgGo.AddComponent<RectTransform>();
+            bgRt.anchorMin = new Vector2(0f, 0f);
+            bgRt.anchorMax = new Vector2(1f, 0f);
+            bgRt.pivot = new Vector2(0.5f, 0f);
+            bgRt.sizeDelta = new Vector2(0f, 26f);
+            bgRt.anchoredPosition = new Vector2(0f, 8f);
+            var bgImg = bgGo.AddComponent<Image>();
+            bgImg.color = new Color(0.05f, 0.03f, 0.04f, 0.92f);
+
+            // 填充
+            var fillGo = new GameObject("BarFill");
+            fillGo.transform.SetParent(bgGo.transform, false);
+            var fillRt = fillGo.AddComponent<RectTransform>();
+            fillRt.anchorMin = Vector2.zero; fillRt.anchorMax = Vector2.one;
+            fillRt.offsetMin = new Vector2(3f, 3f);
+            fillRt.offsetMax = new Vector2(-3f, -3f);
+            var fillImg = fillGo.AddComponent<Image>();
+            fillImg.color = new Color(0.66f, 0.16f, 0.18f, 1f);
+            fillImg.type = Image.Type.Filled;
+            fillImg.fillMethod = Image.FillMethod.Horizontal;
+            fillImg.fillOrigin = (int)Image.OriginHorizontal.Left;
+            fillImg.fillAmount = 1f;
+
+            // 控制器
+            var ctrl = canvasGo.AddComponent<BossFight>();
+            ctrl.camFollow = cam.GetComponent<CameraFollow>();
+            ctrl.player = pc;
+            ctrl.barGroup = barCg;
+            ctrl.barFill = fillImg;
+            ctrl.bossName = nameTxt;
+            ctrl.boss = boss;
+            ctrl.arenaLeft = 0f;
+            ctrl.arenaRight = ArenaW;
+            ctrl.cameraHalfWidth = HalfViewW;
+            ctrl.bossTriggerX = ArenaW * 0.72f;
+
+            var leftDoor = GameObject.Find("LeftDoor");
+            var rightDoor = GameObject.Find("RightDoor");
+            if (leftDoor != null) ctrl.leftDoor = leftDoor.GetComponent<Collider2D>();
+            if (rightDoor != null) ctrl.rightDoor = rightDoor.GetComponent<Collider2D>();
+        }
+
+        static void AddToBuildSettings()
+        {
+            var list = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+            if (!list.Exists(s => s.path == ScenePath))
+            {
+                list.Add(new EditorBuildSettingsScene(ScenePath, true));
+                EditorBuildSettings.scenes = list.ToArray();
+            }
+        }
+    }
+}

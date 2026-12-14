@@ -38,6 +38,7 @@ namespace EmptyChair.EditorTools
 
                 // 只处理我们自己的素材，绝不改动队友的目录
                 bool mine = path.StartsWith("Assets/Art/Props")
+                         || path.StartsWith("Assets/Art/UI")
                          || path.StartsWith("Assets/Art/Act1")
                          || path.StartsWith("Assets/Art/Platforms")
                          || path.StartsWith("Assets/Art/Characters/WalkFrames")
@@ -50,6 +51,9 @@ namespace EmptyChair.EditorTools
                 if (!mine) continue;
 
                 ti.textureType = TextureImporterType.Sprite;
+                // 木板面板用九宫格，拉宽不拉伸四角
+                if (path.EndsWith("panel_wood.png"))
+                    ti.spriteBorder = new Vector4(110f, 70f, 110f, 70f);
                 ti.spriteImportMode = SpriteImportMode.Single;
                 if (path.StartsWith("Assets/Art/Props")) ti.spritePixelsPerUnit = 200f;
                 else if (path.StartsWith("Assets/Art/Characters/WalkFrames") ||

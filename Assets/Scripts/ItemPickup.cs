@@ -77,6 +77,7 @@ public class ItemPickup : MonoBehaviour
         taken = true;
         GameState.AddItem(itemId);
 
+        Sfx.PlayPickup();
         if (popup != null) popup.Show(itemName, lore);
         else Debug.Log($"[Item] 拾取 {itemName}（{itemId}）");
 

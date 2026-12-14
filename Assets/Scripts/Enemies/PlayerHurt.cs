@@ -8,7 +8,9 @@ using UnityEngine;
 /// </summary>
 public class PlayerHurt : MonoBehaviour, IDamageable
 {
+    public int maxHp = 5;
     public int hp = 5;
+    public FallRespawn respawn;
     public float knockback = 6f;
     public float flashTime = 0.12f;
 
@@ -16,13 +18,17 @@ public class PlayerHurt : MonoBehaviour, IDamageable
     float flash;
     bool wasFlashing;
 
+    bool dead;
+
     void Awake()
     {
         rends = GetComponentsInChildren<SpriteRenderer>(true);
+        if (hp <= 0) hp = maxHp;
     }
 
     public void TakeDamage(int amount, Vector2 fromPosition)
     {
+        if (dead) return;
         hp -= amount;
         flash = flashTime;
 
@@ -37,14 +43,43 @@ public class PlayerHurt : MonoBehaviour, IDamageable
             if (pc != null) pc.HurtLock(0.20f);
         }
 
+        Sfx.PlayHurt();
+        if (CameraShake.Instance != null) CameraShake.Instance.Shake(0.20f, 0.22f);
+
         Debug.Log("[PlayerHurt] 受到 " + amount + " 点伤害，剩余 " + Mathf.Max(hp, 0));
 
-        // 演示用：不真的死，重置血量
-        if (hp <= 0)
-        {
-            hp = 5;
-            Debug.Log("[PlayerHurt] 演示模式：血量已重置");
-        }
+        if (hp <= 0) StartCoroutine(DeathRoutine());
+    }
+
+    System.Collections.IEnumerator DeathRoutine()
+    {
+        dead = true;
+        hp = 0;
+        var pc = GetComponent<PlayerController>();
+        if (pc != null) pc.enabled = false;
+        var rb = GetComponent<Rigidbody2D>();
+        if (rb != null) rb.velocity = Vector2.zero;
+
+        if (ScreenFader.Instance != null)
+            yield return ScreenFader.Instance.FadeOut(0.45f);
+        else
+            yield return new WaitForSeconds(0.45f);
+
+        if (respawn != null) respawn.TeleportToAreaStart();
+        hp = maxHp;
+        if (rb != null) rb.velocity = Vector2.zero;
+        SetTint(Color.white);
+        wasFlashing = false;
+        flash = 0f;
+
+        yield return null;
+
+        if (ScreenFader.Instance != null)
+            yield return ScreenFader.Instance.FadeIn(0.45f);
+
+        if (pc != null) pc.enabled = true;
+        dead = false;
+        Debug.Log("[PlayerHurt] 已重生，血量回满");
     }
 
     void Update()

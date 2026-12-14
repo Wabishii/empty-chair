@@ -12,7 +12,7 @@ namespace EmptyChair.EditorTools
     [InitializeOnLoad]
     public static class AutoOpenMainScene
     {
-        const string MainScene = "Assets/Scenes/Act1_Level.unity";
+        const string MainScene = "Assets/Scenes/MainMenu.unity";   // 入口改成主菜单
         const double Deadline = 15.0;      // 最多等 15 秒
         static double startTime;
         static bool done;
