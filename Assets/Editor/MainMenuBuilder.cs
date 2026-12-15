@@ -130,6 +130,7 @@ namespace EmptyChair.EditorTools
             menu.continueLabel = contBtn.GetComponentInChildren<Text>();
             menu.fadeImage = fadeImg;
             menu.hint = hintCg;
+            menu.hintText = hintTxt;
             menu.levelScene = "Act1_Level";
 
             // onClick 在运行时由 MainMenu.Start() 绑定

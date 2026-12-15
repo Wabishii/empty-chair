@@ -16,6 +16,7 @@ public class MainMenu : MonoBehaviour
     public Text continueLabel;
     public Image fadeImage;          // 全屏黑幕，转场用
     public CanvasGroup hint;         // 底部提示
+    public Text hintText;
 
     bool busy;
 
@@ -63,6 +64,10 @@ public class MainMenu : MonoBehaviour
         if (continueButton != null) continueButton.gameObject.SetActive(hasSave);
         if (continueLabel != null)
             continueLabel.text = hasSave ? $"继续（已拾取 {GameState.ItemCount} 件）" : "继续";
+        if (hintText != null)
+            hintText.text = hasSave
+                ? "回车 开始新的演出      退出键 继续上次演出"
+                : "回车 开始新的演出";
     }
 
     public void OnStartNew()

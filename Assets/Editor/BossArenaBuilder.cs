@@ -46,6 +46,7 @@ namespace EmptyChair.EditorTools
             var cam = BuildCamera(bgCenterY, player);
             var boss = BuildBoss();
             BuildUI(cam, player, boss);
+            BuildPauseMenu();
 
             System.IO.Directory.CreateDirectory("Assets/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -331,7 +332,84 @@ namespace EmptyChair.EditorTools
             if (rightDoor != null) ctrl.rightDoor = rightDoor.GetComponent<Collider2D>();
         }
 
+
+        // ---------------- 暂停菜单（和关卡同一套样式）----------------
+        static void BuildPauseMenu()
+        {
+            var canvasGo = new GameObject("PauseCanvas");
+            var canvas = canvasGo.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 1000;
+            var scaler = canvasGo.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            canvasGo.AddComponent<UnityEngine.UI.GraphicRaycaster>();
+
+            var panelGo = new GameObject("PausePanel");
+            panelGo.transform.SetParent(canvasGo.transform, false);
+            var rt = panelGo.AddComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
+            var dim = panelGo.AddComponent<Image>();
+            dim.color = new Color(0.02f, 0.02f, 0.03f, 0.78f);
+            var cg = panelGo.AddComponent<CanvasGroup>();
+
+            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+            var titleGo = new GameObject("PauseTitle");
+            titleGo.transform.SetParent(panelGo.transform, false);
+            var titleRt = titleGo.AddComponent<RectTransform>();
+            titleRt.anchorMin = new Vector2(0.5f, 0.72f); titleRt.anchorMax = new Vector2(0.5f, 0.72f);
+            titleRt.sizeDelta = new Vector2(800f, 120f);
+            var title = titleGo.AddComponent<Text>();
+            title.font = font; title.fontSize = 76; title.fontStyle = FontStyle.Bold;
+            title.alignment = TextAnchor.MiddleCenter;
+            title.color = new Color(0.96f, 0.92f, 0.84f, 1f);
+            title.text = "暂 停";
+            title.raycastTarget = false;
+
+            Button MakeBtn(string nm, string label, float y)
+            {
+                var g = new GameObject(nm);
+                g.transform.SetParent(panelGo.transform, false);
+                var r = g.AddComponent<RectTransform>();
+                r.anchorMin = new Vector2(0.5f, y); r.anchorMax = new Vector2(0.5f, y);
+                r.sizeDelta = new Vector2(400f, 84f);
+                var im = g.AddComponent<Image>();
+                var wSp = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/panel_wood.png");
+                if (wSp != null) { im.sprite = wSp; im.type = Image.Type.Sliced; im.color = new Color(0.42f, 0.40f, 0.38f, 0.96f); }
+                else im.color = new Color(0.12f, 0.11f, 0.12f, 0.95f);
+                var bt = g.AddComponent<Button>();
+                var labGo = new GameObject("Label");
+                labGo.transform.SetParent(g.transform, false);
+                var lr = labGo.AddComponent<RectTransform>();
+                lr.anchorMin = Vector2.zero; lr.anchorMax = Vector2.one;
+                lr.offsetMin = Vector2.zero; lr.offsetMax = Vector2.zero;
+                var lt = labGo.AddComponent<Text>();
+                lt.font = font; lt.fontSize = 38; lt.fontStyle = FontStyle.Bold;
+                lt.alignment = TextAnchor.MiddleCenter;
+                lt.color = new Color(0.99f, 0.95f, 0.86f, 1f);
+                lt.text = label; lt.raycastTarget = false;
+                var shd = labGo.AddComponent<Shadow>();
+                shd.effectColor = new Color(0f, 0f, 0f, 0.9f); shd.effectDistance = new Vector2(2f, -2f);
+                return bt;
+            }
+
+            var btnResume  = MakeBtn("BtnResume",  "继续演出", 0.50f);
+            var btnRestart = MakeBtn("BtnRestart", "重新开始", 0.40f);
+            var btnMenu    = MakeBtn("BtnToMenu",  "返回主菜单", 0.30f);
+
+            var ctrl = canvasGo.AddComponent<PauseMenu>();
+            ctrl.panel = cg;
+            ctrl.resumeButton = btnResume;
+            ctrl.restartButton = btnRestart;
+            ctrl.menuButton = btnMenu;
+            ctrl.mainMenuScene = "MainMenu";
+            ctrl.levelScene = "BossArena";
+        }
+
         static void AddToBuildSettings()
+
         {
             var list = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
             if (!list.Exists(s => s.path == ScenePath))
