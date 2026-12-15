@@ -115,10 +115,17 @@ public class VisualSwitcher : MonoBehaviour
         if (runAnim != null) runAnim.fps = dash ? dashFps : runFps;
     }
 
-    // ---------- 临时调试面板 ----------
+    // ---------- 调试面板（默认隐藏，F1 开关）----------
+    bool showDebug;
+
+    void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.F1)) showDebug = !showDebug;
+    }
+
     void OnGUI()
     {
-        if (pc == null) return;
+        if (!showDebug || pc == null) return;
         var style = new GUIStyle(GUI.skin.label) { fontSize = 20, fontStyle = FontStyle.Bold };
         var box = new GUIStyle(GUI.skin.box);
         GUILayout.BeginArea(new Rect(12, 12, 620, 460), box);
