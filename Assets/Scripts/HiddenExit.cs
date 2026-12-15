@@ -40,6 +40,7 @@ public class HiddenExit : MonoBehaviour
         if (areaTr != null)
         {
             areaTr.inHiddenArea = false;
+            areaTr.ApplyCamY(false);
             areaTr.ForceArea(targetArea);
             player.position = new Vector3(targetArea * areaTr.AreaWidth + enterOffset, standY, 0f);
         }
@@ -51,7 +52,7 @@ public class HiddenExit : MonoBehaviour
             yield return ScreenFader.Instance.FadeIn(0.30f);
 
         if (pc != null) pc.enabled = true;
-        Debug.Log("[Hidden] 已从隐藏区返回主路径");
+        Debug.Log($"[Hidden] 已返回主路径 targetArea={targetArea} pos={player.position} inHidden={areaTr.inHiddenArea}");
         busy = false;
     }
 }

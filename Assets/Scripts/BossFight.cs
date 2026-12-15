@@ -3,6 +3,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Boss 战管理器：进场锁门、显示血条、相机在整个场地内自由跟随。
+/// 正式 Boss 是队友做的 BossPaper（三阶段纸偶）。
 /// </summary>
 public class BossFight : MonoBehaviour
 {
@@ -17,12 +18,12 @@ public class BossFight : MonoBehaviour
 
     [Header("场地")]
     public float arenaLeft = 0f;
-    public float arenaRight = 75.6f;
-    public float cameraHalfWidth = 9.6f;
+    public float arenaRight = 56.7f;
+    public float cameraHalfWidth = 12.8f;
 
     [Header("Boss")]
-    public float bossTriggerX = 46f;      // 玩家越过这里，战斗开始
-    public BossHealth boss;
+    public float bossTriggerX = 40f;      // 玩家越过这里，战斗开始
+    public BossPaper boss;
 
     bool started;
     bool cleared;
@@ -33,13 +34,8 @@ public class BossFight : MonoBehaviour
         if (barGroup != null) { barGroup.alpha = 0f; barGroup.blocksRaycasts = false; }
         if (leftDoor != null) leftDoor.enabled = false;
         if (rightDoor != null) rightDoor.enabled = false;
-        ApplyCameraBounds(false);
-        if (boss != null) boss.OnDefeated += HandleDefeated;
-    }
-
-    void OnDestroy()
-    {
-        if (boss != null) boss.OnDefeated -= HandleDefeated;
+        ApplyCameraBounds();
+        if (bossName != null) bossName.text = "纸 偶";
     }
 
     void Update()
@@ -47,21 +43,27 @@ public class BossFight : MonoBehaviour
         if (!started && player != null && player.transform.position.x > bossTriggerX)
             StartFight();
 
-        if (started && !cleared && boss != null && barFill != null)
+        if (started && !cleared)
         {
-            float f = Mathf.Clamp01((float)boss.hp / Mathf.Max(1, boss.maxHp));
-            barFill.fillAmount = f;
+            if (boss == null || boss.IsDead)
+            {
+                HandleDefeated();
+            }
+            else if (barFill != null)
+            {
+                float f = Mathf.Clamp01((float)boss.Hp / Mathf.Max(1, boss.MaxHp));
+                barFill.fillAmount = f;
+            }
         }
     }
 
     void StartFight()
     {
         started = true;
-        if (leftDoor != null) leftDoor.enabled = true;   // 关门
+        if (leftDoor != null) leftDoor.enabled = true;
         if (rightDoor != null) rightDoor.enabled = true;
         if (barGroup != null) barGroup.alpha = 1f;
-        if (bossName != null && boss != null) bossName.text = boss.displayName;
-        Debug.Log("[Boss] 战斗开始");
+        Debug.Log($"[Boss] 战斗开始，boss={(boss != null)} hp={(boss != null ? boss.Hp : -1)}");
     }
 
     void HandleDefeated()
@@ -85,7 +87,7 @@ public class BossFight : MonoBehaviour
         barGroup.alpha = 0f;
     }
 
-    void ApplyCameraBounds(bool clampToArena)
+    void ApplyCameraBounds()
     {
         if (camFollow == null) return;
         camFollow.minX = arenaLeft + cameraHalfWidth;

@@ -169,6 +169,8 @@ namespace EmptyChair.EditorTools
             at.areaWidth = RoomW;
             at.areaCount = areaCount;
             at.groundY = GROUND_Y;
+            at.mainCamY = bgCenterY;
+            at.hiddenCamY = GROUND_Y + 5.4f - 10.8f * 0.201f;   // 和隐藏区背景的 floorFrac 对齐
 
             // ---------- 敌人：按布局放置（只放有素材的纸人观众） ----------
             var enemyRoot = new GameObject("Enemies").transform;
@@ -206,12 +208,14 @@ namespace EmptyChair.EditorTools
             var exitCol = exitGo.AddComponent<BoxCollider2D>();
             exitCol.isTrigger = true;
             exitCol.size = new Vector2(1.2f, 3f);
+            // 出口视觉标记（灰色条太丑，改成一根细竖线，不强眼）
             var exitVis = new GameObject("ExitGlow");
             exitVis.transform.SetParent(exitGo.transform, false);
             var exitSr = exitVis.AddComponent<SpriteRenderer>();
             var sq = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Platforms/Placeholder/plat_beam_mid.png");
-            if (sq != null) { exitSr.sprite = sq; exitSr.drawMode = SpriteDrawMode.Sliced; exitSr.size = new Vector2(0.5f, 3f); }
+            if (sq != null) { exitSr.sprite = sq; exitSr.drawMode = SpriteDrawMode.Sliced; exitSr.size = new Vector2(0.12f, 2.4f); }
             exitSr.sortingOrder = 5;
+            exitSr.color = new Color(0.85f, 0.78f, 0.6f, 0.5f);
             Debug.Log($"[Level] 隐藏区域 x {HiddenX}~{HiddenX + 19.2f}，出口在 x={HiddenX + 18.4f}");
 
             // ---------- 第一幕终点 ----------

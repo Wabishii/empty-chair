@@ -35,6 +35,24 @@ public class VisualSwitcher : MonoBehaviour
 
     PlayerController.State lastState = PlayerController.State.Idle;
 
+    // ---------- 受击变形（程序化，不用素材）----------
+    [Header("受击")]
+    public float hurtDur = 0.22f;
+    public float hurtTilt = 16f;      // 后仰角度
+    public float hurtSquash = 0.14f;  // 纵向压扁比例
+    public float hurtStretch = 0.10f; // 横向撑开比例
+    float hurtT;
+    float hurtDir = 1f;
+    bool hurtBaseInit;
+    Vector3 hurtBase;
+
+    /// <summary>受击：dir = 击退方向（+1 向右，-1 向左）</summary>
+    public void PlayHurt(float dir)
+    {
+        hurtT = hurtDur;
+        hurtDir = dir >= 0f ? 1f : -1f;
+    }
+
     void LateUpdate()
     {
         if (pc == null) return;
@@ -42,14 +60,20 @@ public class VisualSwitcher : MonoBehaviour
         // 朝向翻转：所有序列帧都是朝右画的，往左走时整体镜像
         if (flipRoot != null)
         {
-            var sc = flipRoot.localScale;
-            float mag = Mathf.Abs(sc.x);
-            float want = (pc.facing >= 0 ? 1f : -1f) * mag;
-            if (!Mathf.Approximately(sc.x, want))
+            if (!hurtBaseInit) { hurtBase = flipRoot.localScale; hurtBaseInit = true; }
+
+            float hk = 0f;
+            if (hurtT > 0f)
             {
-                sc.x = want;
-                flipRoot.localScale = sc;
+                hurtT -= Time.deltaTime;
+                hk = Mathf.Clamp01(hurtT / hurtDur);
             }
+
+            float sign = pc.facing >= 0 ? 1f : -1f;
+            float sx = Mathf.Abs(hurtBase.x) * (1f + hurtStretch * hk);
+            float sy = Mathf.Abs(hurtBase.y) * (1f - hurtSquash * hk);
+            flipRoot.localScale = new Vector3(sign * sx, sy, hurtBase.z);
+            flipRoot.localRotation = Quaternion.Euler(0f, 0f, -hurtDir * hurtTilt * hk);
         }
 
         var st = pc.state;
@@ -91,10 +115,17 @@ public class VisualSwitcher : MonoBehaviour
         if (runAnim != null) runAnim.fps = dash ? dashFps : runFps;
     }
 
-    // ---------- 临时调试面板 ----------
+    // ---------- 调试面板（默认隐藏，F1 开关）----------
+    bool showDebug;
+
+    void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.F1)) showDebug = !showDebug;
+    }
+
     void OnGUI()
     {
-        if (pc == null) return;
+        if (!showDebug || pc == null) return;
         var style = new GUIStyle(GUI.skin.label) { fontSize = 20, fontStyle = FontStyle.Bold };
         var box = new GUIStyle(GUI.skin.box);
         GUILayout.BeginArea(new Rect(12, 12, 620, 460), box);

@@ -17,6 +17,8 @@ public class AreaTransition : MonoBehaviour
     public float cameraWidth = 19.2f;   // 相机视野宽度
     public int areaCount = 6;
     public float groundY = 2.70f;
+    public float mainCamY = 6.48f;      // 主路径相机中心 y
+    public float hiddenCamY = 5.929f;   // 隐藏区相机中心 y（背景 floorFrac 0.201）
 
     [Header("手感")]
     public float triggerMargin = 0.7f;  // 距离边缘多远触发
@@ -48,6 +50,16 @@ public class AreaTransition : MonoBehaviour
     {
         if (camFollow != null) { camFollow.minX = x; camFollow.maxX = x; }
     }
+    /// <summary>切换相机高度：隐藏区和主路径的背景 floorFrac 不同，必须换</summary>
+    public void ApplyCamY(bool hidden)
+    {
+        if (camFollow == null) return;
+        float y = hidden ? hiddenCamY : mainCamY;
+        camFollow.offset = new Vector2(camFollow.offset.x, y - groundY);
+        camFollow.minY = y;
+        camFollow.maxY = y;
+    }
+
     public float AreaWidth => areaWidth;
     public int AreaCount => areaCount;
 
@@ -81,6 +93,7 @@ public class AreaTransition : MonoBehaviour
     IEnumerator Go(int next, float targetX)
     {
         busy = true;
+        Debug.Log($"[Area] 切屏 {current} -> {next} (player.x={player.position.x:F1})");
         if (pc != null) pc.enabled = false;                 // 转场期间锁输入
         var rb = player.GetComponent<Rigidbody2D>();
         if (rb != null) rb.velocity = Vector2.zero;

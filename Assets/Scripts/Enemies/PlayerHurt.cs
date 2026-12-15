@@ -41,6 +41,10 @@ public class PlayerHurt : MonoBehaviour, IDamageable
             // 让 PlayerController 进入受击硬直，否则击退会被它每帧的速度控制抹掉
             var pc = GetComponent<PlayerController>();
             if (pc != null) pc.HurtLock(0.20f);
+
+            // 受击动画：后仰 + 压扁
+            var sw = GetComponent<VisualSwitcher>();
+            if (sw != null) sw.PlayHurt(dir);
         }
 
         Sfx.PlayHurt();

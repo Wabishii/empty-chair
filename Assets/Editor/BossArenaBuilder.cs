@@ -46,6 +46,7 @@ namespace EmptyChair.EditorTools
             var cam = BuildCamera(bgCenterY, player);
             var boss = BuildBoss();
             BuildUI(cam, player, boss);
+            BuildPauseMenu();
 
             System.IO.Directory.CreateDirectory("Assets/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -211,42 +212,28 @@ namespace EmptyChair.EditorTools
         }
 
         // ---------------- Boss（先用放大的木偶占位）----------------
-        static BossHealth BuildBoss()
+        static BossPaper BuildBoss()
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Marionette.prefab");
-            if (prefab == null) { Debug.LogWarning("[Boss] 没有 Marionette 预制体，用空物体占位"); }
-
-            var go = prefab != null
-                ? (GameObject)PrefabUtility.InstantiatePrefab(prefab)
-                : new GameObject("Boss");
-            go.name = "Boss";
-            go.transform.position = new Vector3(ArenaW * 0.76f, GROUND_Y, 0f);
-            go.transform.localScale = new Vector3(5.5f, 5.5f, 1f);   // 放大 5.5 倍当巨偶
-
-            // 碰撞体（放大后要跟着放大）
-            if (go.GetComponent<Collider2D>() == null)
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/BossPaper.prefab");
+            if (prefab == null)
             {
-                var bc = go.AddComponent<BoxCollider2D>();
-                bc.size = new Vector2(0.7f, 1.8f);
-                bc.offset = new Vector2(0f, 0.9f);
+                Debug.LogError("[Boss] BossPaper.prefab 缺失，先跑 Theater/20 保存 Boss 预制体");
+                return null;
             }
 
-            // 占位用的 AI 先关掉，避免它追着玩家跑
-            var ai = go.GetComponent("MarionetteAI");
-            if (ai != null) (ai as MonoBehaviour).enabled = false;
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            go.name = "Boss";
+            go.transform.position = new Vector3(ArenaW * 0.74f, GROUND_Y, 0f);
 
-            var bh = go.AddComponent<BossHealth>();
-            bh.displayName = "巨 偶";
-            bh.maxHp = 60;
-            bh.hp = 60;
+            var bp = go.GetComponent<BossPaper>();
+            if (bp == null) bp = go.AddComponent<BossPaper>();
 
-            // Boss 音效 / 受击抖动靠 BossHealth 内部处理
-            Debug.Log($"[Boss] Boss 已放置（占位：放大 5.5 倍的木偶，约 {1.8f*5.5f:F1} 单位高）");
-            return bh;
+            Debug.Log($"[Boss] BossPaper 已放置 x={ArenaW * 0.74f:F1}（高 8 单位，占屏 55%）");
+            return bp;
         }
 
         // ---------------- UI ----------------
-        static void BuildUI(Camera cam, PlayerController pc, BossHealth boss)
+        static void BuildUI(Camera cam, PlayerController pc, BossPaper boss)
         {
             // EventSystem
             if (UnityEngine.Object.FindObjectOfType<UnityEngine.EventSystems.EventSystem>() == null)
@@ -321,6 +308,10 @@ namespace EmptyChair.EditorTools
             fillImg.fillMethod = Image.FillMethod.Horizontal;
             fillImg.fillOrigin = (int)Image.OriginHorizontal.Left;
             fillImg.fillAmount = 1f;
+            // Image 没有 sprite 时 fillAmount 会被忽略（只画整块）
+            var whiteSp = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/white_px.png");
+            if (whiteSp != null) fillImg.sprite = whiteSp;
+            else Debug.LogWarning("[Boss] white_px.png 缺失，血条不会缩短");
 
             // 控制器
             var ctrl = canvasGo.AddComponent<BossFight>();
@@ -333,7 +324,7 @@ namespace EmptyChair.EditorTools
             ctrl.arenaLeft = 0f;
             ctrl.arenaRight = ArenaW;
             ctrl.cameraHalfWidth = HalfViewW;
-            ctrl.bossTriggerX = ArenaW * 0.72f;
+            ctrl.bossTriggerX = ArenaW * 0.56f;   // 提前触发，别被 Boss 碰撞体挡住
 
             var leftDoor = GameObject.Find("LeftDoor");
             var rightDoor = GameObject.Find("RightDoor");
@@ -341,7 +332,84 @@ namespace EmptyChair.EditorTools
             if (rightDoor != null) ctrl.rightDoor = rightDoor.GetComponent<Collider2D>();
         }
 
+
+        // ---------------- 暂停菜单（和关卡同一套样式）----------------
+        static void BuildPauseMenu()
+        {
+            var canvasGo = new GameObject("PauseCanvas");
+            var canvas = canvasGo.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 1000;
+            var scaler = canvasGo.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            canvasGo.AddComponent<UnityEngine.UI.GraphicRaycaster>();
+
+            var panelGo = new GameObject("PausePanel");
+            panelGo.transform.SetParent(canvasGo.transform, false);
+            var rt = panelGo.AddComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
+            var dim = panelGo.AddComponent<Image>();
+            dim.color = new Color(0.02f, 0.02f, 0.03f, 0.78f);
+            var cg = panelGo.AddComponent<CanvasGroup>();
+
+            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+            var titleGo = new GameObject("PauseTitle");
+            titleGo.transform.SetParent(panelGo.transform, false);
+            var titleRt = titleGo.AddComponent<RectTransform>();
+            titleRt.anchorMin = new Vector2(0.5f, 0.72f); titleRt.anchorMax = new Vector2(0.5f, 0.72f);
+            titleRt.sizeDelta = new Vector2(800f, 120f);
+            var title = titleGo.AddComponent<Text>();
+            title.font = font; title.fontSize = 76; title.fontStyle = FontStyle.Bold;
+            title.alignment = TextAnchor.MiddleCenter;
+            title.color = new Color(0.96f, 0.92f, 0.84f, 1f);
+            title.text = "暂 停";
+            title.raycastTarget = false;
+
+            Button MakeBtn(string nm, string label, float y)
+            {
+                var g = new GameObject(nm);
+                g.transform.SetParent(panelGo.transform, false);
+                var r = g.AddComponent<RectTransform>();
+                r.anchorMin = new Vector2(0.5f, y); r.anchorMax = new Vector2(0.5f, y);
+                r.sizeDelta = new Vector2(400f, 84f);
+                var im = g.AddComponent<Image>();
+                var wSp = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/panel_wood.png");
+                if (wSp != null) { im.sprite = wSp; im.type = Image.Type.Sliced; im.color = new Color(0.42f, 0.40f, 0.38f, 0.96f); }
+                else im.color = new Color(0.12f, 0.11f, 0.12f, 0.95f);
+                var bt = g.AddComponent<Button>();
+                var labGo = new GameObject("Label");
+                labGo.transform.SetParent(g.transform, false);
+                var lr = labGo.AddComponent<RectTransform>();
+                lr.anchorMin = Vector2.zero; lr.anchorMax = Vector2.one;
+                lr.offsetMin = Vector2.zero; lr.offsetMax = Vector2.zero;
+                var lt = labGo.AddComponent<Text>();
+                lt.font = font; lt.fontSize = 38; lt.fontStyle = FontStyle.Bold;
+                lt.alignment = TextAnchor.MiddleCenter;
+                lt.color = new Color(0.99f, 0.95f, 0.86f, 1f);
+                lt.text = label; lt.raycastTarget = false;
+                var shd = labGo.AddComponent<Shadow>();
+                shd.effectColor = new Color(0f, 0f, 0f, 0.9f); shd.effectDistance = new Vector2(2f, -2f);
+                return bt;
+            }
+
+            var btnResume  = MakeBtn("BtnResume",  "继续演出", 0.50f);
+            var btnRestart = MakeBtn("BtnRestart", "重新开始", 0.40f);
+            var btnMenu    = MakeBtn("BtnToMenu",  "返回主菜单", 0.30f);
+
+            var ctrl = canvasGo.AddComponent<PauseMenu>();
+            ctrl.panel = cg;
+            ctrl.resumeButton = btnResume;
+            ctrl.restartButton = btnRestart;
+            ctrl.menuButton = btnMenu;
+            ctrl.mainMenuScene = "MainMenu";
+            ctrl.levelScene = "BossArena";
+        }
+
         static void AddToBuildSettings()
+
         {
             var list = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
             if (!list.Exists(s => s.path == ScenePath))

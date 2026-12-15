@@ -48,7 +48,8 @@ namespace EmptyChair.EditorTools
                          || path.StartsWith("Assets/Art/Characters/LandFrames")
                          || path.StartsWith("Assets/Art/Characters/_")
                          || path == "Assets/Art/Characters/character_idle.png";
-                if (!mine) continue;
+                if (path.StartsWith("Assets/Art/Platforms/Placeholder")) mine = false;   // 队友的占位图，别动
+    if (!mine) continue;
 
                 ti.textureType = TextureImporterType.Sprite;
                 // 木板面板用九宫格，拉宽不拉伸四角
