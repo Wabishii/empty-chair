@@ -169,6 +169,8 @@ namespace EmptyChair.EditorTools
             at.areaWidth = RoomW;
             at.areaCount = areaCount;
             at.groundY = GROUND_Y;
+            at.mainCamY = bgCenterY;
+            at.hiddenCamY = GROUND_Y + 5.4f - 10.8f * 0.201f;   // 和隐藏区背景的 floorFrac 对齐
 
             // ---------- 敌人：按布局放置（只放有素材的纸人观众） ----------
             var enemyRoot = new GameObject("Enemies").transform;

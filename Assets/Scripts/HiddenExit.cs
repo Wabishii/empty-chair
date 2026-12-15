@@ -40,6 +40,7 @@ public class HiddenExit : MonoBehaviour
         if (areaTr != null)
         {
             areaTr.inHiddenArea = false;
+            areaTr.ApplyCamY(false);
             areaTr.ForceArea(targetArea);
             player.position = new Vector3(targetArea * areaTr.AreaWidth + enterOffset, standY, 0f);
         }
