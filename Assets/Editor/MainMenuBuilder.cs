@@ -80,7 +80,7 @@ namespace EmptyChair.EditorTools
             titleTxt.font = font; titleTxt.fontSize = 104; titleTxt.fontStyle = FontStyle.Bold;
             titleTxt.alignment = TextAnchor.MiddleCenter;
             titleTxt.color = new Color(0.97f, 0.92f, 0.82f, 1f);
-            titleTxt.text = "EMPTY CHAIR";
+            titleTxt.text = "EMPTY THEATER";
             titleTxt.raycastTarget = false;
             AddShadow(titleGo, new Color(0f, 0f, 0f, 0.85f), new Vector2(3f, -3f));
 
