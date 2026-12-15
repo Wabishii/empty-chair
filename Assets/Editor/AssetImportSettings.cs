@@ -47,6 +47,7 @@ namespace EmptyChair.EditorTools
                          || path.StartsWith("Assets/Art/Characters/FallFrames")
                          || path.StartsWith("Assets/Art/Characters/LandFrames")
                          || path.StartsWith("Assets/Art/Characters/_")
+                         || path.StartsWith("Assets/Art/Characters/NPC")
                          || path == "Assets/Art/Characters/character_idle.png";
                 if (path.StartsWith("Assets/Art/Platforms/Placeholder")) mine = false;   // 队友的占位图，别动
     if (!mine) continue;

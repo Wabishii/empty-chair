@@ -194,6 +194,34 @@ namespace EmptyChair.EditorTools
             }
             Debug.Log($"[Level] 敌人 {enemyCount} 个（布局里共 {(data.enemies == null ? 0 : data.enemies.Length)}）");
 
+            // ---------- 剧情 NPC：剧场看守 ----------
+            var npcSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Characters/NPC/npc_keeper.png");
+            if (npcSprite != null)
+            {
+                var npcGo = new GameObject("NPC_Keeper");
+                npcGo.transform.position = new Vector3(30.5f, GROUND_Y, 0f);
+                var nsr = npcGo.AddComponent<SpriteRenderer>();
+                nsr.sprite = npcSprite;
+                nsr.sortingOrder = 6;
+                float nh = npcSprite.bounds.size.y;
+                float nk = 2.0f / Mathf.Max(0.01f, nh);
+                npcGo.transform.localScale = new Vector3(nk, nk, 1f);
+                var ncol = npcGo.AddComponent<BoxCollider2D>();
+                ncol.isTrigger = true;
+                ncol.size = new Vector2(1.2f, 2.0f);
+                ncol.offset = new Vector2(0f, 1.0f);
+                var nd = npcGo.AddComponent<NpcDialogue>();
+                nd.title = "剧场看守";
+                nd.pages = new[] {
+                    "……唔？还有人在走这条路？",
+                    "这剧场的门，早就不开了。",
+                    "你要往下走？……那地方，我不太想提。",
+                    "第八十七场之后，就没人再开场了。"
+                };
+                Debug.Log("[Level] 剧情 NPC 已放置 x=30.5");
+            }
+            else Debug.Log("[Level] NPC 贴图缺失，跳过：Assets/Art/Characters/NPC/npc_keeper.png");
+
             // ---------- 隐藏区域：舞台下方（独立一屏，x=200） ----------
             const float HiddenX = 200f;
             var hiddenRoot = new GameObject("HiddenArea").transform;
