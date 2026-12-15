@@ -69,7 +69,7 @@ public class FallRespawn : MonoBehaviour
         {
             areaTr.inHiddenArea = true;
             areaTr.ApplyCamY(true);
-            areaTr.SnapCameraTo(hiddenX + areaTr.AreaWidth * 0.5f);
+            areaTr.SnapCameraTo(hiddenX + 9.6f);   // 隐藏房宽 19.2，不是房间宽 25.2
             target = new Vector3(hiddenX + 1.6f, respawnY, 0f);
         }
         else if (areaTr != null)

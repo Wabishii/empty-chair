@@ -93,6 +93,7 @@ public class AreaTransition : MonoBehaviour
     IEnumerator Go(int next, float targetX)
     {
         busy = true;
+        Debug.Log($"[Area] 切屏 {current} -> {next} (player.x={player.position.x:F1})");
         if (pc != null) pc.enabled = false;                 // 转场期间锁输入
         var rb = player.GetComponent<Rigidbody2D>();
         if (rb != null) rb.velocity = Vector2.zero;
