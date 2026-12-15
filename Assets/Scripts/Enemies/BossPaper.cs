@@ -468,6 +468,12 @@ public class BossPaper : MonoBehaviour, IDamageable
     }
 
     // ---------------- 受伤 / 阶段 ----------------
+    // ---- 只读状态（外部 UI / 场地逻辑用）----
+    public int Hp => hp;
+    public int MaxHp => maxHp;
+    public bool IsDead => dead;
+    public int Phase => phase;
+
     public void TakeDamage(int amount, Vector2 fromPosition)
     {
         if (dead || phaseLock > 0f) return;

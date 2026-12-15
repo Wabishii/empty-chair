@@ -211,42 +211,28 @@ namespace EmptyChair.EditorTools
         }
 
         // ---------------- Boss（先用放大的木偶占位）----------------
-        static BossHealth BuildBoss()
+        static BossPaper BuildBoss()
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Marionette.prefab");
-            if (prefab == null) { Debug.LogWarning("[Boss] 没有 Marionette 预制体，用空物体占位"); }
-
-            var go = prefab != null
-                ? (GameObject)PrefabUtility.InstantiatePrefab(prefab)
-                : new GameObject("Boss");
-            go.name = "Boss";
-            go.transform.position = new Vector3(ArenaW * 0.76f, GROUND_Y, 0f);
-            go.transform.localScale = new Vector3(5.5f, 5.5f, 1f);   // 放大 5.5 倍当巨偶
-
-            // 碰撞体（放大后要跟着放大）
-            if (go.GetComponent<Collider2D>() == null)
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/BossPaper.prefab");
+            if (prefab == null)
             {
-                var bc = go.AddComponent<BoxCollider2D>();
-                bc.size = new Vector2(0.7f, 1.8f);
-                bc.offset = new Vector2(0f, 0.9f);
+                Debug.LogError("[Boss] BossPaper.prefab 缺失，先跑 Theater/20 保存 Boss 预制体");
+                return null;
             }
 
-            // 占位用的 AI 先关掉，避免它追着玩家跑
-            var ai = go.GetComponent("MarionetteAI");
-            if (ai != null) (ai as MonoBehaviour).enabled = false;
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            go.name = "Boss";
+            go.transform.position = new Vector3(ArenaW * 0.74f, GROUND_Y, 0f);
 
-            var bh = go.AddComponent<BossHealth>();
-            bh.displayName = "巨 偶";
-            bh.maxHp = 60;
-            bh.hp = 60;
+            var bp = go.GetComponent<BossPaper>();
+            if (bp == null) bp = go.AddComponent<BossPaper>();
 
-            // Boss 音效 / 受击抖动靠 BossHealth 内部处理
-            Debug.Log($"[Boss] Boss 已放置（占位：放大 5.5 倍的木偶，约 {1.8f*5.5f:F1} 单位高）");
-            return bh;
+            Debug.Log($"[Boss] BossPaper 已放置 x={ArenaW * 0.74f:F1}（高 8 单位，占屏 55%）");
+            return bp;
         }
 
         // ---------------- UI ----------------
-        static void BuildUI(Camera cam, PlayerController pc, BossHealth boss)
+        static void BuildUI(Camera cam, PlayerController pc, BossPaper boss)
         {
             // EventSystem
             if (UnityEngine.Object.FindObjectOfType<UnityEngine.EventSystems.EventSystem>() == null)
@@ -321,6 +307,10 @@ namespace EmptyChair.EditorTools
             fillImg.fillMethod = Image.FillMethod.Horizontal;
             fillImg.fillOrigin = (int)Image.OriginHorizontal.Left;
             fillImg.fillAmount = 1f;
+            // Image 没有 sprite 时 fillAmount 会被忽略（只画整块）
+            var whiteSp = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/white_px.png");
+            if (whiteSp != null) fillImg.sprite = whiteSp;
+            else Debug.LogWarning("[Boss] white_px.png 缺失，血条不会缩短");
 
             // 控制器
             var ctrl = canvasGo.AddComponent<BossFight>();
@@ -333,7 +323,7 @@ namespace EmptyChair.EditorTools
             ctrl.arenaLeft = 0f;
             ctrl.arenaRight = ArenaW;
             ctrl.cameraHalfWidth = HalfViewW;
-            ctrl.bossTriggerX = ArenaW * 0.72f;
+            ctrl.bossTriggerX = ArenaW * 0.56f;   // 提前触发，别被 Boss 碰撞体挡住
 
             var leftDoor = GameObject.Find("LeftDoor");
             var rightDoor = GameObject.Find("RightDoor");
