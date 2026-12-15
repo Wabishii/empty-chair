@@ -111,6 +111,7 @@ public class BossPaper : MonoBehaviour, IDamageable
     public Sprite[] swingFrames;      // 一阶段挥臂
     public Sprite[] swingFramesP2;    // 二阶段普通攻击（留空则用程序化）
     public Sprite[] tetherFrames;     // 二阶段提线（每 3 次出招一次）
+    public Sprite[] lampFramesP3;     // 三阶段熄灯时的蓄力动作
     public Sprite[] swingFramesP3;    // 三阶段挥臂（留空则用程序化）
     public float swingFps = 16f;
     public int swingHitFrame = 6;
@@ -258,7 +259,11 @@ public class BossPaper : MonoBehaviour, IDamageable
                         int mode = p3AtkCount % 3;          // 0=灯弹 1=碎骨 2=熄灯
                         if (mode == 0 && lampShot) LampShot();
                         else if (mode == 1 && boneBurst) BoneBurst();
-                        else if (lampBlink && fx != null) fx.Blackout(0.9f);
+                        else if (lampBlink && fx != null)
+                        {
+                            fx.Blackout(0.9f);
+                            if (lampFramesP3 != null && lampFramesP3.Length > 1) sf = lampFramesP3;
+                        }
                         else if (lampBlink && fx != null) fx.Blink();
                     }
 
@@ -599,6 +604,7 @@ public class BossPaper : MonoBehaviour, IDamageable
         Gizmos.DrawWireSphere(transform.position + new Vector3(facing * swingForward, 1.2f, 0f), swingRadius);
     }
 }
+
 
 
 

@@ -151,6 +151,21 @@ namespace EmptyChair.EditorTools
             boss.swingFramesP3 = p3List.ToArray();
             if (p3List.Count > 0) Debug.Log($"[Boss] 三阶段挥击帧：{p3List.Count} 张");
 
+            // 三阶段：熄灯时的蓄力动作
+            var lpDir = "Assets/Art/Characters/Boss/LampP3";
+            var lpAssets = AssetDatabase.FindAssets("t:Texture2D", new[] { lpDir });
+            var lpList = new System.Collections.Generic.List<Sprite>();
+            foreach (var g in lpAssets)
+            {
+                var path = AssetDatabase.GUIDToAssetPath(g);
+                PrepareFrame(path);
+                var sp = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                if (sp != null) lpList.Add(sp);
+            }
+            lpList.Sort((a, b2) => string.Compare(a.name, b2.name));
+            boss.lampFramesP3 = lpList.ToArray();
+            if (lpList.Count > 0) Debug.Log($"[Boss] 三阶段蓄力帧：{lpList.Count} 张");
+
             PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             Object.DestroyImmediate(root);
             AssetDatabase.Refresh();
@@ -242,6 +257,7 @@ namespace EmptyChair.EditorTools
         }
     }
 }
+
 
 
 

@@ -282,6 +282,16 @@ MonoBehaviour:
   - {fileID: 21300000, guid: a66dbd11ff8c15a4ea1e93f7c950b3ef, type: 3}
   - {fileID: 21300000, guid: 4f32447993992f2478e3fe6d38f97560, type: 3}
   - {fileID: 21300000, guid: 9f3297597fd0d6a4591a89a29f554fa1, type: 3}
+  lampFramesP3:
+  - {fileID: 21300000, guid: 7f60b29f8c437e349a61138aa4689b26, type: 3}
+  - {fileID: 21300000, guid: 68793d38175f7a04490c70f8cdaffecb, type: 3}
+  - {fileID: 21300000, guid: 98aeb9395fe92a84c817c9b50f0c8346, type: 3}
+  - {fileID: 21300000, guid: ce76cd3c601983f4eacd46e065fc2add, type: 3}
+  - {fileID: 21300000, guid: 836a5ccef4c51b04aa657dc8c8632335, type: 3}
+  - {fileID: 21300000, guid: ff866ddd075b65040b13dc58486b83db, type: 3}
+  - {fileID: 21300000, guid: d1e3fb9eca4d3114f9a60e10a9d563ad, type: 3}
+  - {fileID: 21300000, guid: 6ae7a459b599bee4192010c43c39b3e6, type: 3}
+  - {fileID: 21300000, guid: 1ff9c02bb3bab5144a032bf4bf84f6bf, type: 3}
   swingFramesP3:
   - {fileID: 21300000, guid: a40b5503e7f6b3a44a799a7cc3a8d9bc, type: 3}
   - {fileID: 21300000, guid: 5e6e91efac8346f41bfde7139b1b5b7a, type: 3}
