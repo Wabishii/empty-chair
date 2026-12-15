@@ -330,6 +330,41 @@ namespace EmptyChair.EditorTools
             var rightDoor = GameObject.Find("RightDoor");
             if (leftDoor != null) ctrl.leftDoor = leftDoor.GetComponent<Collider2D>();
             if (rightDoor != null) ctrl.rightDoor = rightDoor.GetComponent<Collider2D>();
+
+            // ---------- 结算面板（Boss 击败后）----------
+            var endGo = new GameObject("BossEndPanel");
+            endGo.transform.SetParent(canvasGo.transform, false);
+            var endRt = endGo.AddComponent<RectTransform>();
+            endRt.anchorMin = Vector2.zero; endRt.anchorMax = Vector2.one;
+            endRt.offsetMin = Vector2.zero; endRt.offsetMax = Vector2.zero;
+            var endImg = endGo.AddComponent<Image>();
+            endImg.color = new Color(0.02f, 0.015f, 0.02f, 1f);
+            endImg.raycastTarget = false;
+            var endCg = endGo.AddComponent<CanvasGroup>();
+
+            Text MakeEndTxt(string nm, string txt, float y, int size, bool bold, Color col)
+            {
+                var g = new GameObject(nm);
+                g.transform.SetParent(endGo.transform, false);
+                var r = g.AddComponent<RectTransform>();
+                r.anchorMin = new Vector2(0.5f, y); r.anchorMax = new Vector2(0.5f, y);
+                r.sizeDelta = new Vector2(1400f, 120f);
+                var t = g.AddComponent<Text>();
+                t.font = font; t.fontSize = size;
+                t.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
+                t.alignment = TextAnchor.MiddleCenter;
+                t.color = col; t.text = txt; t.raycastTarget = false;
+                return t;
+            }
+
+            var endTitle = MakeEndTxt("BossEndTitle", "剧  终", 0.58f, 110, true, new Color(0.96f, 0.92f, 0.84f));
+            var endSub = MakeEndTxt("BossEndSub", "END OF ACT ONE", 0.50f, 34, false, new Color(0.80f, 0.70f, 0.56f));
+            var endHint = MakeEndTxt("BossEndHint", "感谢游玩　·　《空剧场》", 0.30f, 26, false, new Color(0.72f, 0.68f, 0.62f));
+
+            ctrl.endGroup = endCg;
+            ctrl.endTitle = endTitle;
+            ctrl.endHint = endHint;
+            ctrl.mainMenuScene = "MainMenu";
         }
 
 
