@@ -12,13 +12,14 @@ public class PaperNote : MonoBehaviour
     public float lifeAfterLand = 3f;
 
     Vector2 vel;
+    Transform owner;
     bool landed;
     float timer;
     SpriteRenderer sr;
     static Sprite _paperSprite;
 
     /// <summary>生成一张节目单</summary>
-    public static PaperNote Spawn(Vector3 pos, Vector2 velocity, float gravity, int damage, Sprite sprite = null)
+    public static PaperNote Spawn(Vector3 pos, Vector2 velocity, float gravity, int damage, Sprite sprite = null, Transform ignore = null)
     {
         var go = new GameObject("PaperNote");
         go.transform.position = pos;
@@ -44,6 +45,7 @@ public class PaperNote : MonoBehaviour
         note.vel = velocity;
         note.gravity = gravity;
         note.damage = damage;
+        note.owner = ignore;
         return note;
     }
 
@@ -82,6 +84,7 @@ public class PaperNote : MonoBehaviour
                 var h = hits[i];
                 if (h == null) continue;
 
+                if (owner != null && h.transform.IsChildOf(owner)) continue;   // 不砸自己
                 var dmg = h.GetComponentInParent<IDamageable>();
                 if (dmg == null) continue;
 

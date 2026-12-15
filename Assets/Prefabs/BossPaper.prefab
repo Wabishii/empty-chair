@@ -241,6 +241,12 @@ MonoBehaviour:
   scrapCount: 6
   scrapSpeed: 6
   lampBlink: 1
+  lampShot: 1
+  lampBolts: 3
+  boltDamage: 1
+  boneBurst: 1
+  boneSprite: {fileID: 0}
+  boneCount: 5
   swingFrames:
   - {fileID: 21300000, guid: c561fc5ca384d1446877acbaf18afb44, type: 3}
   - {fileID: 21300000, guid: ca9ddf37e3f687f40b826623f0a4e2ae, type: 3}
@@ -254,6 +260,18 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 047ed84ffb7d7f14bbbd27e06000163e, type: 3}
   - {fileID: 21300000, guid: aa32c239b1cf73847bb8af08c640098b, type: 3}
   swingFramesP2:
+  - {fileID: 21300000, guid: 62d7fde0c56e147488ec1943fe90f556, type: 3}
+  - {fileID: 21300000, guid: e6401349caf25d44ea477654d962afea, type: 3}
+  - {fileID: 21300000, guid: e9de8247b51071c4498d4f6e6612a705, type: 3}
+  - {fileID: 21300000, guid: 84d78f33c8504144d941f8fd5c6ecbf5, type: 3}
+  - {fileID: 21300000, guid: 5198b25cb9f8ba541ad24ec831eeae81, type: 3}
+  - {fileID: 21300000, guid: b6b6e351abc9b88499d81f1eafed3019, type: 3}
+  - {fileID: 21300000, guid: eec4aec0bd7adb04eb74c3cd8a4b5e1f, type: 3}
+  - {fileID: 21300000, guid: aaa359a7dd50bb94d8d63e7604e0c602, type: 3}
+  - {fileID: 21300000, guid: 6b0f4849b328a4c43aaa96cd0f6fa2d4, type: 3}
+  - {fileID: 21300000, guid: ff93e396fab0763468fb507c9dbf41d2, type: 3}
+  - {fileID: 21300000, guid: 4eba9b6c919452441a58fe8980d32a1d, type: 3}
+  tetherFrames:
   - {fileID: 21300000, guid: abfed8d3ec7d74347ab1ca5caf02aa36, type: 3}
   - {fileID: 21300000, guid: caa3d4b8febd46b4d9f563a7abbc4461, type: 3}
   - {fileID: 21300000, guid: 0360583c6edf05149b7a0182dcd3c7c4, type: 3}
@@ -264,7 +282,18 @@ MonoBehaviour:
   - {fileID: 21300000, guid: a66dbd11ff8c15a4ea1e93f7c950b3ef, type: 3}
   - {fileID: 21300000, guid: 4f32447993992f2478e3fe6d38f97560, type: 3}
   - {fileID: 21300000, guid: 9f3297597fd0d6a4591a89a29f554fa1, type: 3}
-  swingFramesP3: []
+  swingFramesP3:
+  - {fileID: 21300000, guid: a40b5503e7f6b3a44a799a7cc3a8d9bc, type: 3}
+  - {fileID: 21300000, guid: 5e6e91efac8346f41bfde7139b1b5b7a, type: 3}
+  - {fileID: 21300000, guid: bf6e8b707c65ec441b89a3fb4c3a0946, type: 3}
+  - {fileID: 21300000, guid: 03436756b5629b641a0b3e42e5be7356, type: 3}
+  - {fileID: 21300000, guid: 16b0e4f11e2cc50479bf0db7211dcf3a, type: 3}
+  - {fileID: 21300000, guid: c4d19df1c3d876c419e61905cce6d5cf, type: 3}
+  - {fileID: 21300000, guid: d8e74bed96232ed4dae17868248fe9d5, type: 3}
+  - {fileID: 21300000, guid: 699167bc8597bf346861095f3a4d0c9c, type: 3}
+  - {fileID: 21300000, guid: a7430f49ba77c8a4f875ec0650fdc0d5, type: 3}
+  - {fileID: 21300000, guid: 2bd8019feff99984997e4d7e5ac8bb5a, type: 3}
+  - {fileID: 21300000, guid: f9d38804183822e4bb9db8d935d8cb49, type: 3}
   swingFps: 16
   swingHitFrame: 5
   phaseShiftTime: 2

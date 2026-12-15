@@ -118,8 +118,38 @@ namespace EmptyChair.EditorTools
                 if (sp != null) p2List.Add(sp);
             }
             p2List.Sort((a, b2) => string.Compare(a.name, b2.name));
-            boss.swingFramesP2 = p2List.ToArray();
+            boss.tetherFrames = p2List.ToArray();       // SwingP2/ = 提线（每 3 次一次）
             if (p2List.Count > 0) Debug.Log($"[Boss] 二阶段提线帧：{p2List.Count} 张");
+
+            // 二阶段普通攻击（新视频帧）
+            var p2nDir = "Assets/Art/Characters/Boss/SwingP2Normal";
+            var p2nAssets = AssetDatabase.FindAssets("t:Texture2D", new[] { p2nDir });
+            var p2nList = new System.Collections.Generic.List<Sprite>();
+            foreach (var g in p2nAssets)
+            {
+                var path = AssetDatabase.GUIDToAssetPath(g);
+                PrepareFrame(path);
+                var sp = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                if (sp != null) p2nList.Add(sp);
+            }
+            p2nList.Sort((a, b2) => string.Compare(a.name, b2.name));
+            boss.swingFramesP2 = p2nList.ToArray();
+            if (p2nList.Count > 0) Debug.Log($"[Boss] 二阶段普攻帧：{p2nList.Count} 张");
+
+            // 三阶段：骨架手臂挥击
+            var p3Dir = "Assets/Art/Characters/Boss/SwingP3";
+            var p3Assets = AssetDatabase.FindAssets("t:Texture2D", new[] { p3Dir });
+            var p3List = new System.Collections.Generic.List<Sprite>();
+            foreach (var g in p3Assets)
+            {
+                var path = AssetDatabase.GUIDToAssetPath(g);
+                PrepareFrame(path);
+                var sp = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                if (sp != null) p3List.Add(sp);
+            }
+            p3List.Sort((a, b2) => string.Compare(a.name, b2.name));
+            boss.swingFramesP3 = p3List.ToArray();
+            if (p3List.Count > 0) Debug.Log($"[Boss] 三阶段挥击帧：{p3List.Count} 张");
 
             PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             Object.DestroyImmediate(root);
@@ -212,6 +242,8 @@ namespace EmptyChair.EditorTools
         }
     }
 }
+
+
 
 
 

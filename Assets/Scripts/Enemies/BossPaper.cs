@@ -97,9 +97,20 @@ public class BossPaper : MonoBehaviour, IDamageable
     [Header("三阶段专属：舞台灯爆闪")]
     public bool lampBlink = true;
 
+    [Header("三阶段：胸口灯的光弹")]
+    public bool lampShot = true;
+    public int lampBolts = 3;      // 一次打几发（小扇形）
+    public int boltDamage = 1;
+
+    [Header("三阶段：碎骨喷射")]
+    public bool boneBurst = true;
+    public Sprite boneSprite;
+    public int boneCount = 5;
+
     [Header("挥臂帧动画（视频抽帧，留空则用程序化动作）")]
     public Sprite[] swingFrames;      // 一阶段挥臂
-    public Sprite[] swingFramesP2;    // 二阶段挥臂（留空则用程序化）
+    public Sprite[] swingFramesP2;    // 二阶段普通攻击（留空则用程序化）
+    public Sprite[] tetherFrames;     // 二阶段提线（每 3 次出招一次）
     public Sprite[] swingFramesP3;    // 三阶段挥臂（留空则用程序化）
     public float swingFps = 16f;
     public int swingHitFrame = 6;
@@ -116,6 +127,9 @@ public class BossPaper : MonoBehaviour, IDamageable
     BossStrings strings;
     BossStringPull pull;
 
+    int p2AtkCount;
+    int p3AtkCount;
+    Sprite[] activeFrames;
     int kickIdx;
     float kickT;
     int swingIdx;
@@ -147,6 +161,10 @@ public class BossPaper : MonoBehaviour, IDamageable
         if (stompLift <= 0f) stompLift = 0.9f;
         if (stompDrop <= 0f) stompDrop = 0.35f;
         if (stompRange <= 0f) stompRange = 3.0f;
+        if (lampBolts <= 0) lampBolts = 3;
+        if (boltDamage <= 0) boltDamage = 1;
+        if (boneCount <= 0) boneCount = 5;
+        if (!lampShot && !boneBurst) { lampShot = true; boneBurst = true; }   // 旧预制体里没这两个字段
         if (stompRadius <= 0f) stompRadius = 3.2f;
         if (Mathf.Abs(windupAngle) < 0.01f) windupAngle = 10f;
         if (Mathf.Abs(strikeAngle) < 0.01f) strikeAngle = -24f;
@@ -224,10 +242,25 @@ public class BossPaper : MonoBehaviour, IDamageable
                 else
                 {
                     var sf = CurrentSwingFrames();
+                    bool useTether = false;
+                    if (phase == 2 && tetherFrames != null && tetherFrames.Length > 1)
+                    {
+                        p2AtkCount++;
+                        if (p2AtkCount % 3 == 0) { sf = tetherFrames; useTether = true; }
+                    }
+                    activeFrames = sf;
                     // 二阶段：先喷一圈纸屑；三阶段：灯爆闪
                     if (phase == 2 && paperBurst) PaperBurst();
-                    if (phase == 2 && sf != null && sf.Length > 3) StringsOn(sf.Length / Mathf.Max(1f, swingFps));
-                    if (phase == 3 && lampBlink && fx != null) fx.Blink();
+                    if (useTether) StringsOn(sf.Length / Mathf.Max(1f, swingFps));
+                    if (phase == 3)
+                    {
+                        p3AtkCount++;
+                        int mode = p3AtkCount % 3;          // 0=灯弹 1=碎骨 2=熄灯
+                        if (mode == 0 && lampShot) LampShot();
+                        else if (mode == 1 && boneBurst) BoneBurst();
+                        else if (lampBlink && fx != null) fx.Blackout(0.9f);
+                        else if (lampBlink && fx != null) fx.Blink();
+                    }
 
                     if (sf != null && sf.Length > 1)
                     {
@@ -256,8 +289,8 @@ public class BossPaper : MonoBehaviour, IDamageable
                     swingT -= step;
                     swingIdx++;
                     if (swingIdx == swingHitFrame) DoHit();
-                    var sf = CurrentSwingFrames();
-                    if (sf == null || swingIdx >= sf.Length) { atk = Atk.None; cd = attackCooldown; ApplySprite(); }
+                    var sf = activeFrames != null ? activeFrames : CurrentSwingFrames();
+                    if (sf == null || swingIdx >= sf.Length) { atk = Atk.None; cd = attackCooldown; ApplySprite(); activeFrames = null; }
                     else if (visual != null) visual.sprite = sf[swingIdx];
                     if (strings != null && atk == Atk.None) { strings.Hide(); if (pull != null) pull.Stop(); }
                 }
@@ -418,6 +451,32 @@ public class BossPaper : MonoBehaviour, IDamageable
         return kickFrames;
     }
 
+    void LampShot()
+    {
+        if (player == null) return;
+        Vector2 origin = (Vector2)transform.position + new Vector2(facing * 0.9f, 3.1f);   // 胸口灯高度
+        Vector2 aim = ((Vector2)player.position + Vector2.up * 1.0f - origin).normalized;
+        int n = Mathf.Max(1, lampBolts);
+        for (int i = 0; i < n; i++)
+        {
+            float a = n == 1 ? 0f : Mathf.Lerp(-12f, 12f, i / (float)(n - 1));
+            BossBolt.Spawn(origin, Quaternion.Euler(0f, 0f, a) * new Vector3(aim.x, aim.y, 0f), boltDamage, transform);
+        }
+    }
+
+    void BoneBurst()
+    {
+        Vector2 origin = (Vector2)transform.position + new Vector2(facing * 0.8f, 3.4f);
+        int n = Mathf.Max(1, boneCount);
+        for (int i = 0; i < n; i++)
+        {
+            float a = Mathf.Lerp(-40f, 40f, n == 1 ? 0.5f : i / (float)(n - 1));
+            Vector3 d3 = Quaternion.Euler(0f, 0f, a) * new Vector3(facing, 0.3f, 0f);
+            PaperNote.Spawn(origin, new Vector2(d3.x, d3.y).normalized * 6.5f, 16f, 1,
+                            boneSprite != null ? boneSprite : scrapSprite, transform);
+        }
+    }
+
     void PaperBurst()
     {
         if (scrapCount <= 0) return;
@@ -427,7 +486,7 @@ public class BossPaper : MonoBehaviour, IDamageable
             float ang = Mathf.Lerp(-35f, 35f, scrapCount == 1 ? 0.5f : i / (float)(scrapCount - 1));
             Vector3 d3 = Quaternion.Euler(0f, 0f, ang) * new Vector3(facing, 0.35f, 0f);
             Vector2 dir = new Vector2(d3.x, d3.y).normalized;
-            PaperNote.Spawn(origin, dir * scrapSpeed, 16f, 1, scrapSprite);
+            PaperNote.Spawn(origin, dir * scrapSpeed, 16f, 1, scrapSprite, transform);
         }
     }
 
@@ -442,7 +501,7 @@ public class BossPaper : MonoBehaviour, IDamageable
             if (h.transform.IsChildOf(transform)) continue;
             var dmg = h.GetComponentInParent<IDamageable>();
             if (dmg != null && !done) { dmg.TakeDamage(stompDamage, transform.position); done = true; }
-        BossShockwave.Spawn(transform.position, new Color(0.9f, 0.8f, 0.62f, 0.9f), stompRadius * 2.2f);
+        BossShockwave.Spawn(transform.position, new Color(0.9f, 0.8f, 0.62f, 0.9f), stompRadius * (phase == 3 ? 3.2f : 2.2f));
         }
     }
 
@@ -540,6 +599,10 @@ public class BossPaper : MonoBehaviour, IDamageable
         Gizmos.DrawWireSphere(transform.position + new Vector3(facing * swingForward, 1.2f, 0f), swingRadius);
     }
 }
+
+
+
+
 
 
 

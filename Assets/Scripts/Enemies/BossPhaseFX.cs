@@ -59,6 +59,46 @@ public class BossPhaseFX : MonoBehaviour
         if (globalLight != null) globalLight.intensity = baseI;
     }
 
+    /// <summary>三阶段：全场熄灯，只留舞台灯，再猛然亮回来（配一次震屏）</summary>
+    public void Blackout(float hold = 1.0f)
+    {
+        StartCoroutine(BlackoutRoutine(hold));
+    }
+
+    IEnumerator BlackoutRoutine(float hold)
+    {
+        EnsureFlash();
+        if (globalLight == null) yield break;
+        float baseI = globalLight.intensity;
+
+        // 暗下来
+        float t = 0f;
+        while (t < 0.35f)
+        {
+            t += Time.unscaledDeltaTime;
+            globalLight.intensity = Mathf.Lerp(baseI, 0.05f, t / 0.35f);
+            yield return null;
+        }
+        globalLight.intensity = 0.05f;
+
+        // 黑着等
+        t = 0f;
+        while (t < hold) { t += Time.unscaledDeltaTime; yield return null; }
+
+        // 爆亮回来
+        t = 0f;
+        while (t < 0.12f)
+        {
+            t += Time.unscaledDeltaTime;
+            float k = t / 0.12f;
+            globalLight.intensity = Mathf.Lerp(0.05f, baseI * 1.8f, k);
+            if (flash != null) flash.color = new Color(1f, 0.98f, 0.9f, 0.5f * (1f - k));
+            yield return null;
+        }
+        globalLight.intensity = baseI;
+        if (flash != null) flash.color = new Color(1f, 1f, 1f, 0f);
+    }
+
     public void Play(int phase)
     {
         if (running != null) StopCoroutine(running);
@@ -164,4 +204,5 @@ public class BossPhaseFX : MonoBehaviour
         go.transform.localScale = new Vector3(w, h, 1f);
     }
 }
+
 
