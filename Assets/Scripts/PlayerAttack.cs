@@ -60,6 +60,8 @@ public class PlayerAttack : MonoBehaviour
         // 甩出弧线
         SpawnWhip(dir, center);
         Sfx.PlayWhip();
+        var vsw = GetComponent<VisualSwitcher>();
+        if (vsw != null) vsw.PlayAttack();
 
         // 判定
         var hits = Physics2D.OverlapCircleAll(center, meleeRadius);

@@ -771,6 +771,7 @@ namespace EmptyChair.EditorTools
             var jump = BuildFrameVisual(rig.transform, "Assets/Art/Characters/JumpFrames", "jump_", null, 20f, 26, false);
             var fall = BuildFrameVisual(rig.transform, "Assets/Art/Characters/FallFrames", "fall_", null, 12f, 26, false);
             var land = BuildFrameVisual(rig.transform, "Assets/Art/Characters/LandFrames", "land_", null, 18f, 26, false);
+            var attackVis = BuildFrameVisual(rig.transform, "Assets/Art/Characters/AttackFrames", "attack_", null, 24f, 28, false);
 
             var pc = player.AddComponent<PlayerController>();
             pc.groundCheck = gc.transform;
@@ -795,6 +796,8 @@ namespace EmptyChair.EditorTools
             sw.jumpAnim = jump != null ? jump.GetComponent<SpriteFrameAnimator>() : null;
             sw.fallAnim = fall != null ? fall.GetComponent<SpriteFrameAnimator>() : null;
             sw.landAnim = land != null ? land.GetComponent<SpriteFrameAnimator>() : null;
+            sw.attackAnim = attackVis != null ? attackVis.GetComponent<SpriteFrameAnimator>() : null;
+            if (sw.attackAnim != null) { sw.attackAnim.loop = false; sw.attackAnim.gameObject.SetActive(false); }
 
             return player;
         }
@@ -847,6 +850,7 @@ namespace EmptyChair.EditorTools
                       : folder.Contains("Jump") ? "JumpVisual"
                       : folder.Contains("Fall") ? "FallVisual"
                       : folder.Contains("Land") ? "LandVisual"
+                      : folder.Contains("Attack") ? "AttackVisual"
                       : "WalkVisual";
             var go = new GameObject(nm);
             go.transform.SetParent(parent, false);
