@@ -57,10 +57,12 @@ public class PlayerAttack : MonoBehaviour
         Vector2 center = (Vector2)transform.position
                        + new Vector2(dir * meleeRange, 1.0f);
 
-        // 甩出弧线
-        SpawnWhip(dir, center);
-        Sfx.PlayWhip();
+        // 攻击动作：有动画帧（自带白色弧线）就只播动画，不再叠 fx_whip
         var vsw = GetComponent<VisualSwitcher>();
+        bool hasAtkAnim = vsw != null && vsw.attackAnim != null
+                          && vsw.attackAnim.frames != null && vsw.attackAnim.frames.Length > 0;
+        if (!hasAtkAnim) SpawnWhip(dir, center);
+        Sfx.PlayWhip();
         if (vsw != null) vsw.PlayAttack();
 
         // 判定
