@@ -240,6 +240,10 @@ MonoBehaviour:
   scrapSprite: {fileID: 21300000, guid: 604e0430c7dfbc140a433d3ba604ba8b, type: 3}
   scrapCount: 6
   scrapSpeed: 6
+  ringBurst: 1
+  ringCount: 10
+  ringSpeed: 5.2
+  ringPeriod: 4.5
   lampBlink: 1
   lampShot: 1
   lampBolts: 3
@@ -303,7 +307,17 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 2546bdb30a94fc947867ce8d77e343a5, type: 3}
   - {fileID: 21300000, guid: 02104f7fc35a70b458ee420958b4e583, type: 3}
   - {fileID: 21300000, guid: 4b406b5296fc45e428b2fe4deb432f4e, type: 3}
-  walkFramesP2: []
+  walkFramesP2:
+  - {fileID: 21300000, guid: 96bc7acaf27e8a345863da32b498e1dd, type: 3}
+  - {fileID: 21300000, guid: 438844cac90a110438ad13d764f06739, type: 3}
+  - {fileID: 21300000, guid: 3c7fb78839bc172499c01e4abafbf5ba, type: 3}
+  - {fileID: 21300000, guid: e934175dab518ab4e8819945edc047d1, type: 3}
+  - {fileID: 21300000, guid: 314cf96e749c7e3488475f4badb7f515, type: 3}
+  - {fileID: 21300000, guid: 9a0ee7de9d3c5ea45822c22079632371, type: 3}
+  - {fileID: 21300000, guid: 62f3a4905e2d1b5428fb3b2448bb5c41, type: 3}
+  - {fileID: 21300000, guid: 7ba8fac471ff101499f094d954c9b4cf, type: 3}
+  - {fileID: 21300000, guid: 659bb917b42378b45a733154facd22d2, type: 3}
+  - {fileID: 21300000, guid: 16dc4f2b79e98ca4fb52de7775990376, type: 3}
   walkFramesP3: []
   walkFps: 12
   swingFramesP3:
