@@ -94,6 +94,12 @@ public class BossPaper : MonoBehaviour, IDamageable
     public int scrapCount = 6;
     public float scrapSpeed = 5.5f;
 
+    [Header("弹幕：环形散射（二阶段起）")]
+    public bool ringBurst = true;
+    public int ringCount = 10;          // 一圈几发
+    public float ringSpeed = 5.2f;      // 弹速
+    public float ringPeriod = 4.5f;     // 每隔几秒放一圈
+
     [Header("三阶段专属：舞台灯爆闪")]
     public bool lampBlink = true;
 
@@ -139,6 +145,7 @@ public class BossPaper : MonoBehaviour, IDamageable
     bool walkingFrames;
     int p2AtkCount;
     int p3AtkCount;
+    float ringCd;
     Sprite[] activeFrames;
     int kickIdx;
     float kickT;
@@ -210,6 +217,15 @@ public class BossPaper : MonoBehaviour, IDamageable
             Pose(-6f * Mathf.Sin(k * Mathf.PI) + Mathf.Sin(k * 34f) * 2.6f, Mathf.Sin(k * 20f) * 0.08f, 1f, 1.015f);
             if (phaseLock <= 0f) Pose(0f, 0f, 1f, 1f);
             return;
+        }
+
+        // 弹幕：二阶段起按时间放，不管在不在出招中
+        if (ringCd > 0f) ringCd -= Time.deltaTime;
+        if (phase >= 2 && ringBurst && ringCd <= 0f && player != null
+            && Mathf.Abs(player.position.x - transform.position.x) <= detectRange)
+        {
+            RingBurst();
+            ringCd = Mathf.Max(0.5f, ringPeriod);
         }
 
         // 出招中
@@ -510,6 +526,19 @@ public class BossPaper : MonoBehaviour, IDamageable
             Vector3 d3 = Quaternion.Euler(0f, 0f, a) * new Vector3(facing, 0.3f, 0f);
             PaperNote.Spawn(origin, new Vector2(d3.x, d3.y).normalized * 6.5f, 16f, 1,
                             boneSprite != null ? boneSprite : scrapSprite, transform);
+        }
+    }
+
+    void RingBurst()
+    {
+        if (!ringBurst || ringCount <= 0) return;
+        Vector2 origin = (Vector2)transform.position + new Vector2(0f, 2.2f);
+        for (int i = 0; i < ringCount; i++)
+        {
+            float a = 360f * i / ringCount;
+            Vector3 d3 = Quaternion.Euler(0f, 0f, a) * Vector3.right;
+            Vector2 dir = new Vector2(d3.x, d3.y).normalized;
+            PaperNote.Spawn(origin, dir * ringSpeed, 0f, 1, scrapSprite, transform);   // 无重力直线
         }
     }
 

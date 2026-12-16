@@ -24,6 +24,8 @@ namespace EmptyChair.EditorTools
         const string ScenePath  = "Assets/Scenes/Act1_Level.unity";
         const string CratePath  = "Assets/Art/Props/prop_crate.png";
         const string BeamPath   = "Assets/Art/Props/prop_beam.png";
+        const string CablePath  = "Assets/Art/Props/wire_cable.png";
+        const string RopePath   = "Assets/Art/Props/wire_rope.png";
         const string Bg1        = "Assets/Art/Act1/Backdrop/bg_act1_backstage.png";
         const string Bg2        = "Assets/Art/Act1/Backdrop/bg_act1_curtain.png";
         const string Bg3        = "Assets/Art/Act1/Backdrop/bg_act1_corridor.png";
@@ -65,6 +67,8 @@ namespace EmptyChair.EditorTools
         {
             _crate = AssetDatabase.LoadAssetAtPath<Sprite>(CratePath);
             _beam  = AssetDatabase.LoadAssetAtPath<Sprite>(BeamPath);
+            _cable = AssetDatabase.LoadAssetAtPath<Sprite>(CablePath);
+            _rope  = AssetDatabase.LoadAssetAtPath<Sprite>(RopePath);
             if (_crate == null) { Debug.LogError("[Level] 缺少木箱素材"); return; }
             if (_beam == null) Debug.LogWarning("[Level] 缺少横梁素材，长条平台将用木箱顶替");
 
@@ -193,6 +197,34 @@ namespace EmptyChair.EditorTools
                 }
             }
             Debug.Log($"[Level] 敌人 {enemyCount} 个（布局里共 {(data.enemies == null ? 0 : data.enemies.Length)}）");
+
+            // ---------- 剧情 NPC：剧场看守 ----------
+            var npcSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Characters/NPC/npc_keeper.png");
+            if (npcSprite != null)
+            {
+                var npcGo = new GameObject("NPC_Keeper");
+                npcGo.transform.position = new Vector3(30.5f, GROUND_Y, 0f);
+                var nsr = npcGo.AddComponent<SpriteRenderer>();
+                nsr.sprite = npcSprite;
+                nsr.sortingOrder = 6;
+                float nh = npcSprite.bounds.size.y;
+                float nk = 2.0f / Mathf.Max(0.01f, nh);
+                npcGo.transform.localScale = new Vector3(nk, nk, 1f);
+                var ncol = npcGo.AddComponent<BoxCollider2D>();
+                ncol.isTrigger = true;
+                ncol.size = new Vector2(1.2f, 2.0f);
+                ncol.offset = new Vector2(0f, 1.0f);
+                var nd = npcGo.AddComponent<NpcDialogue>();
+                nd.title = "剧场看守";
+                nd.pages = new[] {
+                    "……唔？还有人在走这条路？",
+                    "这剧场的门，早就不开了。",
+                    "你要往下走？……那地方，我不太想提。",
+                    "第八十七场之后，就没人再开场了。"
+                };
+                Debug.Log("[Level] 剧情 NPC 已放置 x=30.5");
+            }
+            else Debug.Log("[Level] NPC 贴图缺失，跳过：Assets/Art/Characters/NPC/npc_keeper.png");
 
             // ---------- 隐藏区域：舞台下方（独立一屏，x=200） ----------
             const float HiddenX = 200f;
@@ -570,7 +602,7 @@ namespace EmptyChair.EditorTools
 
         // ---------------- 辅助 ----------------
 
-        static Sprite _crate, _beam;
+        static Sprite _crate, _beam, _cable, _rope;
 
         static void BuildEnemy(Transform parent, float x, float y, int facing)
         {
@@ -670,47 +702,54 @@ namespace EmptyChair.EditorTools
         {
             float topY   = p.y / PPU;
             float width  = p.w / PPU;
-            float height = Mathf.Max(0.25f, p.h / PPU);
             float centerX = (p.x + p.w * 0.5f) / PPU;
+            const float wireThick = 0.10f;
 
             var root = new GameObject($"{p.type}_{p.x}");
             root.transform.SetParent(parent, false);
-            root.transform.position = new Vector3(centerX, topY - height * 0.5f, 0f);
+            root.transform.position = new Vector3(centerX, topY - wireThick * 0.5f, 0f);
 
+            // 薄条单向碰撞：从下往上可穿，站在上面，按 ↓ 可掉下去
             var bc = root.AddComponent<BoxCollider2D>();
-            bc.size = new Vector2(width, height);
+            bc.size = new Vector2(width, wireThick);
+            bc.usedByEffector = true;
+            var eff = root.AddComponent<PlatformEffector2D>();
+            eff.useOneWay = true;
+            eff.surfaceArc = 170f;
+            eff.useColliderMask = false;
+            root.AddComponent<OneWayPlatform>();
 
-            // 长条类平台用横梁，其余用木箱平铺
-            bool longType = p.type == "beam" || p.type == "board" || p.type == "porch";
-
-            if (longType && _beam != null)
+            // 钢索
+            if (_cable != null)
             {
-                var go = new GameObject("beam");
+                float cw = _cable.rect.width / _cable.pixelsPerUnit;
+                float ch = _cable.rect.height / _cable.pixelsPerUnit;
+                var go = new GameObject("cable");
                 go.transform.SetParent(root.transform, false);
-                float bw = _beam.rect.width / _beam.pixelsPerUnit;
-                float bh = _beam.rect.height / _beam.pixelsPerUnit;
-                go.transform.localScale = new Vector3(width / bw, height / bh, 1f);
+                go.transform.localScale = new Vector3(width / cw, (wireThick + 0.05f) / ch, 1f);
                 var sr = go.AddComponent<SpriteRenderer>();
-                sr.sprite = _beam;
+                sr.sprite = _cable;
                 sr.sortingOrder = 10;
-                return;
             }
 
-            float crW = _crate.rect.width / _crate.pixelsPerUnit;
-            int count = Mathf.Max(1, Mathf.RoundToInt(width / crW));
-            float tileW = width / count;
-            float sx = tileW / crW;
-            float sy = height / (_crate.rect.height / _crate.pixelsPerUnit);
-
-            for (int i = 0; i < count; i++)
+            // 两端吊绳：往上拉到画面上方
+            if (_rope != null)
             {
-                var go = new GameObject("c" + i);
-                go.transform.SetParent(root.transform, false);
-                go.transform.localPosition = new Vector3(-width * 0.5f + tileW * (i + 0.5f), 0f, 0f);
-                go.transform.localScale = new Vector3(sx, sy, 1f);
-                var sr = go.AddComponent<SpriteRenderer>();
-                sr.sprite = _crate;
-                sr.sortingOrder = 10;
+                float rw = _rope.rect.width / _rope.pixelsPerUnit;
+                float rh = _rope.rect.height / _rope.pixelsPerUnit;
+                const float ropeTop = 14.0f;
+                float ropeLen = Mathf.Max(0.6f, ropeTop - topY);
+                float halfW = Mathf.Max(0.15f, width * 0.5f - 0.14f);
+                foreach (float sx in new[] { -1f, 1f })
+                {
+                    var rgo = new GameObject("rope");
+                    rgo.transform.SetParent(root.transform, false);
+                    rgo.transform.localPosition = new Vector3(sx * halfW, wireThick * 0.5f + ropeLen * 0.5f, 0f);
+                    rgo.transform.localScale = new Vector3(0.18f / rw, ropeLen / rh, 1f);
+                    var rsr = rgo.AddComponent<SpriteRenderer>();
+                    rsr.sprite = _rope;
+                    rsr.sortingOrder = 9;
+                }
             }
         }
 
@@ -743,6 +782,7 @@ namespace EmptyChair.EditorTools
             var jump = BuildFrameVisual(rig.transform, "Assets/Art/Characters/JumpFrames", "jump_", null, 20f, 26, false);
             var fall = BuildFrameVisual(rig.transform, "Assets/Art/Characters/FallFrames", "fall_", null, 12f, 26, false);
             var land = BuildFrameVisual(rig.transform, "Assets/Art/Characters/LandFrames", "land_", null, 18f, 26, false);
+            var attackVis = BuildFrameVisual(rig.transform, "Assets/Art/Characters/AttackFrames", "attack_", null, 24f, 28, false);
 
             var pc = player.AddComponent<PlayerController>();
             pc.groundCheck = gc.transform;
@@ -754,6 +794,8 @@ namespace EmptyChair.EditorTools
             var atk = player.AddComponent<PlayerAttack>();
             atk.pc = pc;
             atk.whipSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/fx_whip.png");
+            atk.slashSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/whip_slash.png");
+            atk.useCodeSlash = true;      // 动画帧已无弧线，用代码画的鞭影
             atk.noteSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/fx_note.png");
             if (atk.whipSprite == null) Debug.LogWarning("[Level] fx_whip.png 缺失");
             if (atk.noteSprite == null) Debug.LogWarning("[Level] fx_note.png 缺失");
@@ -767,6 +809,8 @@ namespace EmptyChair.EditorTools
             sw.jumpAnim = jump != null ? jump.GetComponent<SpriteFrameAnimator>() : null;
             sw.fallAnim = fall != null ? fall.GetComponent<SpriteFrameAnimator>() : null;
             sw.landAnim = land != null ? land.GetComponent<SpriteFrameAnimator>() : null;
+            sw.attackAnim = attackVis != null ? attackVis.GetComponent<SpriteFrameAnimator>() : null;
+            if (sw.attackAnim != null) { sw.attackAnim.loop = false; sw.attackAnim.gameObject.SetActive(false); }
 
             return player;
         }
@@ -819,6 +863,7 @@ namespace EmptyChair.EditorTools
                       : folder.Contains("Jump") ? "JumpVisual"
                       : folder.Contains("Fall") ? "FallVisual"
                       : folder.Contains("Land") ? "LandVisual"
+                      : folder.Contains("Attack") ? "AttackVisual"
                       : "WalkVisual";
             var go = new GameObject(nm);
             go.transform.SetParent(parent, false);

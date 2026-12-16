@@ -24,6 +24,9 @@ public class PaperAudience : MonoBehaviour
     public float throwSpeedX = 6.5f;
     public float throwSpeedY = 4.5f;
     public float noteGravity = 18f;
+    [Header("弹幕（扇形）")]
+    public int fanCount = 3;            // 一次扔几发
+    public float fanSpread = 24f;       // 扇形张角（度）
 
     [Header("贴脸鼓掌")]
     public float clapRange = 1.6f;
@@ -283,7 +286,14 @@ public class PaperAudience : MonoBehaviour
         }
 
         Vector3 origin = throwPoint != null ? throwPoint.position : transform.position + Vector3.up * 1.8f;
-        var note = PaperNote.Spawn(origin, new Vector2(facing * throwSpeedX, throwSpeedY), noteGravity, 1, noteSprite);
+
+        int n = Mathf.Max(1, fanCount);
+        for (int i = 0; i < n; i++)
+        {
+            float a = n == 1 ? 0f : Mathf.Lerp(-fanSpread * 0.5f, fanSpread * 0.5f, i / (float)(n - 1));
+            Vector3 v3 = Quaternion.Euler(0f, 0f, a) * new Vector3(facing * throwSpeedX, throwSpeedY, 0f);
+            PaperNote.Spawn(origin, new Vector2(v3.x, v3.y), 0f, 1, noteSprite);   // 无重力直线
+        }
         cd = cooldown;
         Enter(State.Recover);
     }

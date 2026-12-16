@@ -24,6 +24,7 @@ public class VisualSwitcher : MonoBehaviour
     public SpriteFrameAnimator jumpAnim;
     public SpriteFrameAnimator fallAnim;
     public SpriteFrameAnimator landAnim;
+    public SpriteFrameAnimator attackAnim;
 
     [Header("帧率")]
     public float walkFps = 12f;
@@ -34,6 +35,21 @@ public class VisualSwitcher : MonoBehaviour
     public float landFps = 18f;
 
     PlayerController.State lastState = PlayerController.State.Idle;
+
+    // ---------- 攻击动作（一次性播放）----------
+    float attackT;
+    public float attackFps = 24f;
+
+    /// <summary>触发一次攻击动作（播完自动回到状态动作）</summary>
+    public void PlayAttack()
+    {
+        if (attackAnim == null) return;
+        attackAnim.loop = false;
+        attackAnim.fps = attackFps;
+        attackT = (attackAnim.frames != null && attackAnim.frames.Length > 0
+                   ? attackAnim.frames.Length : 1) / Mathf.Max(1f, attackFps);
+        attackAnim.gameObject.SetActive(true);
+    }
 
     // ---------- 受击变形（程序化，不用素材）----------
     [Header("受击")]
@@ -101,12 +117,21 @@ public class VisualSwitcher : MonoBehaviour
             lastState = st;
         }
 
-        SetActive(idleVisual, idle);
-        SetActive(walkAnim != null ? walkAnim.gameObject : null, walk);
-        SetActive(runAnim  != null ? runAnim.gameObject  : null, runLike);
-        SetActive(jumpAnim != null ? jumpAnim.gameObject : null, jump);
-        SetActive(fallAnim != null ? fallAnim.gameObject : null, fall);
-        SetActive(landAnim != null ? landAnim.gameObject : null, land);
+        // 攻击动作优先
+        if (attackT > 0f)
+        {
+            attackT -= Time.deltaTime;
+            if (attackT <= 0f && attackAnim != null) attackAnim.gameObject.SetActive(false);
+        }
+        bool attacking = attackT > 0f && attackAnim != null;
+
+        SetActive(idleVisual, !attacking && idle);
+        SetActive(walkAnim != null ? walkAnim.gameObject : null, !attacking && walk);
+        SetActive(runAnim  != null ? runAnim.gameObject  : null, !attacking && runLike);
+        SetActive(jumpAnim != null ? jumpAnim.gameObject : null, !attacking && jump);
+        SetActive(fallAnim != null ? fallAnim.gameObject : null, !attacking && fall);
+        SetActive(landAnim != null ? landAnim.gameObject : null, !attacking && land);
+        SetActive(attackAnim != null ? attackAnim.gameObject : null, attacking);
 
         if (walkAnim != null) walkAnim.fps = walkFps;
         if (jumpAnim != null) jumpAnim.fps = jumpFps;

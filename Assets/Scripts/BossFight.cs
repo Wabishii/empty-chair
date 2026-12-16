@@ -25,12 +25,20 @@ public class BossFight : MonoBehaviour
     public float bossTriggerX = 40f;      // 玩家越过这里，战斗开始
     public BossPaper boss;
 
+    [Header("结算")]
+    public CanvasGroup endGroup;
+    public Text endTitle;
+    public Text endHint;
+    public string mainMenuScene = "MainMenu";
+    public float endHold = 4f;
+
     bool started;
     bool cleared;
 
     void Start()
     {
         Time.timeScale = 1f;
+        if (endGroup != null) { endGroup.alpha = 0f; endGroup.blocksRaycasts = false; }
         if (barGroup != null) { barGroup.alpha = 0f; barGroup.blocksRaycasts = false; }
         if (leftDoor != null) leftDoor.enabled = false;
         if (rightDoor != null) rightDoor.enabled = false;
@@ -72,6 +80,7 @@ public class BossFight : MonoBehaviour
         if (leftDoor != null) leftDoor.enabled = false;
         if (rightDoor != null) rightDoor.enabled = false;
         if (barGroup != null) StartCoroutine(FadeBarOut());
+        if (endGroup != null) StartCoroutine(ShowEnding());
         Debug.Log("[Boss] 已击败");
     }
 
@@ -85,6 +94,21 @@ public class BossFight : MonoBehaviour
             yield return null;
         }
         barGroup.alpha = 0f;
+    }
+
+    System.Collections.IEnumerator ShowEnding()
+    {
+        yield return new WaitForSecondsRealtime(1.0f);
+        float t = 0f;
+        while (t < 1.2f)
+        {
+            t += Time.unscaledDeltaTime;
+            endGroup.alpha = Mathf.Clamp01(t / 1.2f);
+            yield return null;
+        }
+        endGroup.alpha = 1f;
+        yield return new WaitForSecondsRealtime(endHold);
+        UnityEngine.SceneManagement.SceneManager.LoadScene(mainMenuScene);
     }
 
     void ApplyCameraBounds()

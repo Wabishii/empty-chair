@@ -13,8 +13,8 @@ public class PlayerAttack : MonoBehaviour
 
     [Header("近战（断弦鞭）")]
     public int meleeDamage = 2;
-    public float meleeRange = 0.95f;   // 判定圆心距角色
-    public float meleeRadius = 0.95f;  // 判定圆半径
+    public float meleeRange = 1.20f;   // 判定圆心距角色（原 0.95，加长一个手臂）
+    public float meleeRadius = 1.20f;  // 判定圆半径（原 0.95）
     public float meleeCooldown = 0.34f;
     public float meleeWindup = 0.06f;
     public float meleeRecover = 0.10f;
@@ -25,6 +25,12 @@ public class PlayerAttack : MonoBehaviour
     public float rangedSpeed = 14f;
     public float rangedLife = 1.6f;
     public Sprite noteSprite;
+
+    [Header("近战刀光（代码绘制）")]
+    public Sprite slashSprite;
+    public float slashLife = 0.20f;
+    public Vector2 slashOffset = new Vector2(0.50f, 1.15f);
+    public bool useCodeSlash = false;   // 动画帧自带弧线时关；换成无弧线帧后打开
 
     [Header("视觉")]
     public Sprite whipSprite;
@@ -57,9 +63,14 @@ public class PlayerAttack : MonoBehaviour
         Vector2 center = (Vector2)transform.position
                        + new Vector2(dir * meleeRange, 1.0f);
 
-        // 甩出弧线
-        SpawnWhip(dir, center);
+        // 攻击动作：有动画帧（自带白色弧线）就只播动画，不再叠 fx_whip
+        var vsw = GetComponent<VisualSwitcher>();
+        bool hasAtkAnim = vsw != null && vsw.attackAnim != null
+                          && vsw.attackAnim.frames != null && vsw.attackAnim.frames.Length > 0;
+        if (useCodeSlash) SpawnSlash(dir);
+        else if (!hasAtkAnim) SpawnWhip(dir, center);
         Sfx.PlayWhip();
+        if (vsw != null) vsw.PlayAttack();
 
         // 判定
         var hits = Physics2D.OverlapCircleAll(center, meleeRadius);
@@ -110,6 +121,35 @@ public class PlayerAttack : MonoBehaviour
 
         var shot = go.AddComponent<NoteShot>();
         shot.Init(dir * rangedSpeed, rangedDamage, rangedLife, transform);
+    }
+
+    void SpawnSlash(int dir)
+    {
+        if (slashSprite == null) return;
+        var go = new GameObject("WhipSlash");
+        go.transform.position = transform.position
+            + new Vector3(dir * slashOffset.x, slashOffset.y, 0f);
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = slashSprite;
+        sr.sortingOrder = sortingOrder - 1;
+        StartCoroutine(FadeSlash(go, sr, dir));
+    }
+
+    IEnumerator FadeSlash(GameObject go, SpriteRenderer sr, int dir)
+    {
+        float t = 0f;
+        Color c = sr.color;
+        while (t < slashLife)
+        {
+            t += Time.deltaTime;
+            float f = Mathf.Clamp01(t / slashLife);
+            c.a = 1f - f;
+            sr.color = c;
+            float sc = 1f + 0.10f * f;
+            go.transform.localScale = new Vector3(dir * sc, sc, 1f);
+            yield return null;
+        }
+        Destroy(go);
     }
 
     void SpawnWhip(int dir, Vector2 center)

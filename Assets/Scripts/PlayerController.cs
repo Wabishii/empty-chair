@@ -63,7 +63,8 @@ public class PlayerController : MonoBehaviour
     public void HurtLock(float t) { hurtLock = Mathf.Max(hurtLock, t); }
 
     public bool Grounded =>
-        groundCheck != null && Physics2D.OverlapCircle(groundCheck.position, groundRadius, groundMask);
+        groundCheck != null && rb != null && rb.velocity.y <= 0.1f &&
+        Physics2D.OverlapCircle(groundCheck.position, groundRadius, groundMask);
 
     public bool OnWall
     {
@@ -96,6 +97,17 @@ public class PlayerController : MonoBehaviour
 
         if (Input.GetKeyDown(KeyCode.Space)) buffer = jumpBuffer;
         buffer -= Time.deltaTime;
+
+        // 站在钢丝上按 ↓ 掉下去
+        if ((Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow)) && groundCheck != null)
+        {
+            var under = Physics2D.OverlapCircle(groundCheck.position, groundRadius, groundMask);
+            if (under != null)
+            {
+                var ow = under.GetComponent<OneWayPlatform>();
+                if (ow != null) ow.DropThrough();
+            }
+        }
 
         dashCd -= Time.deltaTime;
         if ((Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift))
