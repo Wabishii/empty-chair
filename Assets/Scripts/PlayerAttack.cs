@@ -29,7 +29,7 @@ public class PlayerAttack : MonoBehaviour
     [Header("近战刀光（代码绘制）")]
     public Sprite slashSprite;
     public float slashLife = 0.20f;
-    public Vector2 slashOffset = new Vector2(0.9f, 0.98f);
+    public Vector2 slashOffset = new Vector2(0.15f, 0.95f);
     public bool useCodeSlash = false;   // 动画帧自带弧线时关；换成无弧线帧后打开
 
     [Header("视觉")]
