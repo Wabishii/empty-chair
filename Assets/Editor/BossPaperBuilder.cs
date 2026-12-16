@@ -196,6 +196,20 @@ namespace EmptyChair.EditorTools
             boss.walkFramesP2 = wk2List.ToArray();
             if (wk2List.Count > 0) Debug.Log($"[Boss] 二阶段走路帧：{wk2List.Count} 张");
 
+            var wk3Dir = "Assets/Art/Characters/Boss/WalkP3";
+            var wk3Assets = AssetDatabase.FindAssets("t:Texture2D", new[] { wk3Dir });
+            var wk3List = new System.Collections.Generic.List<Sprite>();
+            foreach (var g in wk3Assets)
+            {
+                var path = AssetDatabase.GUIDToAssetPath(g);
+                PrepareFrame(path);
+                var sp = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                if (sp != null) wk3List.Add(sp);
+            }
+            wk3List.Sort((a, b2) => string.Compare(a.name, b2.name));
+            boss.walkFramesP3 = wk3List.ToArray();
+            if (wk3List.Count > 0) Debug.Log($"[Boss] 三阶段走路帧：{wk3List.Count} 张");
+
             PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             Object.DestroyImmediate(root);
             AssetDatabase.Refresh();
@@ -287,6 +301,7 @@ namespace EmptyChair.EditorTools
         }
     }
 }
+
 
 
 
