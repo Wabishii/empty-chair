@@ -198,6 +198,64 @@ namespace EmptyChair.EditorTools
             }
             Debug.Log($"[Level] 敌人 {enemyCount} 个（布局里共 {(data.enemies == null ? 0 : data.enemies.Length)}）");
 
+            // ---------- 额外敌人：保证每个房间至少 2 波 ----------
+            var extraEnemies = new (string type, float x)[]
+            {
+                ("paper_audience", 17f),
+                ("paper_audience", 38f),
+                ("paper_audience", 44f),
+                ("paper_audience", 68f),
+                ("paper_audience", 148f),
+            };
+            foreach (var xe in extraEnemies)
+            {
+                if (xe.type == "paper_audience") BuildEnemy(enemyRoot, xe.x, GROUND_Y, -1);
+                enemyCount++;
+            }
+            Debug.Log($"[Level] 敌人共 {enemyCount} 个（含额外补充）");
+
+            // ---------- 波次：每个房间至少 2 波 ----------
+            var wdGo = new GameObject("WaveDirector");
+            var wd = wdGo.AddComponent<WaveDirector>();
+            wd.player = player.transform;
+            var roomList = new List<RoomWave>();
+            int roomWaveCount = 0;
+
+            int roomTotal = Mathf.CeilToInt(levelW / RoomW);
+            for (int r = 0; r < roomTotal; r++)
+            {
+                var bucket = new List<GameObject>();
+                float rx0 = r * RoomW, rx1 = rx0 + RoomW;
+                for (int k = 0; k < enemyRoot.childCount; k++)
+                {
+                    var ch = enemyRoot.GetChild(k).gameObject;
+                    float ex = ch.transform.position.x;
+                    if (ex >= rx0 && ex < rx1) bucket.Add(ch);
+                }
+                bucket.Sort((a, bb) => a.transform.position.x.CompareTo(bb.transform.position.x));
+
+                var rw = new RoomWave { xMin = rx0, xMax = rx1 };
+                if (bucket.Count == 1)
+                {
+                    rw.waves = new[] { new WaveGroup { enemies = new[] { bucket[0] } } };
+                }
+                else if (bucket.Count >= 2)
+                {
+                    int cut = Mathf.Clamp(bucket.Count / 2, 1, bucket.Count - 1);
+                    rw.waves = new[] {
+                        new WaveGroup { enemies = bucket.GetRange(0, cut).ToArray() },
+                        new WaveGroup { enemies = bucket.GetRange(cut, bucket.Count - cut).ToArray() },
+                    };
+                }
+                else rw.waves = new WaveGroup[0];
+
+                roomList.Add(rw);
+                roomWaveCount += rw.waves.Length;
+                Debug.Log($"[Level] 房间{r} 敌人 {bucket.Count} → {rw.waves.Length} 波");
+            }
+            wd.rooms = roomList.ToArray();
+            Debug.Log($"[Level] 波次：{roomTotal} 个房间共 {roomWaveCount} 波");
+
             // ---------- 剧情 NPC：剧场看守 ----------
             var npcSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Characters/NPC/npc_keeper.png");
             if (npcSprite != null)

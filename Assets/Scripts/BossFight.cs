@@ -80,7 +80,8 @@ public class BossFight : MonoBehaviour
         if (leftDoor != null) leftDoor.enabled = false;
         if (rightDoor != null) rightDoor.enabled = false;
         if (barGroup != null) StartCoroutine(FadeBarOut());
-        if (endGroup != null) StartCoroutine(ShowEnding());
+        // 每一关打完三选一：Boss 击败后先选奖励，再放剧终
+        if (endGroup != null) RewardUI.Show("终  幕 · 选择一项", () => StartCoroutine(ShowEnding()));
         Debug.Log("[Boss] 已击败");
     }
 
