@@ -23,7 +23,7 @@ namespace EmptyChair.EditorTools
             if (sp == null) return BgH * 21f / 9f;
             return BgH * (sp.rect.width / sp.rect.height);
         }
-        const float FullFloorFrac = 0.22f;           // 实测距底 22%
+        const float FullFloorFrac = 0.21f;           // 实测距底 22%
         static bool UseFull => AssetDatabase.LoadAssetAtPath<Sprite>(FullPath) != null;
         // ---- 三张 4:3 拼接的备用模式 ----
         const float BgW = 33.6f;                     // 单张 4:3 宽 → 高 25.2

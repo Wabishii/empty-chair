@@ -69,6 +69,9 @@ public class PaperNote : MonoBehaviour
     {
         timer += Time.deltaTime;
 
+        // 无重力直线弹：飞太久就消失（防止飞穿整个关卡）
+        if (gravity <= 0.01f && timer > 4f) { Destroy(gameObject); return; }
+
         if (!landed)
         {
             vel.y -= gravity * Time.deltaTime;
