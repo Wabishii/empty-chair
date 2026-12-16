@@ -243,6 +243,43 @@ namespace EmptyChair.EditorTools
                 es.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
             }
 
+            // ---------- 玩家血量 UI（和 Act1 同一套脚灯）----------
+            var hpCanvasGo = new GameObject("HealthCanvas");
+            var hpCanvas = hpCanvasGo.AddComponent<Canvas>();
+            hpCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            hpCanvas.sortingOrder = 997;
+            hpCanvasGo.AddComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
+
+            var hpFull = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/lamp_lit.png");
+            var hpEmpty = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/lamp_off.png");
+            var hurt = pc.GetComponent<PlayerHurt>();
+            int heartCount = hurt != null ? hurt.maxHp : 5;
+
+            var hearts = new Image[heartCount];
+            for (int i = 0; i < heartCount; i++)
+            {
+                var hGo = new GameObject("Heart" + i);
+                hGo.transform.SetParent(hpCanvasGo.transform, false);
+                var hRt = hGo.AddComponent<RectTransform>();
+                hRt.anchorMin = new Vector2(0f, 1f);
+                hRt.anchorMax = new Vector2(0f, 1f);
+                hRt.pivot = new Vector2(0f, 1f);
+                hRt.sizeDelta = new Vector2(44f, 53f);
+                hRt.anchoredPosition = new Vector2(24f + i * 50f, -22f);
+                var hImg = hGo.AddComponent<Image>();
+                hImg.sprite = hpFull;
+                hImg.color = Color.white;
+                hImg.raycastTarget = false;
+                hearts[i] = hImg;
+            }
+
+            var hui = hpCanvasGo.AddComponent<HealthUI>();
+            hui.player = hurt;
+            hui.hearts = hearts;
+            hui.fullSprite = hpFull;
+            hui.emptySprite = hpEmpty;
+            Debug.Log($"[Boss] 玩家血量 UI：{heartCount} 颗心");
+
             var canvasGo = new GameObject("BossCanvas");
             var canvas = canvasGo.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
