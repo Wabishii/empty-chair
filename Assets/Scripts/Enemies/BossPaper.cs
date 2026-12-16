@@ -94,6 +94,12 @@ public class BossPaper : MonoBehaviour, IDamageable
     public int scrapCount = 6;
     public float scrapSpeed = 5.5f;
 
+    [Header("弹幕：环形散射（二阶段起）")]
+    public bool ringBurst = true;
+    public int ringCount = 10;          // 一圈几发
+    public float ringSpeed = 5.2f;      // 弹速
+    public int ringEvery = 2;          // 每 N 次出招放一次
+
     [Header("三阶段专属：舞台灯爆闪")]
     public bool lampBlink = true;
 
@@ -130,6 +136,7 @@ public class BossPaper : MonoBehaviour, IDamageable
 
     int p2AtkCount;
     int p3AtkCount;
+    int ringAtkCount;
     Sprite[] activeFrames;
     int kickIdx;
     float kickT;
@@ -252,6 +259,11 @@ public class BossPaper : MonoBehaviour, IDamageable
                     activeFrames = sf;
                     // 二阶段：先喷一圈纸屑；三阶段：灯爆闪
                     if (phase == 2 && paperBurst) PaperBurst();
+                    if (phase >= 2)
+                    {
+                        ringAtkCount++;
+                        if (ringEvery > 0 && ringAtkCount % ringEvery == 0) RingBurst();
+                    }
                     if (useTether) StringsOn(sf.Length / Mathf.Max(1f, swingFps));
                     if (phase == 3)
                     {
@@ -479,6 +491,19 @@ public class BossPaper : MonoBehaviour, IDamageable
             Vector3 d3 = Quaternion.Euler(0f, 0f, a) * new Vector3(facing, 0.3f, 0f);
             PaperNote.Spawn(origin, new Vector2(d3.x, d3.y).normalized * 6.5f, 16f, 1,
                             boneSprite != null ? boneSprite : scrapSprite, transform);
+        }
+    }
+
+    void RingBurst()
+    {
+        if (!ringBurst || ringCount <= 0) return;
+        Vector2 origin = (Vector2)transform.position + new Vector2(0f, 2.2f);
+        for (int i = 0; i < ringCount; i++)
+        {
+            float a = 360f * i / ringCount;
+            Vector3 d3 = Quaternion.Euler(0f, 0f, a) * Vector3.right;
+            Vector2 dir = new Vector2(d3.x, d3.y).normalized;
+            PaperNote.Spawn(origin, dir * ringSpeed, 6f, 1, scrapSprite, transform);
         }
     }
 
