@@ -794,6 +794,7 @@ namespace EmptyChair.EditorTools
             var atk = player.AddComponent<PlayerAttack>();
             atk.pc = pc;
             atk.whipSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/fx_whip.png");
+            atk.slashSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/whip_slash.png");
             atk.noteSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/fx_note.png");
             if (atk.whipSprite == null) Debug.LogWarning("[Level] fx_whip.png 缺失");
             if (atk.noteSprite == null) Debug.LogWarning("[Level] fx_note.png 缺失");
