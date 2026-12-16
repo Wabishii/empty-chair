@@ -25,11 +25,14 @@ public class WaveDirector : MonoBehaviour
     public RoomWave[] rooms;
     public float waveDelay = 0.7f;
     public float popInTime = 0.25f;
+    public bool rewardOnNextRoom = true;   // 房间清完 → 进下一个房间时弹三选一
 
     bool[] started;
     int[] waveIdx;
     bool[] done;
     float[] timer;
+    bool[] rewarded;
+    int lastRoom = -1;
 
     void Start()
     {
@@ -38,6 +41,7 @@ public class WaveDirector : MonoBehaviour
         waveIdx = new int[n];
         done = new bool[n];
         timer = new float[n];
+        rewarded = new bool[n];
 
         for (int i = 0; i < n; i++)
         {
@@ -55,6 +59,22 @@ public class WaveDirector : MonoBehaviour
     {
         if (player == null || rooms == null) return;
         float px = player.position.x;
+
+        // 当前所在房间
+        int curRoom = -1;
+        for (int i = 0; i < rooms.Length; i++)
+        {
+            if (rooms[i] != null && px >= rooms[i].xMin && px < rooms[i].xMax) { curRoom = i; break; }
+        }
+
+        // 离开的房间已清完，且正进入下一个房间 → 三选一
+        if (rewardOnNextRoom && curRoom >= 0 && lastRoom >= 0 && curRoom == lastRoom + 1
+            && lastRoom < rewarded.Length && done[lastRoom] && !rewarded[lastRoom])
+        {
+            rewarded[lastRoom] = true;
+            RewardUI.Show("幕  间 · 选择一项", null);
+        }
+        lastRoom = curRoom;
 
         for (int i = 0; i < rooms.Length; i++)
         {
