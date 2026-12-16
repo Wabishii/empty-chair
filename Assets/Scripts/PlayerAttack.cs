@@ -13,8 +13,8 @@ public class PlayerAttack : MonoBehaviour
 
     [Header("近战（断弦鞭）")]
     public int meleeDamage = 2;
-    public float meleeRange = 0.95f;   // 判定圆心距角色
-    public float meleeRadius = 0.95f;  // 判定圆半径
+    public float meleeRange = 1.20f;   // 判定圆心距角色（原 0.95，加长一个手臂）
+    public float meleeRadius = 1.20f;  // 判定圆半径（原 0.95）
     public float meleeCooldown = 0.34f;
     public float meleeWindup = 0.06f;
     public float meleeRecover = 0.10f;
