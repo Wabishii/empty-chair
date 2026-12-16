@@ -318,7 +318,17 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 7ba8fac471ff101499f094d954c9b4cf, type: 3}
   - {fileID: 21300000, guid: 659bb917b42378b45a733154facd22d2, type: 3}
   - {fileID: 21300000, guid: 16dc4f2b79e98ca4fb52de7775990376, type: 3}
-  walkFramesP3: []
+  walkFramesP3:
+  - {fileID: 21300000, guid: 8bf60589a7d79844ca19615e62352022, type: 3}
+  - {fileID: 21300000, guid: 4512663074099084a9f62729c7026423, type: 3}
+  - {fileID: 21300000, guid: f8fc301e8bda97047b388186c3ecdfd0, type: 3}
+  - {fileID: 21300000, guid: a04ae2c56fee3af4ba6c20e4c683288e, type: 3}
+  - {fileID: 21300000, guid: 6af84436b37bf65439da4af200a76c74, type: 3}
+  - {fileID: 21300000, guid: 4760f74b7f4fc3343b62b7104ad540d4, type: 3}
+  - {fileID: 21300000, guid: 3541718e959731341a1dfdc21171cc5e, type: 3}
+  - {fileID: 21300000, guid: 9d36ccd5d2ac50e4a9600f1c3eecc339, type: 3}
+  - {fileID: 21300000, guid: 859325e6fbae2704abb443c77a49a837, type: 3}
+  - {fileID: 21300000, guid: f9b3a45ff55157245a750d5ad9afec29, type: 3}
   walkFps: 12
   swingFramesP3:
   - {fileID: 21300000, guid: a40b5503e7f6b3a44a799a7cc3a8d9bc, type: 3}
