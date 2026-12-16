@@ -112,6 +112,12 @@ public class BossPaper : MonoBehaviour, IDamageable
     public Sprite[] swingFramesP2;    // 二阶段普通攻击（留空则用程序化）
     public Sprite[] tetherFrames;     // 二阶段提线（每 3 次出招一次）
     public Sprite[] lampFramesP3;     // 三阶段熄灯时的蓄力动作
+
+    [Header("走路帧动画（留空则用程序化颠步）")]
+    public Sprite[] walkFrames;       // 一阶段
+    public Sprite[] walkFramesP2;
+    public Sprite[] walkFramesP3;
+    public float walkFps = 12f;
     public Sprite[] swingFramesP3;    // 三阶段挥臂（留空则用程序化）
     public float swingFps = 16f;
     public int swingHitFrame = 6;
@@ -128,6 +134,9 @@ public class BossPaper : MonoBehaviour, IDamageable
     BossStrings strings;
     BossStringPull pull;
 
+    int walkIdx;
+    float walkT;
+    bool walkingFrames;
     int p2AtkCount;
     int p3AtkCount;
     Sprite[] activeFrames;
@@ -404,16 +413,38 @@ public class BossPaper : MonoBehaviour, IDamageable
     {
         if (moving)
         {
+            var wf = CurrentWalkFrames();
+            if (wf != null)
+            {
+                if (!walkingFrames)
+                {
+                    walkingFrames = true; walkIdx = 0; walkT = 0f;
+                    if (armVisual != null) armVisual.enabled = false;   // 帧里有手臂
+                }
+                walkT += Time.deltaTime;
+                float step = 1f / Mathf.Max(0.01f, walkFps);
+                while (walkT >= step) { walkT -= step; walkIdx = (walkIdx + 1) % wf.Length; }
+                if (visual != null) visual.sprite = wf[walkIdx];
+                Pose(0f, 0f, 1f, 1f);
+                return;
+            }
             walkPhase += Time.deltaTime * walkStepFreq * Mathf.PI * 2f;
             float s = Mathf.Sin(walkPhase);
-            // 一步一颠，同时左右轻晃；被线拽着的巨物就是这样挪的
             Pose(s * walkTiltDeg * 0.6f, Mathf.Abs(s) * walkStepHeight, 1f + 0.008f * s, 1f - 0.008f * s);
         }
         else
         {
+            if (walkingFrames) { walkingFrames = false; ApplySprite(); }
             Pose(0f, 0f, 1f, 1f);
             walkPhase = 0f;
         }
+    }
+
+    Sprite[] CurrentWalkFrames()
+    {
+        if (phase == 3) return (walkFramesP3 != null && walkFramesP3.Length > 1) ? walkFramesP3 : null;
+        if (phase == 2) return (walkFramesP2 != null && walkFramesP2.Length > 1) ? walkFramesP2 : null;
+        return (walkFrames != null && walkFrames.Length > 1) ? walkFrames : null;
     }
 
     void DoHit()
@@ -569,6 +600,7 @@ public class BossPaper : MonoBehaviour, IDamageable
     void ApplySprite()
     {
         if (visual == null) return;
+        walkingFrames = false;
         visual.sprite = phase == 1 ? spriteP1 : phase == 2 ? spriteP2 : spriteP3;
         if (armVisual != null)
         {
@@ -610,6 +642,7 @@ public class BossPaper : MonoBehaviour, IDamageable
         Gizmos.DrawWireSphere(transform.position + new Vector3(facing * swingForward, 1.2f, 0f), swingRadius);
     }
 }
+
 
 
 
