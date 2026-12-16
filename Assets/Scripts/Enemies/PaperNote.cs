@@ -127,6 +127,7 @@ public class PaperNote : MonoBehaviour
             if (c == null) continue;
             if (c.isTrigger) continue;              // 跳过所有触发器（纸人自己、机关区）
             if (c.CompareTag("Player")) continue;   // 跳过玩家
+            if (owner != null && c.transform.IsChildOf(owner)) continue;   // 跳过发射者自己
             return true;
         }
         return false;
