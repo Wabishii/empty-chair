@@ -790,6 +790,8 @@ namespace EmptyChair.EditorTools
 
             if (player.GetComponent<PlayerHurt>() == null)
                 player.AddComponent<PlayerHurt>();
+            if (player.GetComponent<PlayerUpgrades>() == null)
+                player.AddComponent<PlayerUpgrades>();
 
             var atk = player.AddComponent<PlayerAttack>();
             atk.pc = pc;

@@ -525,7 +525,7 @@ public class BossPaper : MonoBehaviour, IDamageable
             float a = Mathf.Lerp(-40f, 40f, n == 1 ? 0.5f : i / (float)(n - 1));
             Vector3 d3 = Quaternion.Euler(0f, 0f, a) * new Vector3(facing, 0.3f, 0f);
             PaperNote.Spawn(origin, new Vector2(d3.x, d3.y).normalized * 6.5f, 16f, 1,
-                            boneSprite != null ? boneSprite : scrapSprite, transform);
+                            boneSprite != null ? boneSprite : scrapSprite, transform, 1.2f);
         }
     }
 
@@ -538,7 +538,7 @@ public class BossPaper : MonoBehaviour, IDamageable
             float a = 360f * i / ringCount;
             Vector3 d3 = Quaternion.Euler(0f, 0f, a) * Vector3.right;
             Vector2 dir = new Vector2(d3.x, d3.y).normalized;
-            PaperNote.Spawn(origin, dir * ringSpeed, 0f, 1, scrapSprite, transform);   // 无重力直线
+            PaperNote.Spawn(origin, dir * ringSpeed, 0f, 1, scrapSprite, transform, 1.5f);   // 无重力直线
         }
     }
 
@@ -551,7 +551,7 @@ public class BossPaper : MonoBehaviour, IDamageable
             float ang = Mathf.Lerp(-35f, 35f, scrapCount == 1 ? 0.5f : i / (float)(scrapCount - 1));
             Vector3 d3 = Quaternion.Euler(0f, 0f, ang) * new Vector3(facing, 0.35f, 0f);
             Vector2 dir = new Vector2(d3.x, d3.y).normalized;
-            PaperNote.Spawn(origin, dir * scrapSpeed, 16f, 1, scrapSprite, transform);
+            PaperNote.Spawn(origin, dir * scrapSpeed, 16f, 1, scrapSprite, transform, 1.2f);
         }
     }
 

@@ -13,7 +13,10 @@ public class HealthUI : MonoBehaviour
 
     void LateUpdate()
     {
-        if (player == null || hearts == null) return;
+        if (player == null || hearts == null || hearts.Length == 0) return;
+
+        // 最大生命变多（强化奖励）→ 复制心图标
+        if (player.maxHp > hearts.Length) AddHearts(player.maxHp);
 
         int hp = Mathf.Max(0, player.hp);
         if (hp == shown) return;
@@ -26,5 +29,25 @@ public class HealthUI : MonoBehaviour
             hearts[i].sprite = on ? fullSprite : emptySprite;
             hearts[i].color = Color.white;
         }
+    }
+
+    void AddHearts(int need)
+    {
+        var list = new System.Collections.Generic.List<Image>(hearts);
+        var last = hearts[hearts.Length - 1];
+        var lastRt = last.GetComponent<RectTransform>();
+        int guard = 0;
+        while (list.Count < need && guard++ < 20)
+        {
+            var go = Instantiate(last.gameObject, last.transform.parent);
+            go.name = "Heart" + list.Count;
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchoredPosition = new Vector2(
+                lastRt.anchoredPosition.x + 50f * (list.Count - (hearts.Length - 1)),
+                lastRt.anchoredPosition.y);
+            list.Add(go.GetComponent<Image>());
+        }
+        hearts = list.ToArray();
+        shown = -1;
     }
 }

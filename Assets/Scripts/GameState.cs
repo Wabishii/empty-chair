@@ -44,6 +44,7 @@ public static class GameState
         loaded = true;
         items = new HashSet<string>();
         PlayerPrefs.DeleteKey(KeyItems);
+        Upgrades.ClearAll();
         PlayerPrefs.Save();
     }
 

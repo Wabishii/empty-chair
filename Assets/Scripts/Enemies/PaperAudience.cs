@@ -292,7 +292,7 @@ public class PaperAudience : MonoBehaviour
         {
             float a = n == 1 ? 0f : Mathf.Lerp(-fanSpread * 0.5f, fanSpread * 0.5f, i / (float)(n - 1));
             Vector3 v3 = Quaternion.Euler(0f, 0f, a) * new Vector3(facing * throwSpeedX, throwSpeedY, 0f);
-            PaperNote.Spawn(origin, new Vector2(v3.x, v3.y), 0f, 1, noteSprite);   // 无重力直线
+            PaperNote.Spawn(origin, new Vector2(v3.x, v3.y), 0f, 1, noteSprite, null, 1.25f);   // 无重力直线
         }
         cd = cooldown;
         Enter(State.Recover);
