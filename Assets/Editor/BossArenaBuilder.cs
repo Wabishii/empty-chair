@@ -43,7 +43,7 @@ namespace EmptyChair.EditorTools
 
             float bgCenterY = BuildBackdrops();
             BuildGround();
-            BuildWirePlatforms();
+            // BuildWirePlatforms();   // 平台：按要求全部移除
             if (!UseFull) BuildSeamPillars();
             BuildWalls();
             var player = BuildPlayer();

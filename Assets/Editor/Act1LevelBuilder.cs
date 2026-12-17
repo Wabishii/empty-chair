@@ -101,15 +101,8 @@ namespace EmptyChair.EditorTools
             MakeGround(groundRoot, PitEnd, levelW);
             Debug.Log($"[Level] 地面缺口 x {PitStart}~{PitEnd}（宽 {PitEnd - PitStart}）");
 
-            // ---------- 平台：按类型用木箱拼 ----------
-            var proots = new GameObject("Platforms").transform;
+            // ---------- 平台：按要求全部移除（不生成 Platforms） ----------
             int n = 0;
-            foreach (var p in data.platforms)
-            {
-                if (p.type == "floor") continue;      // 地板已用长碰撞体
-                BuildPlatform(proots, p);
-                n++;
-            }
 
             // ---------- 玩家 ----------
             var player = BuildPlayer(new Vector3(9.6f, GROUND_Y, 0f));

@@ -132,17 +132,19 @@ namespace EmptyChair.EditorTools
             var gActors   = NewGroup(root, "Actors");
 
             // ---------- 平台 ----------
+            // 平台：按要求全部移除（只保留地板）
             foreach (var p in data.platforms)
             {
                 bool isFloor = p.type == "floor";
-                var parent = isFloor ? gFloors.transform : gPlatform.transform;
+                if (!isFloor) continue;
+                var parent = gFloors.transform;
 
                 MakeBlock(parent, $"{p.type}_{p.x}_{p.y}", p.x, p.y, p.w, p.h,
-                          isFloor ? C_Floor : C_Wood, isFloor ? 0 : 1, true);
+                          C_Floor, 0, true);
 
                 float edgeH = Mathf.Max(4f, p.h * 0.10f);
                 MakeBlock(parent, $"{p.type}_{p.x}_{p.y}_top", p.x, p.y + p.h - edgeH, p.w, edgeH,
-                          isFloor ? C_FloorTop : C_WoodTop, 2, false);
+                          C_FloorTop, 2, false);
             }
 
             // ---------- 敌人占位 ----------
