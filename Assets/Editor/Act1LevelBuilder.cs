@@ -244,6 +244,7 @@ namespace EmptyChair.EditorTools
                 for (int k = 0; k < enemyRoot.childCount; k++)
                 {
                     var ch = enemyRoot.GetChild(k).gameObject;
+                    if (ch.GetComponent<BossDuelist>() != null) continue;   // 刀剑 Boss 不参与小怪波次，常驻
                     float ex = ch.transform.position.x;
                     if (ex >= rx0 && ex < rx1) bucket.Add(ch);
                 }
