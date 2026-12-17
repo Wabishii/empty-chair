@@ -291,6 +291,11 @@ MonoBehaviour:
   - {fileID: 21300000, guid: f8381d7f330295842962aaafae127e88, type: 3}
   - {fileID: 21300000, guid: a33d043c5d497684c8dd6f6e456bb565, type: 3}
   - {fileID: 21300000, guid: 53aa92407ccc7424f9039d10ad00234d, type: 3}
+  - {fileID: 21300000, guid: 55fe2cbf73019224c9e923ae6b811d59, type: 3}
+  - {fileID: 21300000, guid: 9a192c4964ecfe841b2059557059339b, type: 3}
+  - {fileID: 21300000, guid: 39aee1bd5b7fbe3428c9a05a3880a3c6, type: 3}
+  - {fileID: 21300000, guid: daffdad0241748141b0803b593f8207a, type: 3}
+  - {fileID: 21300000, guid: f78548870b30d5f4eb07efb05797846c, type: 3}
   atkFps: 16
   spinFps: 12
   slamFps: 11
