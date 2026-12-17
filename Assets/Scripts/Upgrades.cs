@@ -11,11 +11,11 @@ public static class Upgrades
 
     public static readonly Def[] Pool =
     {
-        new Def("blade",  "绷弦", "近战伤害增加1点。"),
-        new Def("string", "强音", "远程伤害增加1点。"),
-        new Def("lamp",   "返场", "生命上限增加1点。"),
-        new Def("boot",   "快步", "移动速度提高12%。"),
-        new Def("haste",  "急板", "攻击冷却缩短10%。"),
+        new Def("blade",  "绷弦", "近战伤害 +1（叠 2 层生效）。"),
+        new Def("string", "强音", "远程伤害 +1（叠 2 层生效）。"),
+        new Def("lamp",   "返场", "生命上限 +1（叠 2 层生效）。"),
+        new Def("boot",   "快步", "移动速度提高 6%。"),
+        new Def("haste",  "急板", "攻击冷却缩短 5%。"),
     };
 
     public static int Count(string id) => PlayerPrefs.GetInt("ec_upg_" + id, 0);

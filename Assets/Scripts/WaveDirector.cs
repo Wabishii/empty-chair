@@ -27,7 +27,7 @@ public class WaveDirector : MonoBehaviour
     public float waveDelay = 0.7f;
     public float popInTime = 0.25f;
     public bool rewardOnNextRoom = true;   // 房间清完 → 进下一个房间时弹三选一
-    public int rewardEveryRooms = 2;       // 每清完几间房给一次三选一（2 = 两间一次，放慢角色成长）
+    public int rewardEveryRooms = 1;       // 每清完几间房给一次三选一（1 = 每间房都给）
     public float groundY = 2.70f;
     public Sprite healSprite;
     public bool lockDoors = true;

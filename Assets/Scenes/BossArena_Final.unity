@@ -1271,8 +1271,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a178f7c999191c647a23e535033bdb3a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxHp: 5
-  hp: 5
+  maxHp: 4
+  hp: 4
   respawn: {fileID: 0}
   useRespawnPos: 1
   respawnPos: {x: 8, y: 2.7}
@@ -1331,7 +1331,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pc: {fileID: 301125054}
-  meleeDamage: 2
+  meleeDamage: 1
   meleeRange: 1.2
   meleeRadius: 1.2
   meleeCooldown: 0.34
