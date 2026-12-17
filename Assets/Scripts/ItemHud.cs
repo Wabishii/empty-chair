@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// 屏幕右侧常驻「持有物」HUD：拾取道具后自动列出（不做背包界面）。
+/// 屏幕右侧常驻「持有物」HUD：图标 + 下方名字，窄面板。
 /// 跨场景常驻；主菜单、结局场景隐藏。
 /// </summary>
 public class ItemHud : MonoBehaviour
@@ -12,17 +12,28 @@ public class ItemHud : MonoBehaviour
     static ItemHud instance;
 
     static readonly string[] Order = { "neck", "roster", "violin_broken", "violin", "broken_string" };
+
     static readonly Dictionary<string, string> Names = new Dictionary<string, string>
     {
         { "neck", "琴头" },
-        { "roster", "名册" },
+        { "roster", "已故人员身份信息" },
         { "violin_broken", "缺琴头的小提琴" },
         { "violin", "小提琴" },
         { "broken_string", "断裂的琴弦" },
     };
 
+    static readonly Dictionary<string, string> Icons = new Dictionary<string, string>
+    {
+        { "neck", "item_neck" },
+        { "roster", "item_roster" },
+        { "violin_broken", "item_violin_broken" },
+        { "violin", "item_violin" },
+    };
+
     CanvasGroup cg;
-    Text body;
+    RectTransform panelRt;
+    Font font;
+    readonly List<GameObject> entries = new List<GameObject>();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Boot()
@@ -60,6 +71,8 @@ public class ItemHud : MonoBehaviour
 
     void Build()
     {
+        font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
         var canvasGo = new GameObject("ItemHudCanvas");
         canvasGo.transform.SetParent(transform, false);
         var canvas = canvasGo.AddComponent<Canvas>();
@@ -73,49 +86,39 @@ public class ItemHud : MonoBehaviour
         cg.interactable = false;
         cg.alpha = 0f;
 
-        var bg = new GameObject("BG");
-        bg.transform.SetParent(canvasGo.transform, false);
-        var rt = bg.AddComponent<RectTransform>();
-        rt.anchorMin = rt.anchorMax = new Vector2(1f, 0.72f);
-        rt.pivot = new Vector2(1f, 1f);
-        rt.sizeDelta = new Vector2(310f, 250f);
-        rt.anchoredPosition = new Vector2(-20f, 0f);
-        var img = bg.AddComponent<Image>();
-        img.color = new Color(0.03f, 0.03f, 0.04f, 0.42f);
+        var panel = new GameObject("Panel");
+        panel.transform.SetParent(canvasGo.transform, false);
+        panelRt = panel.AddComponent<RectTransform>();
+        panelRt.anchorMin = panelRt.anchorMax = new Vector2(1f, 1f);
+        panelRt.pivot = new Vector2(1f, 1f);
+        panelRt.anchoredPosition = new Vector2(-14f, -14f);
+        panelRt.sizeDelta = new Vector2(120f, 200f);
+        var img = panel.AddComponent<Image>();
+        img.color = new Color(0.03f, 0.03f, 0.04f, 0.38f);
         img.raycastTarget = false;
 
-        var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-
         var titleGo = new GameObject("Title");
-        titleGo.transform.SetParent(bg.transform, false);
+        titleGo.transform.SetParent(panel.transform, false);
         var trt = titleGo.AddComponent<RectTransform>();
         trt.anchorMin = new Vector2(0f, 1f); trt.anchorMax = new Vector2(1f, 1f);
         trt.pivot = new Vector2(0.5f, 1f);
-        trt.sizeDelta = new Vector2(0f, 40f);
-        trt.anchoredPosition = new Vector2(0f, -4f);
+        trt.sizeDelta = new Vector2(0f, 26f);
+        trt.anchoredPosition = new Vector2(0f, -2f);
         var tt = titleGo.AddComponent<Text>();
-        tt.font = font; tt.fontSize = 20;
+        tt.font = font; tt.fontSize = 15;
         tt.alignment = TextAnchor.MiddleCenter;
-        tt.color = new Color(0.78f, 0.72f, 0.60f, 0.9f);
+        tt.color = new Color(0.80f, 0.73f, 0.58f, 0.9f);
         tt.text = "持 有 物";
         tt.raycastTarget = false;
-
-        var bodyGo = new GameObject("Body");
-        bodyGo.transform.SetParent(bg.transform, false);
-        var brt = bodyGo.AddComponent<RectTransform>();
-        brt.anchorMin = new Vector2(0f, 0f); brt.anchorMax = new Vector2(1f, 1f);
-        brt.offsetMin = new Vector2(12f, 10f); brt.offsetMax = new Vector2(-12f, -44f);
-        body = bodyGo.AddComponent<Text>();
-        body.font = font; body.fontSize = 22;
-        body.alignment = TextAnchor.UpperRight;
-        body.color = new Color(0.95f, 0.92f, 0.85f, 1f);
-        body.raycastTarget = false;
-        body.text = "";
     }
 
     void Refresh()
     {
-        if (body == null) return;
+        if (cg == null) return;
+
+        foreach (var e in entries) if (e != null) Destroy(e);
+        entries.Clear();
+
         var items = GameState.GetItems();
         if (items.Count == 0 || HiddenScene())
         {
@@ -123,13 +126,63 @@ public class ItemHud : MonoBehaviour
             return;
         }
 
-        var lines = new List<string>();
-        foreach (var id in Order)
-            if (items.Contains(id)) lines.Add(DisplayName(id));
+        var ordered = new List<string>();
+        foreach (var id in Order) if (items.Contains(id)) ordered.Add(id);
         foreach (var id in items)
-            if (!System.Array.Exists(Order, o => o == id)) lines.Add(DisplayName(id));
+            if (!System.Array.Exists(Order, o => o == id)) ordered.Add(id);
 
-        body.text = string.Join("\n", lines);
+        float y = 28f;
+        const float cellW = 112f, cellH = 94f, iconSize = 54f;
+
+        foreach (var id in ordered)
+        {
+            var cell = new GameObject("Item_" + id);
+            cell.transform.SetParent(panelRt, false);
+            var crt = cell.AddComponent<RectTransform>();
+            crt.anchorMin = crt.anchorMax = new Vector2(0.5f, 1f);
+            crt.pivot = new Vector2(0.5f, 1f);
+            crt.sizeDelta = new Vector2(cellW, cellH);
+            crt.anchoredPosition = new Vector2(0f, -y);
+
+            var icoGo = new GameObject("Icon");
+            icoGo.transform.SetParent(cell.transform, false);
+            var irt = icoGo.AddComponent<RectTransform>();
+            irt.anchorMin = irt.anchorMax = new Vector2(0.5f, 1f);
+            irt.pivot = new Vector2(0.5f, 1f);
+            irt.sizeDelta = new Vector2(iconSize, iconSize);
+            irt.anchoredPosition = Vector2.zero;
+            var ic = icoGo.AddComponent<Image>();
+            ic.raycastTarget = false;
+            string icoName;
+            Sprite sp = null;
+            if (Icons.TryGetValue(id, out icoName))
+                sp = Resources.Load<Sprite>("Items/" + icoName);
+            ic.sprite = sp;
+            ic.color = Color.white;
+            ic.enabled = sp != null;      // 没图标就只留文字
+
+            var nameGo = new GameObject("Name");
+            nameGo.transform.SetParent(cell.transform, false);
+            var nrt = nameGo.AddComponent<RectTransform>();
+            nrt.anchorMin = nrt.anchorMax = new Vector2(0.5f, 1f);
+            nrt.pivot = new Vector2(0.5f, 1f);
+            nrt.sizeDelta = new Vector2(cellW, 34f);
+            nrt.anchoredPosition = new Vector2(0f, -iconSize - 2f);
+            var nt = nameGo.AddComponent<Text>();
+            nt.font = font;
+            nt.fontSize = 14;
+            nt.alignment = TextAnchor.UpperCenter;
+            nt.horizontalOverflow = HorizontalWrapMode.Wrap;
+            nt.verticalOverflow = VerticalWrapMode.Overflow;
+            nt.color = new Color(0.95f, 0.92f, 0.85f, 1f);
+            nt.text = DisplayName(id);
+            nt.raycastTarget = false;
+
+            entries.Add(cell);
+            y += cellH;
+        }
+
+        panelRt.sizeDelta = new Vector2(120f, y + 2f);
         cg.alpha = 1f;
     }
 

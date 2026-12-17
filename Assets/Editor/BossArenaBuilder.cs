@@ -61,7 +61,7 @@ namespace EmptyChair.EditorTools
 
             float bgCenterY = BuildBackdrops();
             BuildGround();
-            // BuildWirePlatforms();   // 平台：按要求全部移除
+            BuildWirePlatforms();
             if (!UseFull) BuildSeamPillars();
             BuildWalls();
             var player = BuildPlayer();
@@ -191,15 +191,14 @@ namespace EmptyChair.EditorTools
             var rope = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/wire_rope.png");
             if (cable == null || rope == null) { Debug.LogWarning("[Boss] 钢丝素材缺失，跳过"); return; }
 
-            // (中心 x, 顶面 y, 宽度)    地面 2.7，跳跃最高约 +2（单跳）/ +3.5（二段跳）
+            // (中心 x, 顶面 y, 宽度)：5 条，中间最高、向两边递减；中间那条高于 Boss 头顶（Boss 顶 ≈ 10.7）
             float[,] specs =
             {
-                {  8.0f, 5.2f, 3.6f },
-                { 16.0f, 5.4f, 4.0f },
-                { 24.0f, 6.6f, 3.6f },
-                { 33.0f, 5.4f, 4.0f },
-                { 42.0f, 6.8f, 3.8f },
-                { 50.0f, 5.3f, 3.4f },
+                { 12.3f,  5.8f, 4.0f },
+                { 20.3f,  8.8f, 4.0f },
+                { 28.35f, 11.6f, 4.4f },
+                { 36.3f,  8.8f, 4.0f },
+                { 44.3f,  5.8f, 4.0f },
             };
 
             const float wireThick = 0.10f;
@@ -385,6 +384,18 @@ namespace EmptyChair.EditorTools
 
             // 血量 UI：血条（底 + Filled 填充 + 数值）
             var whiteHpSp = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/white_px.png");
+            // 血条金边
+            var barFrameGo = new GameObject("HPBarFrame");
+            barFrameGo.transform.SetParent(hpCanvasGo.transform, false);
+            var frRt = barFrameGo.AddComponent<RectTransform>();
+            frRt.anchorMin = new Vector2(0f, 1f); frRt.anchorMax = new Vector2(0f, 1f);
+            frRt.pivot = new Vector2(0f, 1f);
+            frRt.sizeDelta = new Vector2(328f, 34f);
+            frRt.anchoredPosition = new Vector2(20f, -18f);
+            var frImg = barFrameGo.AddComponent<Image>();
+            frImg.sprite = whiteHpSp; frImg.color = new Color(0.84f, 0.68f, 0.34f, 1f);
+            frImg.raycastTarget = false;
+
             var barBgGo = new GameObject("HPBarBg");
             barBgGo.transform.SetParent(hpCanvasGo.transform, false);
             var bRt = barBgGo.AddComponent<RectTransform>();
@@ -456,7 +467,7 @@ namespace EmptyChair.EditorTools
             icName.font = font; icName.fontSize = 76; icName.fontStyle = FontStyle.Bold;
             icName.alignment = TextAnchor.MiddleCenter;
             icName.color = new Color(0.96f, 0.92f, 0.84f);
-            icName.text = duelist != null ? "首 席" : "纸侯爵";
+            icName.text = duelist != null ? "首 席" : "提线纸偶";
             icName.raycastTarget = false;
 
             var icSubGo = new GameObject("Sub");
@@ -467,7 +478,7 @@ namespace EmptyChair.EditorTools
             var icSub = icSubGo.AddComponent<Text>();
             icSub.font = font; icSub.fontSize = 26; icSub.alignment = TextAnchor.MiddleCenter;
             icSub.color = new Color(0.80f, 0.70f, 0.56f);
-            icSub.text = duelist != null ? "The Concertmaster" : "The Paper Marquis";
+            icSub.text = duelist != null ? "The Concertmaster" : "The Paper Marionette";
             icSub.raycastTarget = false;
 
             introCard.SetActive(false);
@@ -499,7 +510,7 @@ namespace EmptyChair.EditorTools
             nameTxt.font = font; nameTxt.fontSize = 34; nameTxt.fontStyle = FontStyle.Bold;
             nameTxt.alignment = TextAnchor.MiddleCenter;
             nameTxt.color = new Color(0.96f, 0.90f, 0.78f);
-            nameTxt.text = duelist != null ? "首 席" : "纸侯爵";
+            nameTxt.text = duelist != null ? "首 席" : "提线纸偶";
             nameTxt.raycastTarget = false;
             var nsh = nameGo.AddComponent<Shadow>();
             nsh.effectColor = new Color(0f, 0f, 0f, 0.9f); nsh.effectDistance = new Vector2(2f, -2f);
@@ -601,14 +612,14 @@ namespace EmptyChair.EditorTools
                 ctrl.synthName = "小提琴";
                 ctrl.dropLore = new[] {
                     "一把上了些年头的小提琴，琴颈的上端已经折断，暗红色的漆面上留有几道细小的划痕。",
-                    "轻轻倾斜琴身，里面传来纸张摩擦的声音。",
-                    "透过音孔，可以看见一张折叠起来的歌剧票根，背面似乎还画着些什么。"
+                    "轻轻倾斜琴身，便能听见里面传来纸张摩擦的声音。",
+                    "透过音孔，可以看见一张折叠起来的歌剧票根，背面似乎还写着些什么。"
                 };
                 ctrl.synthLore = new[] {
-                    "琴头接上了......「塞西莉亚·霍洛韦」。",
-                    "小时候我在后台练琴，每拉错一个音，就从头再来一遍。",
-                    "引座的男孩说，他也想坐着听。",
-                    "我就在票根上给他画了把椅子。"
+                    "把琴头接回去的时候，我终于想起自己为什么要把那张票根藏进琴里了。",
+                    "小时候，我常在开演前躲在侧幕旁练习，每当拉错一个音，就得从第一个小节重新开始。",
+                    "有一晚台下已经坐满了人，衣帽间那个穿红制服的小男孩，替坐在第一排的一位先生送来了这张票根。",
+                    "「亲爱的小提琴家，前半段我已经会哼了，今晚我有幸听到后半段吗？」"
                 };
                 ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/item_violin_broken.png");
                 if (ctrl.dropSprite == null) ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/prop_string.png");
@@ -620,15 +631,15 @@ namespace EmptyChair.EditorTools
             ctrl.isFinalBoss = false;
             ctrl.nextScene = "Act2_Level";
             ctrl.dropItemId = "roster";
-            ctrl.dropItemName = "空袭遇难者名册";
+            ctrl.dropItemName = "已故人员身份信息";
             ctrl.requireItemId = "";
             ctrl.synthItemId = "";
             ctrl.synthName = "";
             ctrl.dropLore = new[] {
-            "纸页已经泛黄，第七页的边角尤其破旧。",
-            "「塞西莉亚·霍洛韦，十四岁，歌剧院乐团见习小提琴手。」",
-            "「塞西莉亚·霍洛韦」......是谁？"
-        };
+                "一本由市政厅印发的《市立歌剧院空袭遇难者名册》，纸页已经泛黄，第七页的边角尤其破旧。",
+                "「塞西莉亚·霍洛韦，十四岁，歌剧院乐团见习小提琴手。」",
+                "我的拇指还遮着后面的几个字母，却已经不由自主地念出了自己的姓。"
+            };
             ctrl.introCam = BuildBossIntroCam(duelist != null ? duelist.transform : boss.transform);
             ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/item_roster.png");
             if (ctrl.dropSprite == null) ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/prop_string.png");

@@ -24,7 +24,7 @@ public static class SimpleLore
         panel.transform.SetParent(go.transform, false);
         var prt = panel.AddComponent<RectTransform>();
         prt.anchorMin = new Vector2(0.08f, 0.10f);
-        prt.anchorMax = new Vector2(0.92f, 0.30f);
+        prt.anchorMax = new Vector2(0.92f, 0.38f);
         prt.offsetMin = Vector2.zero;
         prt.offsetMax = Vector2.zero;
         var pimg = panel.AddComponent<Image>();
@@ -40,7 +40,7 @@ public static class SimpleLore
         trt.offsetMin = Vector2.zero;
         trt.offsetMax = Vector2.zero;
         var tt = tgo.AddComponent<Text>();
-        tt.font = font; tt.fontSize = 30; tt.fontStyle = FontStyle.Bold;
+        tt.font = font; tt.fontSize = 34; tt.fontStyle = FontStyle.Bold;
         tt.color = new Color(1.00f, 0.90f, 0.66f);
         tt.alignment = TextAnchor.MiddleLeft;
         tt.text = title ?? "";
@@ -54,7 +54,7 @@ public static class SimpleLore
         brt.offsetMin = Vector2.zero;
         brt.offsetMax = Vector2.zero;
         var bt = bgo.AddComponent<Text>();
-        bt.font = font; bt.fontSize = 22;
+        bt.font = font; bt.fontSize = 28;
         bt.color = new Color(0.98f, 0.95f, 0.90f);
         bt.alignment = TextAnchor.UpperLeft;
         bt.horizontalOverflow = HorizontalWrapMode.Wrap;

@@ -42,6 +42,7 @@ namespace EmptyChair.EditorTools
                          || path.StartsWith("Assets/Art/Act1")
                          || path.StartsWith("Assets/Art/Act2")
                          || path.StartsWith("Assets/Art/Ending")
+                         || path.StartsWith("Assets/Resources/Items")
                          || path.StartsWith("Assets/Art/Platforms")
                          || path.StartsWith("Assets/Art/Characters/WalkFrames")
                          || path.StartsWith("Assets/Art/Characters/RunFrames")
