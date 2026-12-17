@@ -140,6 +140,9 @@ public class PaperAudience : MonoBehaviour
         player = FindPlayer();
 
         ApplyFacing();
+
+        // 接触伤害箱：玩家撞到纸人就受伤、被弹开
+        ContactDamage.Ensure(gameObject, 1, 0.8f);
     }
 
     void Update()

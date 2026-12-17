@@ -155,6 +155,9 @@ public class BossDuelist : MonoBehaviour, IDamageable
         baseScale = transform.localScale;
         rends = GetComponentsInChildren<SpriteRenderer>(true);
         ApplySprite();
+
+        // 接触伤害箱：玩家撞到 Boss 身体就受伤、被弹开
+        ContactDamage.Ensure(gameObject, 1, 0.8f);
     }
 
     void Update()

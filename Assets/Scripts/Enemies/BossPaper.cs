@@ -190,7 +190,9 @@ public class BossPaper : MonoBehaviour, IDamageable
         hp = maxHp;
         baseScale = transform.localScale;
         ApplySprite();
-        Face(facing);          // 一出生就按初始朝向来一次翻转（美术是朝右画的）
+        Face(facing);
+        // 接触伤害箱：玩家撞到 Boss 身体就受伤、被弹开
+        ContactDamage.Ensure(gameObject, 1, 0.8f);          // 一出生就按初始朝向来一次翻转（美术是朝右画的）
     }
 
     void Update()
@@ -646,6 +648,8 @@ public class BossPaper : MonoBehaviour, IDamageable
     void Die()
     {
         dead = true;
+        var contact = GetComponent<ContactDamage>();
+        if (contact != null) contact.Deactivate();
         SetTint(new Color(0.6f, 0.6f, 0.6f));
         Pose(strikeAngle, -dropDepth, 1f, 0.95f);
         Debug.Log("[BossPaper] 被击败");

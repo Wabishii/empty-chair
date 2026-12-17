@@ -37,6 +37,9 @@ public class FlyerEnemy : MonoBehaviour, IDamageable
         sr = GetComponentInChildren<SpriteRenderer>();
         basePos = transform.position;
         fireT = firstDelay;
+
+        // 接触伤害箱：玩家撞到纸蛾就受伤、被弹开
+        ContactDamage.Ensure(gameObject, 1, 0.8f);
     }
 
     void Update()

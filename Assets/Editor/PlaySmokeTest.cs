@@ -22,6 +22,7 @@ namespace EmptyChair.EditorTools
         static int _ticks;
         static Vector3 _firstPos;
         static bool _hooked;
+        static int _contactHpBefore = -1;
 
         static PlaySmokeTest()
         {
@@ -87,6 +88,19 @@ namespace EmptyChair.EditorTools
             if (_ticks == 1 && pc != null) _firstPos = pc.transform.position;
             if (_ticks == 3 && boss != null) { boss.TakeDamage(70, boss.transform.position); Debug.Log("[Smoke] 强制把 Boss 打到二阶段"); }
             if (_ticks == 6 && boss != null) { var pp = boss.transform.position; boss.transform.position = new Vector3(pp.x - 8f, pp.y, 0f); Debug.Log("[Smoke] 把 Boss 挪近，逼它出招"); }
+            if (_ticks == 4 && duelist != null && pc != null)
+            {
+                var hurt4 = pc.GetComponent<PlayerHurt>();
+                _contactHpBefore = hurt4 != null ? hurt4.hp : -1;
+                pc.transform.position = new Vector3(duelist.transform.position.x, duelist.transform.position.y + 0.9f, 0f);
+                Debug.Log("[Smoke] 把玩家塞进刀剑 Boss 碰撞箱（验证接触伤害）hp=" + _contactHpBefore);
+            }
+            if (_ticks == 5 && pc != null)
+            {
+                var hurt5 = pc.GetComponent<PlayerHurt>();
+                var rb5 = pc.GetComponent<Rigidbody2D>();
+                Debug.Log($"[Smoke] 接触伤害：hp {_contactHpBefore} → {(hurt5 != null ? hurt5.hp : -1)}，velocity={(rb5 != null ? rb5.velocity.ToString() : "无")}");
+            }
             if (_ticks == 8 && duelist != null) { duelist.TakeDamage(100, duelist.transform.position); Debug.Log("[Smoke] 击杀刀剑 Boss（验证死亡动画）"); }
             if (_ticks == 2 && duelist != null && pc != null)
             {

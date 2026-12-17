@@ -58,6 +58,9 @@ public class MarionetteAI : MonoBehaviour, IDamageable
         col = GetComponent<Collider2D>();
         rends = GetComponentsInChildren<SpriteRenderer>(true);
         if (hp <= 0) hp = 4;
+
+        // 接触伤害箱：玩家撞到木偶就受伤、被弹开
+        ContactDamage.Ensure(gameObject, 1, 0.8f);
     }
 
     void Update()
