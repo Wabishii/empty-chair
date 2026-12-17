@@ -111,18 +111,6 @@ namespace EmptyChair.EditorTools
                 n++;
             }
 
-            // ---------- 关卡扩容：房间 6~7 的钢丝平台 ----------
-            var extraPlats = new Plat[]
-            {
-                new Plat { type = "wire", x = 15320, y = 500, w = 320, h = 24 },
-                new Plat { type = "wire", x = 16100, y = 620, w = 280, h = 24 },
-                new Plat { type = "wire", x = 16900, y = 500, w = 320, h = 24 },
-                new Plat { type = "wire", x = 18000, y = 520, w = 300, h = 24 },
-                new Plat { type = "wire", x = 18700, y = 640, w = 300, h = 24 },
-                new Plat { type = "wire", x = 19400, y = 520, w = 320, h = 24 },
-            };
-            foreach (var ep in extraPlats) { BuildPlatform(proots, ep); n++; }
-
             // ---------- 玩家 ----------
             var player = BuildPlayer(new Vector3(9.6f, GROUND_Y, 0f));
 

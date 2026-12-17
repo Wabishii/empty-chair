@@ -343,7 +343,8 @@ public class PaperAudience : MonoBehaviour
         state = State.Dead;
         if (col) col.enabled = false;
 
-        // 散成一地纸片：不新建美术，用同一张图切 8 片随机飞
+        // 倒地（同贴图生成尸体） + 散成一地纸片
+        EnemyDeathBody.Spawn(sr, transform.position.y, -facing);
         ScatterPaper(8, sr.sprite);
 
         Destroy(gameObject, 0.05f);

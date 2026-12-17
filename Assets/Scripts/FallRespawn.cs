@@ -47,6 +47,7 @@ public class FallRespawn : MonoBehaviour
         if (areaTr.inHiddenArea) { areaTr.inHiddenArea = false; areaTr.ApplyCamY(false); }
         areaTr.ForceArea(cur);
         player.position = new Vector3(cur * areaTr.AreaWidth + 1.4f, respawnY, 0f);
+        areaTr.SnapCameraToPlayer();
         lastSafe = player.position;
     }
 
@@ -86,6 +87,7 @@ public class FallRespawn : MonoBehaviour
 
         if (rb != null) rb.velocity = Vector2.zero;
         player.position = target;
+        if (areaTr != null) areaTr.SnapCameraToPlayer();
         if (pc != null) pc.HurtLock(0.1f);
 
         yield return null;

@@ -109,6 +109,10 @@ public class FlyerEnemy : MonoBehaviour, IDamageable
         if (hp <= 0)
         {
             dead = true;
+            float gy = transform.position.y;
+            var hit = Physics2D.Raycast(transform.position, Vector2.down, 30f);
+            if (hit.collider != null && !hit.collider.isTrigger) gy = hit.point.y;
+            EnemyDeathBody.Spawn(sr, gy, Random.value < 0.5f ? 1f : -1f, -1);
             Destroy(gameObject);
         }
     }
