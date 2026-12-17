@@ -67,14 +67,15 @@ public class WaveDirector : MonoBehaviour
             if (rooms[i] != null && px >= rooms[i].xMin && px < rooms[i].xMax) { curRoom = i; break; }
         }
 
-        // 离开的房间已清完，且正进入下一个房间 → 三选一
-        if (rewardOnNextRoom && curRoom >= 0 && lastRoom >= 0 && curRoom == lastRoom + 1
+        // 离开的房间已清完 → 一旦进入任意有效房间（含隐藏区返回、跳关）就补发三选一；
+        // curRoom == -1（隐藏区等区外）不覆盖 lastRoom，避免丢掉待领的奖励。
+        if (rewardOnNextRoom && curRoom >= 0 && lastRoom >= 0 && curRoom != lastRoom
             && lastRoom < rewarded.Length && done[lastRoom] && !rewarded[lastRoom])
         {
             rewarded[lastRoom] = true;
             RewardUI.Show("残  响 · 选择一项", null);
         }
-        lastRoom = curRoom;
+        if (curRoom >= 0) lastRoom = curRoom;
 
         for (int i = 0; i < rooms.Length; i++)
         {

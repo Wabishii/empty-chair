@@ -13,6 +13,9 @@ namespace EmptyChair.EditorTools
     public static class BossArenaBuilder
     {
         const string ScenePath = "Assets/Scenes/BossArena.unity";
+        const string FinalScenePath = "Assets/Scenes/BossArena_Final.unity";
+        static bool _final;
+        static string _scenePath = ScenePath;
         const float GROUND_Y = 2.70f;
         const float ViewH = 14.4f;                   // 相机视野高度（比关卡大 33%）
         const float ViewW = ViewH * 16f / 9f;        // 25.6
@@ -39,6 +42,21 @@ namespace EmptyChair.EditorTools
         [MenuItem("Theater/15. Build Boss Arena", false, 15)]
         public static void BuildAndSave()
         {
+            _final = false;
+            _scenePath = ScenePath;
+            BuildInternal();
+        }
+
+        [MenuItem("Theater/19. Build Final Boss Arena", false, 19)]
+        public static void BuildFinal()
+        {
+            _final = true;
+            _scenePath = FinalScenePath;
+            BuildInternal();
+        }
+
+        static void BuildInternal()
+        {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             float bgCenterY = BuildBackdrops();
@@ -58,9 +76,9 @@ namespace EmptyChair.EditorTools
             var ___bgm = ___bgmGo.AddComponent<BgmPlayer>();
             ___bgm.clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_boss.wav");
                         System.IO.Directory.CreateDirectory("Assets/Scenes");
-            EditorSceneManager.SaveScene(scene, ScenePath);
+            EditorSceneManager.SaveScene(scene, _scenePath);
             AddToBuildSettings();
-            Debug.Log($"[Boss] 场地已生成：{ScenePath}  {ArenaW:F1}×{BgH:F1} 单位，视野 {ViewW:F1}×{ViewH:F1}，可上下移动 {BgH-ViewH:F1}");
+            Debug.Log($"[Boss] 场地已生成：{_scenePath}  {ArenaW:F1}×{BgH:F1} 单位，视野 {ViewW:F1}×{ViewH:F1}，可上下移动 {BgH-ViewH:F1}");
         }
 
         // ---------------- 背景：3 张 21:9 并排 ----------------
@@ -302,6 +320,7 @@ namespace EmptyChair.EditorTools
 
             var bp = go.GetComponent<BossPaper>();
             if (bp == null) bp = go.AddComponent<BossPaper>();
+            bp.debugKeys = false;
 
             // Boss 的碰撞体改成 Trigger：玩家可以穿过 Boss（不再像一堵墙），
             // 玩家的近战/音符弹用的是 OverlapCircleAll（默认会命中 Trigger），照样能打中。
@@ -333,6 +352,7 @@ namespace EmptyChair.EditorTools
             var hpFull = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/lamp_lit.png");
             var hpEmpty = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/lamp_off.png");
             var hurt = pc.GetComponent<PlayerHurt>();
+            if (hurt != null) { hurt.useRespawnPos = true; hurt.respawnPos = new Vector2(8f, GROUND_Y); }
             int heartCount = hurt != null ? hurt.maxHp : 5;
 
             var hearts = new Image[heartCount];
@@ -523,6 +543,33 @@ namespace EmptyChair.EditorTools
             ctrl.introDirector = introDirector;
             ctrl.endBgm = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_end.wav");
             ctrl.endingScene = "EndingA";
+            if (_final)
+            {
+                // 最终 Boss：掉「缺琴头的小提琴」→ 有琴头自动合成小提琴 → 右端进 EndingA
+                ctrl.isFinalBoss = true;
+                ctrl.dropItemId = "violin_broken";
+                ctrl.dropItemName = "缺琴头的小提琴";
+                ctrl.requireItemId = "neck";
+                ctrl.synthItemId = "violin";
+                ctrl.synthName = "小提琴";
+                ctrl.dropLore = new[] {
+                    "一把上了些年头的小提琴，琴颈的上端已经折断，暗红色的漆面上留有几道细小的划痕。",
+                    "轻轻倾斜琴身，里面传来纸张摩擦的声音。",
+                    "透过音孔，可以看见一张折叠起来的歌剧票根，背面似乎还画着些什么。"
+                };
+                ctrl.synthLore = new[] {
+                    "琴头接上了......「塞西莉亚·霍洛韦」。",
+                    "小时候我在后台练琴，每拉错一个音，就从头再来一遍。",
+                    "引座的男孩说，他也想坐着听。",
+                    "我就在票根上给他画了把椅子。"
+                };
+                ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/item_violin_broken.png");
+                if (ctrl.dropSprite == null) ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/prop_string.png");
+                if (ctrl.dropSprite == null) ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/prop_crate.png");
+                ctrl.introCam = BuildBossIntroCam(boss);
+            }
+            else
+            {
             ctrl.isFinalBoss = false;
             ctrl.nextScene = "Act2_Level";
             ctrl.dropItemId = "roster";
@@ -539,6 +586,7 @@ namespace EmptyChair.EditorTools
             ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/item_roster.png");
             if (ctrl.dropSprite == null) ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/prop_string.png");
             if (ctrl.dropSprite == null) ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/prop_crate.png");
+            }
         }
 
 
@@ -548,19 +596,26 @@ namespace EmptyChair.EditorTools
             const string dir = "Assets/Timelines";
             const string path = "Assets/Timelines/BossIntro.playable";
             if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder("Assets", "Timelines");
-            AssetDatabase.DeleteAsset(path);
 
-            var timeline = ScriptableObject.CreateInstance<TimelineAsset>();
-            AssetDatabase.CreateAsset(timeline, path);
-
-            var track = timeline.CreateTrack<ActivationTrack>(null, "BossIntroCard");
-            var clip = track.CreateDefaultClip();
-            clip.start = 0f;
-            clip.duration = 2.6;
-            timeline.durationMode = TimelineAsset.DurationMode.FixedLength;
-            timeline.fixedDuration = 2.8;
-            EditorUtility.SetDirty(timeline);
-            AssetDatabase.SaveAssets();
+            var timeline = AssetDatabase.LoadAssetAtPath<TimelineAsset>(path);
+            TrackAsset track;
+            if (timeline == null)
+            {
+                timeline = ScriptableObject.CreateInstance<TimelineAsset>();
+                AssetDatabase.CreateAsset(timeline, path);
+                track = timeline.CreateTrack<ActivationTrack>(null, "BossIntroCard");
+                var clip = track.CreateDefaultClip();
+                clip.start = 0f;
+                clip.duration = 2.6;
+                timeline.durationMode = TimelineAsset.DurationMode.FixedLength;
+                timeline.fixedDuration = 2.8;
+                EditorUtility.SetDirty(timeline);
+                AssetDatabase.SaveAssets();
+            }
+            else
+            {
+                track = timeline.GetRootTrack(0);   // 复用，两个 Boss 场景绑同一份 Timeline
+            }
 
             var dgo = new GameObject("BossIntroDirector");
             pd = dgo.AddComponent<PlayableDirector>();
@@ -568,7 +623,7 @@ namespace EmptyChair.EditorTools
             pd.playOnAwake = false;
             pd.extrapolationMode = DirectorWrapMode.Hold;
             pd.SetGenericBinding(track, card);
-            Debug.Log("[Boss] Timeline 已创建：BossIntro.playable（ActivationTrack）");
+            Debug.Log("[Boss] Timeline 已绑定：BossIntro.playable（ActivationTrack）");
         }
 
         static CinemachineVirtualCamera BuildBossIntroCam(BossPaper boss)
@@ -681,9 +736,9 @@ namespace EmptyChair.EditorTools
 
         {
             var list = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-            if (!list.Exists(s => s.path == ScenePath))
+            if (!list.Exists(s => s.path == _scenePath))
             {
-                list.Add(new EditorBuildSettingsScene(ScenePath, true));
+                list.Add(new EditorBuildSettingsScene(_scenePath, true));
                 EditorBuildSettings.scenes = list.ToArray();
             }
         }

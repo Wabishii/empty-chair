@@ -92,6 +92,15 @@ public class ItemPickup : MonoBehaviour
             synth = true;
         }
 
+        // 统一配方检查：先捡琴头、后捡残琴（或反过来）都能合成
+        bool crafted = Recipes.Check();
+        if (crafted && !synth)
+        {
+            synth = true;
+            synthName = Recipes.SynthName;
+            synthLore = Recipes.SynthLore;
+        }
+
         Sfx.PlayPickup();
         string showTitle = itemName;
         string[] showLore = lore;

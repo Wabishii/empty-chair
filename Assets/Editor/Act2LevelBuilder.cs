@@ -381,6 +381,7 @@ namespace EmptyChair.EditorTools
             actEnd.actText = endAct;
             actEnd.endText = endName;
             actEnd.hintText = endHint;
+            actEnd.nextScene = "BossArena_Final";
             Debug.Log($"[Level] 结束触发点 x={levelW - 1.2f:F1}");
 
             // ---------- EventSystem（暂停菜单按钮需要）----------

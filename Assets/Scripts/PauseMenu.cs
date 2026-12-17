@@ -16,7 +16,7 @@ public class PauseMenu : MonoBehaviour
 
     void Start()
     {
-        Time.timeScale = 1f;
+        TimeScaleHub.ResetAll();
         SetVisible(false);
         if (panel != null) VolumePanel.Build(panel.transform);
         if (resumeButton != null) { resumeButton.onClick.RemoveAllListeners(); resumeButton.onClick.AddListener(Resume); }
@@ -26,7 +26,11 @@ public class PauseMenu : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Escape)) Toggle();
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            if (!paused && (RewardUI.IsOpen || ChoiceUI.IsOpen)) return;   // 选择界面开着时不响应暂停
+            Toggle();
+        }
     }
 
     public void Toggle()
@@ -38,7 +42,7 @@ public class PauseMenu : MonoBehaviour
     {
         if (paused) return;
         paused = true;
-        Time.timeScale = 0f;
+        TimeScaleHub.PushModal();
         SetVisible(true);
         Cursor.visible = true;
     }
@@ -47,20 +51,20 @@ public class PauseMenu : MonoBehaviour
     {
         if (!paused) return;
         paused = false;
-        Time.timeScale = 1f;
+        TimeScaleHub.PopModal();
         SetVisible(false);
         if (panel != null) VolumePanel.Build(panel.transform);
     }
 
     public void Restart()
     {
-        Time.timeScale = 1f;
+        TimeScaleHub.ResetAll();
         SceneManager.LoadScene(levelScene);
     }
 
     public void ToMainMenu()
     {
-        Time.timeScale = 1f;
+        TimeScaleHub.ResetAll();
         SceneManager.LoadScene(mainMenuScene);
     }
 
@@ -74,6 +78,6 @@ public class PauseMenu : MonoBehaviour
 
     void OnDestroy()
     {
-        Time.timeScale = 1f;
+        TimeScaleHub.ResetAll();
     }
 }

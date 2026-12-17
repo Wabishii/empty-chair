@@ -133,7 +133,7 @@ public class BossPaper : MonoBehaviour, IDamageable
     public float hitFlashTime = 0.12f;
 
     [Header("调试")]
-    public bool debugKeys = true;
+    public bool debugKeys = false;   // 只在编辑器里手动打开
 
     int hp;
     BossPhaseFX fx;
@@ -199,6 +199,7 @@ public class BossPaper : MonoBehaviour, IDamageable
     {
         if (dead) return;
 
+#if UNITY_EDITOR
         if (debugKeys)
         {
             if (Input.GetKeyDown(KeyCode.H)) TakeDamage(20, transform.position);
@@ -208,6 +209,7 @@ public class BossPaper : MonoBehaviour, IDamageable
                 TakeDamage(1, transform.position);
             }
         }
+#endif
 
         if (flash > 0f) { flash -= Time.deltaTime; if (flash <= 0f) SetTint(Color.white); }
 

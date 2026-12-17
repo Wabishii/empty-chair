@@ -16,6 +16,9 @@ public class NpcDialogue : MonoBehaviour
     public string clearedKey = "ec_boss_cleared";
 
     int page;
+
+    /// <summary>是否已经听过至少一页（结局 A 的摄影机交互会检查）</summary>
+    public bool HasBeenRead => page > 0;
     Transform player;
     GameObject hintCanvas;
     bool wasInside;
@@ -55,6 +58,7 @@ public class NpcDialogue : MonoBehaviour
 
     void Update()
     {
+        if (TimeScaleHub.IsModal) return;
         if (player == null)
         {
             var p = GameObject.FindWithTag("Player");

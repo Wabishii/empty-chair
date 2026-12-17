@@ -42,6 +42,7 @@ public class PlayerAttack : MonoBehaviour
 
     void Update()
     {
+        if (TimeScaleHub.IsModal) return;      // 暂停/选择界面时不响应攻击输入
         meleeCd -= Time.deltaTime;
         rangedCd -= Time.deltaTime;
 
@@ -189,8 +190,8 @@ public class PlayerAttack : MonoBehaviour
 
     IEnumerator HitStopRoutine()
     {
-        Time.timeScale = 0.05f;
+        TimeScaleHub.PushSlow(0.05f);
         yield return new WaitForSecondsRealtime(0.045f);
-        Time.timeScale = 1f;
+        TimeScaleHub.PopSlow(0.05f);
     }
 }

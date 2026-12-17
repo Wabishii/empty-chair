@@ -150,6 +150,7 @@ namespace EmptyChair.EditorTools
                 ci.player = player.transform;
                 ci.endingBScene = "EndingB";
                 ci.menuScene = "MainMenu";
+                ci.npc = npc.GetComponent<NpcDialogue>();
             }
 
             SaveAdd(EndingA);

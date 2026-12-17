@@ -7,6 +7,7 @@ using UnityEngine.UI;
 public class ChoiceUI : MonoBehaviour
 {
     static ChoiceUI instance;
+    public static bool IsOpen => instance != null;
 
     Action<int> onPick;
     bool picked;
@@ -27,7 +28,7 @@ public class ChoiceUI : MonoBehaviour
     void Build(string title, string[] options, Action<int> cb)
     {
         onPick = cb;
-        Time.timeScale = 0f;
+        TimeScaleHub.PushModal();
 
         if (FindObjectOfType<EventSystem>() == null)
         {
@@ -104,7 +105,7 @@ public class ChoiceUI : MonoBehaviour
     {
         if (picked) return;
         picked = true;
-        Time.timeScale = 1f;
+        TimeScaleHub.PopModal();
         var cb = onPick;
         onPick = null;
         Destroy(gameObject);

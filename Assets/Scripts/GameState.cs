@@ -22,6 +22,13 @@ public static class GameState
         if (!string.IsNullOrEmpty(raw))
             foreach (var s in raw.Split(','))
                 if (!string.IsNullOrEmpty(s)) items.Add(s);
+        // 老存档：两件材料齐了但还没合成 → 静默补上成品
+        if (items.Contains("neck") && items.Contains("violin_broken") && !items.Contains("violin"))
+        {
+            items.Add("violin");
+            PlayerPrefs.SetString(KeyItems, string.Join(",", items));
+            PlayerPrefs.Save();
+        }
     }
 
     public static bool HasItem(string id)

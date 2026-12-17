@@ -103,6 +103,7 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
+        if (TimeScaleHub.IsModal) return;      // 暂停/模态界面时玩家不动
         inputH = 0f;
         if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) inputH -= 1f;
         if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) inputH += 1f;

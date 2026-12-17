@@ -23,4 +23,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/EndingB.unity
     guid: 784ddcb6806295444a84350bf2175830
+  - enabled: 1
+    path: Assets/Scenes/BossArena_Final.unity
+    guid: 5adb754226532f944b81da579eb1fee4
   m_configObjects: {}

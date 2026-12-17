@@ -116,7 +116,9 @@ public class MainMenu : MonoBehaviour
 
     void RefreshContinue()
     {
-        bool hasSave = GameState.ItemCount > 0;
+        bool hasSave = GameState.ItemCount > 0
+                    || Upgrades.Total() > 0
+                    || PlayerPrefs.GetInt("ec_boss_cleared", 0) == 1;
         if (continueButton != null) continueButton.gameObject.SetActive(hasSave);
         if (continueLabel != null)
             continueLabel.text = hasSave ? $"继续（已拾取 {GameState.ItemCount} 件）" : "继续";
