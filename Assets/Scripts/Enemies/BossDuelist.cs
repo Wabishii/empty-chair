@@ -12,7 +12,7 @@ using UnityEngine;
 
 public class BossDuelist : MonoBehaviour, IDamageable
 {
-    enum State { Idle, LungeWindup, Lunge, Combo, Block, SpinWindup, Spin, SlamWindup, Slam, Recover }
+    enum State { Idle, LungeWindup, Lunge, Combo, Block, SpinWindup, Spin, SlamWindup, Slam, P2Slash, Recover }
 
     [Header("引用")]
     public SpriteRenderer visual;
@@ -78,6 +78,17 @@ public class BossDuelist : MonoBehaviour, IDamageable
     public float spinFps = 12f;
     public float slamFps = 11f;
     public float phaseFps = 12f;
+
+    [Header("死亡帧")]
+    public Sprite[] deathFrames;      // 16 帧：站姿→掉剑→跪→伏倒
+    public float deathFps = 8f;
+    public float deathHoldTime = 2f;
+
+    [Header("二阶段普通攻击：斜劈")]
+    public Sprite[] p2SlashFrames;    // 16 帧
+    public float p2SlashFps = 12f;
+    public float p2SlashHitTime = 0.58f;
+    public float p2SlashRecover = 0.35f;
     public float phaseBlendTime = 0.3f;
     public int comboRepLen = 14;
     public int comboHitIdx = 10;
@@ -121,6 +132,9 @@ public class BossDuelist : MonoBehaviour, IDamageable
     bool phaseAnim;
     float phaseT;
     bool phaseSwapped;
+    bool deathAnim;
+    float deathT;
+    bool p2SlashHit;
     Transform vt;
     Vector2 lockedDir;
 
@@ -145,7 +159,16 @@ public class BossDuelist : MonoBehaviour, IDamageable
 
     void Update()
     {
-        if (dead) return;
+        if (dead)
+        {
+            if (deathAnim && visual != null && deathFrames != null && deathFrames.Length > 0)
+            {
+                deathT += Time.deltaTime;
+                int di = Mathf.Min(deathFrames.Length - 1, (int)(deathT * Mathf.Max(1f, deathFps)));
+                visual.sprite = deathFrames[di];
+            }
+            return;
+        }
 
         if (debugKeys)
         {
@@ -194,6 +217,7 @@ public class BossDuelist : MonoBehaviour, IDamageable
             case State.Spin: TickSpin(); break;
             case State.SlamWindup: TickSlamWindup(); break;
             case State.Slam: TickSlam(); break;
+            case State.P2Slash: TickP2Slash(); break;
             case State.Recover: TickRecover(); break;
         }
     }
@@ -241,10 +265,11 @@ public class BossDuelist : MonoBehaviour, IDamageable
         }
         else
         {
-            int m = atkCount % 3;
+            int m = atkCount % 4;
             if (m == 0) StartLunge(p2LungeWindup);
             else if (m == 1 && dist < 5.5f) StartSpin();
             else if (m == 2 && dist < 9f) StartSlam();
+            else if (m == 3 && p2SlashFrames != null && p2SlashFrames.Length > 1 && dist < 4.5f) StartP2Slash();
             else StartLunge(p2LungeWindup);
         }
     }
@@ -587,6 +612,41 @@ public class BossDuelist : MonoBehaviour, IDamageable
         }
     }
 
+    // ---------------- 二阶段普通攻击：斜劈 ----------------
+    void StartP2Slash()
+    {
+        state = State.P2Slash;
+        p2SlashHit = false;
+        atkAnim = false;
+        stateTotal = p2SlashFrames.Length / Mathf.Max(1f, p2SlashFps);
+        timer = stateTotal;
+        if (vt != null) vt.localRotation = Quaternion.identity;
+        if (visual != null) visual.sprite = p2SlashFrames[0];
+    }
+
+    void TickP2Slash()
+    {
+        timer -= Time.deltaTime;
+        float elapsed = stateTotal - Mathf.Max(0f, timer);
+        if (visual != null && p2SlashFrames != null && p2SlashFrames.Length > 1)
+        {
+            int idx = Mathf.Min(p2SlashFrames.Length - 1, (int)(elapsed * Mathf.Max(1f, p2SlashFps)));
+            visual.sprite = p2SlashFrames[idx];
+        }
+        if (!p2SlashHit && elapsed >= p2SlashHitTime)
+        {
+            p2SlashHit = true;
+            Vector2 c = (Vector2)transform.position + new Vector2(facing * comboForward, 1.6f);
+            HitPlayer(c, comboRadius, comboDamage);
+        }
+        if (timer <= 0f)
+        {
+            state = State.Recover;
+            timer = p2SlashRecover;
+            stateTotal = Mathf.Max(0.01f, p2SlashRecover);
+        }
+    }
+
     void TickRecover()
     {
         timer -= Time.deltaTime;
@@ -720,10 +780,22 @@ public class BossDuelist : MonoBehaviour, IDamageable
         dead = true;
         var col = GetComponent<Collider2D>();
         if (col != null) col.enabled = false;
-        SetTint(new Color(0.6f, 0.6f, 0.6f));
-        if (visual != null) vt.localRotation = Quaternion.Euler(0f, 0f, -70f);
-        Debug.Log("[BossDuelist] 被击败");
-        Destroy(gameObject, 3f);
+        if (deathFrames != null && deathFrames.Length > 1)
+        {
+            deathAnim = true;
+            deathT = 0f;
+            if (visual != null) { vt.localRotation = Quaternion.identity; visual.sprite = deathFrames[0]; }
+            SetTint(Color.white);
+            Debug.Log("[BossDuelist] 被击败");
+            Destroy(gameObject, deathFrames.Length / Mathf.Max(1f, deathFps) + deathHoldTime);
+        }
+        else
+        {
+            SetTint(new Color(0.6f, 0.6f, 0.6f));
+            if (visual != null) vt.localRotation = Quaternion.Euler(0f, 0f, -70f);
+            Debug.Log("[BossDuelist] 被击败");
+            Destroy(gameObject, 3f);
+        }
     }
 
     void SetTint(Color c)

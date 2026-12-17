@@ -300,6 +300,45 @@ MonoBehaviour:
   spinFps: 12
   slamFps: 11
   phaseFps: 12
+  deathFrames:
+  - {fileID: 21300000, guid: ef71d5dfae6677e4e87a248012758c0f, type: 3}
+  - {fileID: 21300000, guid: 3f90d94f8386f9f479ce8c24e5550f40, type: 3}
+  - {fileID: 21300000, guid: 321faaa46625d1041bc7297efbe05f96, type: 3}
+  - {fileID: 21300000, guid: 6515a5077debe3a4c81f2802c31c0c25, type: 3}
+  - {fileID: 21300000, guid: 18cb1d9675fb4a24290005e00664a568, type: 3}
+  - {fileID: 21300000, guid: c982a49642d2cae4589074904297c8ea, type: 3}
+  - {fileID: 21300000, guid: bf6f482ecdd18044d9ef02ca1111d230, type: 3}
+  - {fileID: 21300000, guid: 39e35c38d957d054a856969a092bd90a, type: 3}
+  - {fileID: 21300000, guid: 7a4a74d0b0aba24419586140854f3ebd, type: 3}
+  - {fileID: 21300000, guid: 325e03215f17a4942880bbf08feb90ae, type: 3}
+  - {fileID: 21300000, guid: 1272a6760e72c1146b108962ea5cee05, type: 3}
+  - {fileID: 21300000, guid: dcf3e769f5946c74fa28204f9ea6495a, type: 3}
+  - {fileID: 21300000, guid: 5e80397ad1e646040b3ccbdef05cb198, type: 3}
+  - {fileID: 21300000, guid: 6b58ee7289a0f5b478def1bda524c643, type: 3}
+  - {fileID: 21300000, guid: 6c897337cc2d3f642825e3573748b5fc, type: 3}
+  - {fileID: 21300000, guid: 9d5653c76d678424e96751a248844a4e, type: 3}
+  deathFps: 8
+  deathHoldTime: 2
+  p2SlashFrames:
+  - {fileID: 21300000, guid: dfcd772a5597ff04fb881f7d6b3d1091, type: 3}
+  - {fileID: 21300000, guid: 576f84c3a5d52454e9a2643f2efca965, type: 3}
+  - {fileID: 21300000, guid: 7b61a4b23b0204743a4cab65b5ea2ecb, type: 3}
+  - {fileID: 21300000, guid: 53ef1150c40955945a0be13ca1e1f4d2, type: 3}
+  - {fileID: 21300000, guid: 58dbce3396d6f9d42a8e06e7f630292c, type: 3}
+  - {fileID: 21300000, guid: 1377e0869a3b22c469a2d18d20d0700c, type: 3}
+  - {fileID: 21300000, guid: 46e5c9dcc6c59e640b73ff2b98c01612, type: 3}
+  - {fileID: 21300000, guid: 3ca11fc4bb4899e44a164c1db61c8e55, type: 3}
+  - {fileID: 21300000, guid: fb20ec83e315d4c4d936ce688ba43d31, type: 3}
+  - {fileID: 21300000, guid: 49877d3f7ed3c69469e871f0379d636d, type: 3}
+  - {fileID: 21300000, guid: 06ab44fa089f6dc4d9d1a82669ca7ed7, type: 3}
+  - {fileID: 21300000, guid: aedaae736d478dc49b1c537fa4229a82, type: 3}
+  - {fileID: 21300000, guid: 16f796f8ef9bbc54b9f10cb25e58c733, type: 3}
+  - {fileID: 21300000, guid: b8b2329cf6d57d74388f681d7e90e4cf, type: 3}
+  - {fileID: 21300000, guid: 8820a8b35dde258468e8ccfc936b0abc, type: 3}
+  - {fileID: 21300000, guid: c2455c28e7da95b4d9753978399c40ee, type: 3}
+  p2SlashFps: 12
+  p2SlashHitTime: 0.58
+  p2SlashRecover: 0.35
   phaseBlendTime: 0.3
   comboRepLen: 14
   comboHitIdx: 10

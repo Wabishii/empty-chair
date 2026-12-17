@@ -79,6 +79,8 @@ namespace EmptyChair.EditorTools
             var spinList = LoadFrames("Attack/Spin");
             var slamList = LoadFrames("Attack/Slam");
             var phaseList = LoadFrames("Attack/PhaseTransition");
+            var deathList = LoadFrames("Death");
+            var p2slashList = LoadFrames("Attack/P2Slash");
 
             var boss = root.AddComponent<BossDuelist>();
             boss.visual = sr;
@@ -98,6 +100,13 @@ namespace EmptyChair.EditorTools
             boss.phaseFrames = phaseList.ToArray();
             boss.phaseFps = 12f;
             boss.phaseBlendTime = 0.3f;
+            boss.deathFrames = deathList.ToArray();
+            boss.deathFps = 8f;
+            boss.deathHoldTime = 2f;
+            boss.p2SlashFrames = p2slashList.ToArray();
+            boss.p2SlashFps = 12f;
+            boss.p2SlashHitTime = 0.58f;
+            boss.p2SlashRecover = 0.35f;
             if (lungeList.Count > 1)
             {
                 var combo = new System.Collections.Generic.List<Sprite>();
@@ -107,7 +116,7 @@ namespace EmptyChair.EditorTools
                 boss.comboHitIdx = Mathf.Min(lungeList.Count - 1, 10);
             }
             boss.atkFps = 16f;
-            Debug.Log($"[Duelist] 走路帧 {walkList.Count}/{walk2List.Count}，突刺 {lungeList.Count}，格挡 {blockList.Count}，三连刺 {boss.comboFrames?.Length ?? 0}，旋风斩 {spinList.Count}，插剑 {slamList.Count}，转阶段 {phaseList.Count}");
+            Debug.Log($"[Duelist] 走路帧 {walkList.Count}/{walk2List.Count}，突刺 {lungeList.Count}，格挡 {blockList.Count}，三连刺 {boss.comboFrames?.Length ?? 0}，旋风斩 {spinList.Count}，插剑 {slamList.Count}，转阶段 {phaseList.Count}，死亡 {deathList.Count}，二阶段斜劈 {p2slashList.Count}");
 
             PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             Object.DestroyImmediate(root);

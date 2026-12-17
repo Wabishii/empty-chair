@@ -87,6 +87,7 @@ namespace EmptyChair.EditorTools
             if (_ticks == 1 && pc != null) _firstPos = pc.transform.position;
             if (_ticks == 3 && boss != null) { boss.TakeDamage(70, boss.transform.position); Debug.Log("[Smoke] 强制把 Boss 打到二阶段"); }
             if (_ticks == 6 && boss != null) { var pp = boss.transform.position; boss.transform.position = new Vector3(pp.x - 8f, pp.y, 0f); Debug.Log("[Smoke] 把 Boss 挪近，逼它出招"); }
+            if (_ticks == 8 && duelist != null) { duelist.TakeDamage(100, duelist.transform.position); Debug.Log("[Smoke] 击杀刀剑 Boss（验证死亡动画）"); }
             if (_ticks == 2 && duelist != null && pc != null)
             {
                 pc.transform.position = new Vector3(duelist.transform.position.x - 4f, pc.transform.position.y, 0f);
@@ -96,7 +97,7 @@ namespace EmptyChair.EditorTools
             }
             Debug.Log($"[Smoke] {_ticks * 0.5f:F1}s Duelist={(duelist != null ? duelist.transform.position.ToString() : "无")} pos={pos} 木偶={(foe != null ? foe.transform.position.ToString() : "无")} Boss={(boss != null ? boss.transform.position.x.ToString("F1") : "无")} cam={(cam != null ? cam.transform.position.ToString() : "无")} 报错={_errors}");
 
-            if (_ticks < 8) return;
+            if (_ticks < 17) return;
 
             var sb = new StringBuilder();
             sb.AppendLine("=== 运行时体检 ===");
