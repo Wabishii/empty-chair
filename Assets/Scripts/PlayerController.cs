@@ -117,9 +117,9 @@ public class PlayerController : MonoBehaviour
 
         // 站在钢丝上：↓ + 跳跃 同时按 → 掉下平台（单独按 ↓ 不再掉）
         bool droppedThrough = false;
-        bool downPressed = KeyBinds.Down(GameAction.Down) || Input.GetKeyDown(KeyCode.DownArrow);
+        bool downHeld = KeyBinds.Held(GameAction.Down) || Input.GetKey(KeyCode.DownArrow);   // 按住 ↓（S），不是同一帧才按
         bool jumpPressed = KeyBinds.Down(GameAction.Jump);
-        if (downPressed && jumpPressed && groundCheck != null)
+        if (downHeld && jumpPressed && groundCheck != null)
         {
             var under = Physics2D.OverlapCircle(groundCheck.position, groundRadius, groundMask);
             if (under != null)
