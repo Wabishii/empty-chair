@@ -153,6 +153,19 @@ MonoBehaviour:
   slamWindup: 0.55
   slamRadius: 3.6
   slamDamage: 2
+  walkFramesP1:
+  - {fileID: 21300000, guid: e546f82cd4e747a4cb67bfd884a3304f, type: 3}
+  - {fileID: 21300000, guid: 12f94fdcbf934c04fa8c24246ac7ffcc, type: 3}
+  - {fileID: 21300000, guid: b9ef324ff9583324aba159b68530e19f, type: 3}
+  - {fileID: 21300000, guid: b2c101b55e2807444bcd4c208500f528, type: 3}
+  - {fileID: 21300000, guid: 19954b3b82dc91d4fa2e7225c1c456de, type: 3}
+  - {fileID: 21300000, guid: 8bdb11b0644ef714793038bd66ce65b0, type: 3}
+  - {fileID: 21300000, guid: 9ba78a74f023e884f98c9360256b48a6, type: 3}
+  - {fileID: 21300000, guid: a80c9edbf3e2a0f49bf36a96b6cb01d8, type: 3}
+  - {fileID: 21300000, guid: 43e6b55b91d63e14884e1863e19a2615, type: 3}
+  - {fileID: 21300000, guid: 99459ac4629924f46a4a26abfb31d8f0, type: 3}
+  walkFramesP2: []
+  walkFps: 12
   phaseShiftTime: 1.8
   hitFlashTime: 0.12
   debugKeys: 0

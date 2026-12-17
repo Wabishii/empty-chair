@@ -43,12 +43,30 @@ namespace EmptyChair.EditorTools
             rb.bodyType = RigidbodyType2D.Kinematic;
             rb.gravityScale = 0f;
 
+            // 一阶段走路帧（视频抽的 10 帧）
+            var walkDir = Dir + "/WalkP1";
+            var walkAssets = AssetDatabase.FindAssets("t:Texture2D", new[] { walkDir });
+            var walkList = new System.Collections.Generic.List<Sprite>();
+            foreach (var g in walkAssets)
+            {
+                var path = AssetDatabase.GUIDToAssetPath(g);
+                var rel = path.Substring(Dir.Length + 1);
+                if (rel.EndsWith(".png")) rel = rel.Substring(0, rel.Length - 4);
+                Prepare(rel);
+                var sp = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                if (sp != null) walkList.Add(sp);
+            }
+            walkList.Sort((a, b2) => string.Compare(a.name, b2.name));
+
             var boss = root.AddComponent<BossDuelist>();
             boss.visual = sr;
             boss.spriteP1 = p1;
             boss.spriteP2 = p2;
             boss.maxHp = 100;
             boss.phase2At = 50;
+            boss.walkFramesP1 = walkList.ToArray();
+            boss.walkFps = 12f;
+            Debug.Log($"[Duelist] 一阶段走路帧：{walkList.Count} 张");
 
             PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             Object.DestroyImmediate(root);

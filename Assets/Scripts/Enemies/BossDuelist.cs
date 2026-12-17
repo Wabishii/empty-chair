@@ -62,6 +62,11 @@ public class BossDuelist : MonoBehaviour, IDamageable
     public float slamRadius = 3.6f;
     public int slamDamage = 2;
 
+    [Header("走路帧（留空则程序化）")]
+    public Sprite[] walkFramesP1;
+    public Sprite[] walkFramesP2;
+    public float walkFps = 12f;
+
     [Header("演出")]
     public float phaseShiftTime = 1.8f;
     public float hitFlashTime = 0.12f;
@@ -86,6 +91,9 @@ public class BossDuelist : MonoBehaviour, IDamageable
     bool dead;
     Vector3 baseScale;
     SpriteRenderer[] rends;
+    int walkIdx;
+    float walkT;
+    bool walkingFrames;
     Transform vt;
     Vector2 lockedDir;
 
@@ -164,6 +172,7 @@ public class BossDuelist : MonoBehaviour, IDamageable
         if (attackCd > 0f)
         {
             if (dist > meleeRange) MoveToward(dx, speed);
+            else StopWalking();
             return;
         }
 
@@ -177,11 +186,13 @@ public class BossDuelist : MonoBehaviour, IDamageable
             StartAttack(dist);
             return;
         }
+        StopWalking();
         MoveToward(dx, speed);
     }
 
     void StartAttack(float dist)
     {
+        StopWalking();
         atkCount++;
         counterLunge = false;
         if (phase == 1)
@@ -204,13 +215,36 @@ public class BossDuelist : MonoBehaviour, IDamageable
     void MoveToward(float dx, float speed)
     {
         transform.position += Vector3.right * Mathf.Sign(dx) * speed * Time.deltaTime;
+        var wf = CurrentWalkFrames();
+        if (wf != null)
+        {
+            if (!walkingFrames) { walkingFrames = true; walkIdx = 0; walkT = 0f; }
+            walkT += Time.deltaTime;
+            float step = 1f / Mathf.Max(0.01f, walkFps);
+            while (walkT >= step) { walkT -= step; walkIdx = (walkIdx + 1) % wf.Length; }
+            if (visual != null) visual.sprite = wf[walkIdx];
+            return;
+        }
         // 走动轻微上下起伏
-        if (visual != null)
+        if (vt != null)
         {
             var p = vt.localPosition;
             p.y = Mathf.Abs(Mathf.Sin(Time.time * 6f)) * 0.06f;
             vt.localPosition = p;
         }
+    }
+
+    Sprite[] CurrentWalkFrames()
+    {
+        if (phase == 2) return (walkFramesP2 != null && walkFramesP2.Length > 1) ? walkFramesP2 : null;
+        return (walkFramesP1 != null && walkFramesP1.Length > 1) ? walkFramesP1 : null;
+    }
+
+    void StopWalking()
+    {
+        if (!walkingFrames) return;
+        walkingFrames = false;
+        if (visual != null) visual.sprite = phase == 1 ? spriteP1 : spriteP2;
     }
 
     // ---------------- 突刺 ----------------
