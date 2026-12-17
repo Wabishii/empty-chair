@@ -303,6 +303,11 @@ namespace EmptyChair.EditorTools
             var bp = go.GetComponent<BossPaper>();
             if (bp == null) bp = go.AddComponent<BossPaper>();
 
+            // Boss 的碰撞体改成 Trigger：玩家可以穿过 Boss（不再像一堵墙），
+            // 玩家的近战/音符弹用的是 OverlapCircleAll（默认会命中 Trigger），照样能打中。
+            foreach (var c in go.GetComponentsInChildren<Collider2D>(true))
+                c.isTrigger = true;
+
             Debug.Log($"[Boss] BossPaper 已放置 x={ArenaW * 0.74f:F1}（高 8 单位，占屏 55%）");
             return bp;
         }

@@ -66,6 +66,10 @@ public class BossFight : MonoBehaviour
         if (rightDoor != null) rightDoor.enabled = false;
         ApplyCameraBounds();
         if (bossName != null) bossName.text = "纸 偶";
+
+        // Boss 碰撞体设为 Trigger：玩家可以穿过 Boss，不再像一堵墙
+        if (boss != null)
+            foreach (var c in boss.GetComponentsInChildren<Collider2D>(true)) c.isTrigger = true;
     }
 
     void Update()
