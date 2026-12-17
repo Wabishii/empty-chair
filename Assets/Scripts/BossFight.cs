@@ -65,7 +65,7 @@ public class BossFight : MonoBehaviour
         if (leftDoor != null) leftDoor.enabled = false;
         if (rightDoor != null) rightDoor.enabled = false;
         ApplyCameraBounds();
-        if (bossName != null) bossName.text = "纸 偶";
+        if (bossName != null) bossName.text = "纸侯爵";
 
         // Boss 碰撞体设为 Trigger：玩家可以穿过 Boss，不再像一堵墙
         if (boss != null)
@@ -176,13 +176,15 @@ public class BossFight : MonoBehaviour
         ip.synthItemId = synthItemId;
         ip.synthName = synthName;
         ip.lore = (dropLore != null && dropLore.Length > 0) ? dropLore : new[] {
-            "一把旧的小提琴，琴头断了，只剩下光秃秃的琴颈。",
-            "琴身里塞着一张发黄的票根，背面用铅笔画着一把歪歪扭扭的小琴。"
+            "一把上了些年头的小提琴，琴颈的上端已经折断，暗红色的漆面上留有几道细小的划痕。",
+            "轻轻倾斜琴身，里面传来纸张摩擦的声音。",
+            "透过音孔，可以看见一张折叠起来的歌剧票根，背面似乎还画着些什么。"
         };
         ip.synthLore = (synthLore != null && synthLore.Length > 0) ? synthLore : new[] {
-            "把琴头接回去，严丝合缝，像是它从来没有断过。",
-            "她忽然想起来了。她叫塞西莉亚·霍洛韦，小时候就坐在这后台的角落里，抱着这把琴，一遍一遍地拉给幕布那边的人听。",
-            "那时候台下还坐满了人，灯光很亮，曲子拉完了会有人鼓掌。"
+            "琴头接上了......「塞西莉亚·霍洛韦」。",
+            "小时候我在后台练琴，每拉错一个音，就从头再来一遍。",
+            "引座的男孩说，他也想坐着听。",
+            "我就在票根上给他画了把椅子。"
         };
         Debug.Log("[Boss] 掉落：" + dropItemName);
     }

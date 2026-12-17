@@ -11,11 +11,11 @@ public static class Upgrades
 
     public static readonly Def[] Pool =
     {
-        new Def("blade",  "断弦 · 刃", "近战伤害 +1"),
-        new Def("string", "断弦 · 弦", "远程音符伤害 +1"),
-        new Def("lamp",   "脚  灯",   "最大生命 +1"),
-        new Def("boot",   "舞  鞋",   "移动速度 +12%"),
-        new Def("haste",  "急  板",   "攻击冷却 -10%"),
+        new Def("blade",  "绷弦", "近战伤害增加1点。"),
+        new Def("string", "强音", "远程伤害增加1点。"),
+        new Def("lamp",   "返场", "生命上限增加1点。"),
+        new Def("boot",   "快步", "移动速度提高12%。"),
+        new Def("haste",  "急板", "攻击冷却缩短10%。"),
     };
 
     public static int Count(string id) => PlayerPrefs.GetInt("ec_upg_" + id, 0);
