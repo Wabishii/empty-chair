@@ -63,7 +63,7 @@ public class Sfx : MonoBehaviour
         next = (next + 1) % pool.Length;
 
         src.clip = clip;
-        src.volume = Mathf.Clamp01(volume);
+        src.volume = Mathf.Clamp01(volume * Volumes.Sfx * Volumes.Master);
         src.pitch = 1f + Random.Range(-pitchJitter, pitchJitter);
         src.Play();
     }

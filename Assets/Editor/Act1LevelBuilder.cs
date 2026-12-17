@@ -654,7 +654,11 @@ namespace EmptyChair.EditorTools
             he.targetArea = 5;
             he.standY = GROUND_Y;
 
-            var sc = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+// ---------- BGM ----------
+            var ___bgmGo = new GameObject("Bgm");
+            var ___bgm = ___bgmGo.AddComponent<BgmPlayer>();
+            ___bgm.clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_act1.wav");
+                        var sc = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
             EditorSceneManager.SaveScene(sc, ScenePath);
             AssetDatabase.Refresh();
             Debug.Log($"[Level] 关卡生成完成：{ScenePath}");

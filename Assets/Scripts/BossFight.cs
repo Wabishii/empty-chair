@@ -26,6 +26,7 @@ public class BossFight : MonoBehaviour
     public float bossTriggerX = 40f;      // 玩家越过这里，战斗开始
     public BossPaper boss;
     public PlayableDirector introDirector;      // Boss 登场名卡（Timeline）
+    public AudioClip endBgm;                    // 剧终音乐
 
     [Header("结算")]
     public CanvasGroup endGroup;
@@ -102,6 +103,7 @@ public class BossFight : MonoBehaviour
 
     System.Collections.IEnumerator ShowEnding()
     {
+        if (endBgm != null && BgmPlayer.Instance != null) BgmPlayer.Instance.PlayClip(endBgm);   // 剧终音乐
         yield return new WaitForSecondsRealtime(1.0f);
         float t = 0f;
         while (t < 1.2f)

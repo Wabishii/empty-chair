@@ -18,6 +18,7 @@ public class PauseMenu : MonoBehaviour
     {
         Time.timeScale = 1f;
         SetVisible(false);
+        if (panel != null) VolumePanel.Build(panel.transform);
         if (resumeButton != null) { resumeButton.onClick.RemoveAllListeners(); resumeButton.onClick.AddListener(Resume); }
         if (restartButton != null) { restartButton.onClick.RemoveAllListeners(); restartButton.onClick.AddListener(Restart); }
         if (menuButton != null) { menuButton.onClick.RemoveAllListeners(); menuButton.onClick.AddListener(ToMainMenu); }
@@ -48,6 +49,7 @@ public class PauseMenu : MonoBehaviour
         paused = false;
         Time.timeScale = 1f;
         SetVisible(false);
+        if (panel != null) VolumePanel.Build(panel.transform);
     }
 
     public void Restart()

@@ -52,7 +52,11 @@ namespace EmptyChair.EditorTools
             BuildUI(cam, player, boss);
             BuildPauseMenu();
 
-            System.IO.Directory.CreateDirectory("Assets/Scenes");
+// ---------- BGM ----------
+            var ___bgmGo = new GameObject("Bgm");
+            var ___bgm = ___bgmGo.AddComponent<BgmPlayer>();
+            ___bgm.clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_boss.wav");
+                        System.IO.Directory.CreateDirectory("Assets/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddToBuildSettings();
             Debug.Log($"[Boss] 场地已生成：{ScenePath}  {ArenaW:F1}×{BgH:F1} 单位，视野 {ViewW:F1}×{ViewH:F1}，可上下移动 {BgH-ViewH:F1}");
@@ -511,6 +515,7 @@ namespace EmptyChair.EditorTools
             ctrl.endHint = endHint;
             ctrl.mainMenuScene = "MainMenu";
             ctrl.introDirector = introDirector;
+            ctrl.endBgm = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_end.wav");
         }
 
 
