@@ -164,7 +164,7 @@ public class PlayerHurt : MonoBehaviour, IDamageable
         t.fontSize = 40;
         t.alignment = TextAnchor.MiddleCenter;
         t.color = new Color(0.85f, 0.82f, 0.75f, 0f);
-        t.text = "第一乐章第一小节";
+        t.text = "从第一个小节再来一遍。";
         t.raycastTarget = false;
 
         float k = 0f;

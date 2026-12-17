@@ -282,19 +282,19 @@ namespace EmptyChair.EditorTools
                 var nd = npcGo.AddComponent<NpcDialogue>();
                 nd.title = "剧场看守";
                 nd.pages = new[] {
-                    "这只箱子倒结实，坐了这么些年，也没塌。",
-                    "从前可不许坐，哪怕只剩一位太太没找到座位。等我把她领过去，连乐池里调弦的声音都听不见了。",
-                    "满场的人都在跺脚，催着开幕呢。",
-                    "......空袭那晚我趴在地上，还以为是他们在跺脚。",
-                    "刚才好像有些动静......",
-                    "「从这儿往右，穿过红幕，就能上台了」我之前总这么说。"
+                    "我敢说，全城最有趣的男声合唱团，曾经就藏在我们剧院的衣帽间里。",
+                    "每逢《弄臣》散场，先生们挤在柜台前等着取大衣，人人都哼着公爵的咏叹调，却很难找出两个唱在同一个调上的。",
+                    "我还记得空袭那晚，第二幕刚刚结束，乐师们甚至还没来得及离开乐池。",
+                    "等到了平常散场的钟点，整个前厅里，只听得见那座落地钟的滴答声。",
+                    "刚才似乎有个孩子在向我问路，可光凭声音，我实在想不起她是谁了。",
+                    "我从前总告诉那些初来排练的孩子，沿着长廊一直往前走，听见双簧管在定音，就快到舞台了。"
                 };
                 nd.pagesAfter = new[] {
-                    "琴弦抽在木头上，就是这么个响声。",
-                    "能把琴弦使成鞭子的，我只见过一个......",
-                    "她又回来了，每一次翻到第七页，她的名字都还在倒数第二行。",
-                    "那台摄影机还在，按一下，一切就能从头再来。",
-                    "这回早点开门，兴许能多跑出去几个。"
+                    "刚才我还有些拿不准，不过听听她回来的脚步，到了门口，果然又少了一拍。",
+                    "市政厅把那份名单送来的时候，我也曾在那一页上停留了很久。",
+                    "我带着一支铅笔，走遍了城里的每一家医院，盼着能从那份名单上划掉哪怕一个名字。",
+                    "后面那架老摄影机倒是给过我一些希望，只要按下开关，整个夜晚就能重新开始。",
+                    "可是每一次翻到第七页，她的名字都还在倒数第二行。"
                 };
                 nd.pagesAfter = new[] {
                     "……你把它拆了？",
@@ -368,8 +368,8 @@ namespace EmptyChair.EditorTools
                 return t2;
             }
 
-            var endAct  = MakeEndText("EndAct",  "第二幕　提线之下", 0.60f, 40, false, new Color(0.86f,0.76f,0.60f));
-            var endName = MakeEndText("EndName", "Puppet Strings", 0.48f, 68, true, new Color(0.97f,0.93f,0.85f));
+            var endAct  = MakeEndText("EndAct",  "第二幕　幕间休息", 0.60f, 40, false, new Color(0.86f,0.76f,0.60f));
+            var endName = MakeEndText("EndName", "Intermission", 0.48f, 68, true, new Color(0.97f,0.93f,0.85f));
             var endHint = MakeEndText("EndHint", "按任意键继续", 0.30f, 26, false, new Color(0.75f,0.72f,0.66f));
 
             // 触发器
@@ -500,7 +500,7 @@ namespace EmptyChair.EditorTools
             actTxt.font = ctFont; actTxt.fontSize = 34;
             actTxt.alignment = TextAnchor.MiddleCenter;
             actTxt.color = new Color(0.86f, 0.76f, 0.60f, 0f);
-            actTxt.text = "第二幕　提线之下";
+            actTxt.text = "第二幕　幕间休息";
             actTxt.raycastTarget = false;
 
             var nmGo = new GameObject("CtName");
@@ -512,7 +512,7 @@ namespace EmptyChair.EditorTools
             nmTxt.font = ctFont; nmTxt.fontSize = 62; nmTxt.fontStyle = FontStyle.Bold;
             nmTxt.alignment = TextAnchor.MiddleCenter;
             nmTxt.color = new Color(0.97f, 0.93f, 0.85f, 0f);
-            nmTxt.text = "Puppet Strings";
+            nmTxt.text = "Intermission";
             nmTxt.raycastTarget = false;
             var nmSh = nmGo.AddComponent<Shadow>();
             nmSh.effectColor = new Color(0f,0f,0f,0.9f); nmSh.effectDistance = new Vector2(2f,-2f);

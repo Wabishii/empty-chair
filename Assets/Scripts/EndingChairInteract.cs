@@ -11,8 +11,8 @@ public class EndingChairInteract : MonoBehaviour
     public float radius = 2.2f;
     public string promptText = "按 Y 坐下";
     public string menuScene = "MainMenu";
-    public string endText = "终幕　留座";
-    public string endSub = "A Seat Reserved";
+    public string endText = "终幕　散场以后";
+    public string endSub = "After the Final Curtain";
     public VideoClip endingClip;          // 结局动画（没有就退回黑屏占位）
 
     bool busy;

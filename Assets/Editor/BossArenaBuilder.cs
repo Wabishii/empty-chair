@@ -456,7 +456,7 @@ namespace EmptyChair.EditorTools
             icName.font = font; icName.fontSize = 76; icName.fontStyle = FontStyle.Bold;
             icName.alignment = TextAnchor.MiddleCenter;
             icName.color = new Color(0.96f, 0.92f, 0.84f);
-            icName.text = duelist != null ? "首 席" : "纸侯爵";
+            icName.text = duelist != null ? "首 席" : "提线纸偶";
             icName.raycastTarget = false;
 
             var icSubGo = new GameObject("Sub");
@@ -467,7 +467,7 @@ namespace EmptyChair.EditorTools
             var icSub = icSubGo.AddComponent<Text>();
             icSub.font = font; icSub.fontSize = 26; icSub.alignment = TextAnchor.MiddleCenter;
             icSub.color = new Color(0.80f, 0.70f, 0.56f);
-            icSub.text = duelist != null ? "The Concertmaster" : "The Paper Marquis";
+            icSub.text = duelist != null ? "The Concertmaster" : "The Paper Marionette";
             icSub.raycastTarget = false;
 
             introCard.SetActive(false);
@@ -499,7 +499,7 @@ namespace EmptyChair.EditorTools
             nameTxt.font = font; nameTxt.fontSize = 34; nameTxt.fontStyle = FontStyle.Bold;
             nameTxt.alignment = TextAnchor.MiddleCenter;
             nameTxt.color = new Color(0.96f, 0.90f, 0.78f);
-            nameTxt.text = duelist != null ? "首 席" : "纸侯爵";
+            nameTxt.text = duelist != null ? "首 席" : "提线纸偶";
             nameTxt.raycastTarget = false;
             var nsh = nameGo.AddComponent<Shadow>();
             nsh.effectColor = new Color(0f, 0f, 0f, 0.9f); nsh.effectDistance = new Vector2(2f, -2f);
@@ -601,14 +601,14 @@ namespace EmptyChair.EditorTools
                 ctrl.synthName = "小提琴";
                 ctrl.dropLore = new[] {
                     "一把上了些年头的小提琴，琴颈的上端已经折断，暗红色的漆面上留有几道细小的划痕。",
-                    "轻轻倾斜琴身，里面传来纸张摩擦的声音。",
-                    "透过音孔，可以看见一张折叠起来的歌剧票根，背面似乎还画着些什么。"
+                    "轻轻倾斜琴身，便能听见里面传来纸张摩擦的声音。",
+                    "透过音孔，可以看见一张折叠起来的歌剧票根，背面似乎还写着些什么。"
                 };
                 ctrl.synthLore = new[] {
-                    "琴头接上了......「塞西莉亚·霍洛韦」。",
-                    "小时候我在后台练琴，每拉错一个音，就从头再来一遍。",
-                    "引座的男孩说，他也想坐着听。",
-                    "我就在票根上给他画了把椅子。"
+                    "把琴头接回去的时候，我终于想起自己为什么要把那张票根藏进琴里了。",
+                    "小时候，我常在开演前躲在侧幕旁练习，每当拉错一个音，就得从第一个小节重新开始。",
+                    "有一晚台下已经坐满了人，衣帽间那个穿红制服的小男孩，替坐在第一排的一位先生送来了这张票根。",
+                    "「亲爱的小提琴家，前半段我已经会哼了，今晚我有幸听到后半段吗？」"
                 };
                 ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/item_violin_broken.png");
                 if (ctrl.dropSprite == null) ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/prop_string.png");
@@ -620,15 +620,15 @@ namespace EmptyChair.EditorTools
             ctrl.isFinalBoss = false;
             ctrl.nextScene = "Act2_Level";
             ctrl.dropItemId = "roster";
-            ctrl.dropItemName = "空袭遇难者名册";
+            ctrl.dropItemName = "已故人员身份信息";
             ctrl.requireItemId = "";
             ctrl.synthItemId = "";
             ctrl.synthName = "";
             ctrl.dropLore = new[] {
-            "纸页已经泛黄，第七页的边角尤其破旧。",
-            "「塞西莉亚·霍洛韦，十四岁，歌剧院乐团见习小提琴手。」",
-            "「塞西莉亚·霍洛韦」......是谁？"
-        };
+                "一本由市政厅印发的《市立歌剧院空袭遇难者名册》，纸页已经泛黄，第七页的边角尤其破旧。",
+                "「塞西莉亚·霍洛韦，十四岁，歌剧院乐团见习小提琴手。」",
+                "我的拇指还遮着后面的几个字母，却已经不由自主地念出了自己的姓。"
+            };
             ctrl.introCam = BuildBossIntroCam(duelist != null ? duelist.transform : boss.transform);
             ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/item_roster.png");
             if (ctrl.dropSprite == null) ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/prop_string.png");
