@@ -180,9 +180,8 @@ namespace EmptyChair.EditorTools
                 foreach (var e in data.enemies)
                 {
                     float ex = e.x / PPU;
-                    float ey = e.y / PPU;
-                    // 贴近地面的吸附到地面，高处的保持原高度
-                    ey = (ey > GROUND_Y + 1f) ? ey - 0.2f : GROUND_Y;
+                    // 平台已删除：地面怪一律贴地（布局里的高位是当年站在平台上的）
+                    float ey = GROUND_Y;
 
                     if (e.type == "marionette")
                         BuildMarionette(enemyRoot, ex, ey);
