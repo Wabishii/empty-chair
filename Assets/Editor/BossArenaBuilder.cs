@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.Timeline;
+using UnityEngine.Playables;
 using Cinemachine;
 using UnityEngine.UI;
 using UnityEditor;
@@ -359,6 +361,44 @@ namespace EmptyChair.EditorTools
 
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
+            // ---------- Boss 登场名卡（Timeline ActivationTrack 控制显隐）----------
+            var introCard = new GameObject("BossIntroCard");
+            introCard.transform.SetParent(canvasGo.transform, false);
+            var icRt = introCard.AddComponent<RectTransform>();
+            icRt.anchorMin = new Vector2(0.5f, 0.62f); icRt.anchorMax = new Vector2(0.5f, 0.62f);
+            icRt.sizeDelta = new Vector2(900f, 200f);
+            var icBg = introCard.AddComponent<Image>();
+            icBg.color = new Color(0.02f, 0.015f, 0.02f, 0.72f);
+            icBg.raycastTarget = false;
+
+            var icNameGo = new GameObject("Name");
+            icNameGo.transform.SetParent(introCard.transform, false);
+            var icNameRt = icNameGo.AddComponent<RectTransform>();
+            icNameRt.anchorMin = new Vector2(0.5f, 0.66f); icNameRt.anchorMax = new Vector2(0.5f, 0.66f);
+            icNameRt.sizeDelta = new Vector2(900f, 110f);
+            var icName = icNameGo.AddComponent<Text>();
+            icName.font = font; icName.fontSize = 76; icName.fontStyle = FontStyle.Bold;
+            icName.alignment = TextAnchor.MiddleCenter;
+            icName.color = new Color(0.96f, 0.92f, 0.84f);
+            icName.text = "纸  偶";
+            icName.raycastTarget = false;
+
+            var icSubGo = new GameObject("Sub");
+            icSubGo.transform.SetParent(introCard.transform, false);
+            var icSubRt = icSubGo.AddComponent<RectTransform>();
+            icSubRt.anchorMin = new Vector2(0.5f, 0.26f); icSubRt.anchorMax = new Vector2(0.5f, 0.26f);
+            icSubRt.sizeDelta = new Vector2(900f, 60f);
+            var icSub = icSubGo.AddComponent<Text>();
+            icSub.font = font; icSub.fontSize = 26; icSub.alignment = TextAnchor.MiddleCenter;
+            icSub.color = new Color(0.80f, 0.70f, 0.56f);
+            icSub.text = "P A P E R   P U P P E T";
+            icSub.raycastTarget = false;
+
+            introCard.SetActive(false);
+
+            PlayableDirector introDirector;
+            BuildBossIntroTimeline(introCard, out introDirector);
+
             // 血条容器
             var barRoot = new GameObject("BossBar");
             barRoot.transform.SetParent(canvasGo.transform, false);
@@ -470,8 +510,38 @@ namespace EmptyChair.EditorTools
             ctrl.endTitle = endTitle;
             ctrl.endHint = endHint;
             ctrl.mainMenuScene = "MainMenu";
+            ctrl.introDirector = introDirector;
         }
 
+
+        // ---------------- Timeline：Boss 登场名卡 ----------------
+        static void BuildBossIntroTimeline(GameObject card, out PlayableDirector pd)
+        {
+            const string dir = "Assets/Timelines";
+            const string path = "Assets/Timelines/BossIntro.playable";
+            if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder("Assets", "Timelines");
+            AssetDatabase.DeleteAsset(path);
+
+            var timeline = ScriptableObject.CreateInstance<TimelineAsset>();
+            AssetDatabase.CreateAsset(timeline, path);
+
+            var track = timeline.CreateTrack<ActivationTrack>(null, "BossIntroCard");
+            var clip = track.CreateDefaultClip();
+            clip.start = 0f;
+            clip.duration = 2.6;
+            timeline.durationMode = TimelineAsset.DurationMode.FixedLength;
+            timeline.fixedDuration = 2.8;
+            EditorUtility.SetDirty(timeline);
+            AssetDatabase.SaveAssets();
+
+            var dgo = new GameObject("BossIntroDirector");
+            pd = dgo.AddComponent<PlayableDirector>();
+            pd.playableAsset = timeline;
+            pd.playOnAwake = false;
+            pd.extrapolationMode = DirectorWrapMode.Hold;
+            pd.SetGenericBinding(track, card);
+            Debug.Log("[Boss] Timeline 已创建：BossIntro.playable（ActivationTrack）");
+        }
 
         // ---------------- 暂停菜单（和关卡同一套样式）----------------
         static void BuildPauseMenu()

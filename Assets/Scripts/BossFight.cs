@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Playables;
 using UnityEngine.UI;
 
 /// <summary>
@@ -24,6 +25,7 @@ public class BossFight : MonoBehaviour
     [Header("Boss")]
     public float bossTriggerX = 40f;      // 玩家越过这里，战斗开始
     public BossPaper boss;
+    public PlayableDirector introDirector;      // Boss 登场名卡（Timeline）
 
     [Header("结算")]
     public CanvasGroup endGroup;
@@ -71,6 +73,7 @@ public class BossFight : MonoBehaviour
         if (leftDoor != null) leftDoor.enabled = true;
         if (rightDoor != null) rightDoor.enabled = true;
         if (barGroup != null) barGroup.alpha = 1f;
+        if (introDirector != null) introDirector.Play();     // Timeline：名卡
         Debug.Log($"[Boss] 战斗开始，boss={(boss != null)} hp={(boss != null ? boss.Hp : -1)}");
     }
 
