@@ -4,7 +4,7 @@ using UnityEngine;
 public class HealPickup : MonoBehaviour
 {
     public Sprite sprite;
-    public int heal = 2;      // 房间清完掉的血包：1 → 2 点
+    public int heal = 3;      // 房间清完掉的血包：回 3 点
     public float bob = 0.12f;
     public float bobSpeed = 2.4f;
 
