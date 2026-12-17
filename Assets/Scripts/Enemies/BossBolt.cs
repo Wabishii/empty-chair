@@ -54,14 +54,11 @@ public class BossBolt : MonoBehaviour
             if (owner != null && h.transform.IsChildOf(owner)) continue;
             if (h.transform.IsChildOf(transform)) continue;
             var dmg = h.GetComponentInParent<IDamageable>();
-            if (dmg != null)
-            {
-                dmg.TakeDamage(damage, transform.position);
-                hit = true;
-                break;
-            }
+            if (dmg != null) dmg.TakeDamage(damage, transform.position);
+            hit = true;                     // 打中玩家或任何实体都立刻消失
+            break;
         }
-        if (hit) Destroy(gameObject);
+        if (hit) { Destroy(gameObject); return; }
 
         // 呼吸式发光
         float glow = 0.75f + 0.25f * Mathf.Sin(Time.time * 30f);

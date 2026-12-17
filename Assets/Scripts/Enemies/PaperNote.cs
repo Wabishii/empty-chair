@@ -98,15 +98,8 @@ public class PaperNote : MonoBehaviour
                 return;
             }
 
-            // 落地：只认实体碰撞体
-            // 注意：纸人自己的碰撞体是 Trigger，而 Physics2D 默认会命中 Trigger，
-            // 所以这里必须过滤掉 Trigger 和玩家，否则纸片一出生就被判定"已落地"，原地不动。
-            if (Grounded())
-            {
-                landed = true;
-                timer = 0f;
-                transform.rotation = Quaternion.Euler(0f, 0f, Random.Range(-20f, 20f));
-            }
+            // 碰到任何实体（地面 / 墙 / 障碍 / 玩家）都立刻消失；不在落地后停留
+            if (HitSolid()) { Destroy(gameObject); return; }
         }
         else
         {
@@ -118,6 +111,22 @@ public class PaperNote : MonoBehaviour
 
         // 飞出画面外就销毁
         if (Mathf.Abs(transform.position.x) > 500f || transform.position.y < -50f) Destroy(gameObject);
+    }
+
+    /// <summary>碰到实体（非 Trigger、非玩家、非发射者）就返回 true —— 弹幕立刻消失。</summary>
+    bool HitSolid()
+    {
+        var hits = Physics2D.OverlapCircleAll(transform.position, hitRadius);
+        for (int i = 0; i < hits.Length; i++)
+        {
+            var c = hits[i];
+            if (c == null || c.isTrigger) continue;
+            if (c.CompareTag("Player")) continue;
+            if (c.GetComponentInParent<PlayerHurt>() != null) continue;   // 玩家走上面的伤害分支
+            if (owner != null && c.transform.IsChildOf(owner)) continue;
+            return true;
+        }
+        return false;
     }
 
     bool Grounded()
