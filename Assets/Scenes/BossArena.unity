@@ -3993,7 +3993,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pc: {fileID: 1226123126}
-  meleeDamage: 1
+  meleeDamage: 2
   meleeRange: 1.2
   meleeRadius: 1.2
   meleeCooldown: 0.34
