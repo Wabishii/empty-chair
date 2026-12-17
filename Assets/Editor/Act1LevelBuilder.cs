@@ -251,6 +251,41 @@ namespace EmptyChair.EditorTools
                 else if (xe.type == "flyer") BuildFlyer(enemyRoot, xe.x, GROUND_Y + 2.8f);
                 enemyCount++;
             }
+            // ---------- 补齐候选怪池：除第一间房外，每间房补到 6 只候选（运行时随机 1~2 波 × 2~3 只） ----------
+            int roomTotalPad = Mathf.CeilToInt(levelW / RoomW);
+            for (int r = 1; r < roomTotalPad; r++)
+            {
+                float rx0 = r * RoomW;
+                var have = new List<GameObject>();
+                for (int k = 0; k < enemyRoot.childCount; k++)
+                {
+                    var ch = enemyRoot.GetChild(k).gameObject;
+                    if (ch.GetComponent<BossDuelist>() != null) continue;   // Boss 不参与小怪波次
+                    float cx = ch.transform.position.x;
+                    if (cx >= rx0 && cx < rx0 + RoomW) have.Add(ch);
+                }
+                int need = 6 - have.Count;
+                for (int add = 0; add < need; add++)
+                {
+                    float gx = rx0 + 2.5f + UnityEngine.Random.value * (RoomW - 5f);
+                    for (int tries = 0; tries < 12; tries++)
+                    {
+                        bool clash = false;
+                        for (int k = 0; k < enemyRoot.childCount; k++)
+                        {
+                            var ch = enemyRoot.GetChild(k);
+                            if (Mathf.Abs(ch.position.x - gx) < 1.5f) { clash = true; break; }
+                        }
+                        if (!clash) break;
+                        gx = rx0 + 2.5f + UnityEngine.Random.value * (RoomW - 5f);
+                    }
+                    int kind = (have.Count + add) % 3;
+                    if (kind == 0) BuildEnemy(enemyRoot, gx, GROUND_Y, -1);
+                    else if (kind == 1) BuildMarionette(enemyRoot, gx, GROUND_Y);
+                    else BuildFlyer(enemyRoot, gx, GROUND_Y + 2.8f);
+                    enemyCount++;
+                }
+            }
             Debug.Log($"[Level] 敌人共 {enemyCount} 个（含额外补充）");
 
             // ---------- 波次：每个房间至少 2 波 ----------

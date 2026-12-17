@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 [Serializable]
@@ -52,12 +53,40 @@ public class WaveDirector : MonoBehaviour
 
         for (int i = 0; i < n; i++)
         {
-            if (rooms[i] == null || rooms[i].waves == null) continue;
-            foreach (var w in rooms[i].waves)
+            var r = rooms[i];
+            if (r == null || r.waves == null) continue;
+
+            // 候选怪池：把这个房间的所有候选都收起来（builder 每间房放了 6 只候选）
+            var pool = new List<GameObject>();
+            foreach (var w in r.waves)
             {
                 if (w == null || w.enemies == null) continue;
-                foreach (var e in w.enemies)
-                    if (e != null) e.SetActive(false);       // 全部先藏起来
+                foreach (var e in w.enemies) if (e != null) pool.Add(e);
+            }
+            foreach (var e in pool) e.SetActive(false);       // 全部先藏起来
+
+            // 随机分波：每间房 1~2 波，每波 2~3 只（第一间房没有候选怪，自动跳过）
+            if (pool.Count >= 2)
+            {
+                for (int k = pool.Count - 1; k > 0; k--)
+                {
+                    int j = UnityEngine.Random.Range(0, k + 1);
+                    var tmp = pool[k]; pool[k] = pool[j]; pool[j] = tmp;
+                }
+
+                int waveCount = pool.Count >= 4 ? UnityEngine.Random.Range(1, 3) : 1;    // 1 或 2 波
+                var newWaves = new List<WaveGroup>();
+                int idx = 0;
+                for (int wi = 0; wi < waveCount; wi++)
+                {
+                    int wavesLeft = waveCount - wi - 1;
+                    int maxTake = Mathf.Min(3, pool.Count - idx - wavesLeft * 2);
+                    if (maxTake < 2) break;
+                    int take = UnityEngine.Random.Range(2, maxTake + 1);            // 2~3 只
+                    newWaves.Add(new WaveGroup { enemies = pool.GetRange(idx, take).ToArray() });
+                    idx += take;
+                }
+                r.waves = newWaves.ToArray();     // 没被选中的候选怪保持隐藏
             }
         }
 

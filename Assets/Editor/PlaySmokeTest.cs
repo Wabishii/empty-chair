@@ -88,6 +88,24 @@ namespace EmptyChair.EditorTools
             var cam = Camera.main;
             string pos = pc != null ? pc.transform.position.ToString() : "无";
             if (_ticks == 1 && pc != null) _firstPos = pc.transform.position;
+            if (_ticks == 1)
+            {
+                var wdv = Object.FindObjectOfType<WaveDirector>();
+                if (wdv != null && wdv.rooms != null)
+                {
+                    var sb2 = new StringBuilder();
+                    for (int ri = 0; ri < wdv.rooms.Length; ri++)
+                    {
+                        var rw = wdv.rooms[ri];
+                        sb2.Append($"房间{ri}:");
+                        if (rw != null && rw.waves != null)
+                            foreach (var w in rw.waves)
+                                sb2.Append((w.enemies != null ? w.enemies.Length : 0) + "只 ");
+                        sb2.Append("| ");
+                    }
+                    Debug.Log("[Smoke] 随机波次: " + sb2);
+                }
+            }
             if (_ticks == 3 && boss != null) { boss.TakeDamage(70, boss.transform.position); Debug.Log("[Smoke] 强制把 Boss 打到二阶段"); }
             if (_ticks == 6 && boss != null) { var pp = boss.transform.position; boss.transform.position = new Vector3(pp.x - 8f, pp.y, 0f); Debug.Log("[Smoke] 把 Boss 挪近，逼它出招"); }
             if (_ticks == 4 && duelist != null && pc != null)
@@ -198,4 +216,3 @@ namespace EmptyChair.EditorTools
     }
 }
 #endif
-
