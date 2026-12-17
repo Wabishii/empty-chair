@@ -115,19 +115,23 @@ public class PlayerController : MonoBehaviour
 
         if (inputH != 0 && state != State.Climb) facing = inputH > 0 ? 1 : -1;
 
-        if (KeyBinds.Down(GameAction.Jump)) buffer = jumpBuffer;
-        buffer -= Time.deltaTime;
-
-        // 站在钢丝上按 ↓ 掉下去
-        if ((KeyBinds.Down(GameAction.Down) || Input.GetKeyDown(KeyCode.DownArrow)) && groundCheck != null)
+        // 站在钢丝上：↓ + 跳跃 同时按 → 掉下平台（单独按 ↓ 不再掉）
+        bool droppedThrough = false;
+        bool downPressed = KeyBinds.Down(GameAction.Down) || Input.GetKeyDown(KeyCode.DownArrow);
+        bool jumpPressed = KeyBinds.Down(GameAction.Jump);
+        if (downPressed && jumpPressed && groundCheck != null)
         {
             var under = Physics2D.OverlapCircle(groundCheck.position, groundRadius, groundMask);
             if (under != null)
             {
                 var ow = under.GetComponent<OneWayPlatform>();
-                if (ow != null) ow.DropThrough();
+                if (ow != null) droppedThrough = ow.DropThrough();
             }
         }
+
+        if (jumpPressed && !droppedThrough) buffer = jumpBuffer;
+        if (droppedThrough) buffer = 0f;        // 掉平台这一下不触发跳跃
+        buffer -= Time.deltaTime;
 
         dashCd -= Time.deltaTime;
         if (KeyBinds.Down(GameAction.Dash) || Input.GetKeyDown(KeyCode.RightShift))

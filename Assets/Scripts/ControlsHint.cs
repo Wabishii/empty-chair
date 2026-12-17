@@ -18,7 +18,7 @@ public class ControlsHint : MonoBehaviour
             return "移动 " + K(GameAction.Left) + " / " + K(GameAction.Right) +
                    "　　跳跃 · 二段跳 " + K(GameAction.Jump) + "　　闪避 " + K(GameAction.Dash) + "（闪避时无敌）\n" +
                    "近战 " + K(GameAction.Melee) + "　　远程 " + K(GameAction.Ranged) +
-                   "　　下穿钢丝 " + K(GameAction.Down) + "　　暂停 Esc　　对话 " + K(GameAction.Interact);
+                   "　　下穿钢丝 " + K(GameAction.Down) + "+" + K(GameAction.Jump) + "　　暂停 Esc　　对话 " + K(GameAction.Interact);
         }
     }
 
@@ -31,7 +31,7 @@ public class ControlsHint : MonoBehaviour
                    "跳 跃：" + K(GameAction.Jump) + "（可二段跳）\n" +
                    "闪 避：" + K(GameAction.Dash) + "（期间无敌，可穿钢丝）\n" +
                    "近 战：" + K(GameAction.Melee) + "　　远 程：" + K(GameAction.Ranged) + "\n" +
-                   "下穿钢丝：" + K(GameAction.Down) + " / ↓　　攀爬：" + K(GameAction.Up) + " / " + K(GameAction.Down) + "\n" +
+                   "下穿钢丝：" + K(GameAction.Down) + " + " + K(GameAction.Jump) + "（同时按，↓ 也可）　　攀爬：" + K(GameAction.Up) + " / " + K(GameAction.Down) + "\n" +
                    "对 话：" + K(GameAction.Interact) + "（靠近 NPC 时）\n" +
                    "暂 停：Esc\n" +
                    "三选一：1 / 2 / 3\n" +
