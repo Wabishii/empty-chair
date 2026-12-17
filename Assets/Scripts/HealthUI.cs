@@ -1,10 +1,17 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>左上角血量：一排心，满/空两张图切换。</summary>
+/// <summary>左上角血量：血条（兼容旧的心形图标模式）。</summary>
 public class HealthUI : MonoBehaviour
 {
     public PlayerHurt player;
+
+    [Header("血条")]
+    public Image barFill;       // Filled 类型
+    public Image barBg;
+    public Text hpText;
+
+    [Header("旧版心形（barFill 为空时使用）")]
     public Image[] hearts;
     public Sprite fullSprite;
     public Sprite emptySprite;
@@ -13,19 +20,30 @@ public class HealthUI : MonoBehaviour
 
     void LateUpdate()
     {
-        if (player == null || hearts == null || hearts.Length == 0) return;
+        if (player == null) return;
+
+        if (barFill != null)
+        {
+            int hp = Mathf.Max(0, player.hp);
+            float f = Mathf.Clamp01((float)hp / Mathf.Max(1, player.maxHp));
+            barFill.fillAmount = f;
+            if (hpText != null) hpText.text = hp + " / " + player.maxHp;
+            return;
+        }
+
+        if (hearts == null || hearts.Length == 0) return;
 
         // 最大生命变多（强化奖励）→ 复制心图标
         if (player.maxHp > hearts.Length) AddHearts(player.maxHp);
 
-        int hp = Mathf.Max(0, player.hp);
-        if (hp == shown) return;
-        shown = hp;
+        int h = Mathf.Max(0, player.hp);
+        if (h == shown) return;
+        shown = h;
 
         for (int i = 0; i < hearts.Length; i++)
         {
             if (hearts[i] == null) continue;
-            bool on = i < hp;
+            bool on = i < h;
             hearts[i].sprite = on ? fullSprite : emptySprite;
             hearts[i].color = Color.white;
         }

@@ -75,6 +75,22 @@ public class AreaTransition : MonoBehaviour
     void Start()
     {
         if (player == null) return;
+
+        // 死亡重开 / 继续演出：直接落到记录的房间起点
+        if (GameState.PendingRoom >= 0)
+        {
+            int r = Mathf.Clamp(GameState.PendingRoom, 0, areaCount - 1);
+            GameState.PendingRoom = -1;
+            current = r;
+            var rbStart = player.GetComponent<Rigidbody2D>();
+            if (rbStart != null) rbStart.velocity = Vector2.zero;
+            player.position = new Vector3(r * areaWidth + enterOffset, groundY, player.position.z);
+            SnapCamera();
+            SnapCameraToPlayer();
+            Debug.Log($"[Area] 从记录房间 {r} 开始");
+            return;
+        }
+
         // 用玩家起始位置反推当前屏
         current = Mathf.Clamp(Mathf.FloorToInt(player.position.x / areaWidth), 0, areaCount - 1);
         SnapCamera();

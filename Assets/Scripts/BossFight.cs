@@ -65,6 +65,7 @@ public class BossFight : MonoBehaviour
     void Start()
     {
         Time.timeScale = 1f;
+        GameState.SaveProgress(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name, -1);
         if (endGroup != null) { endGroup.alpha = 0f; endGroup.blocksRaycasts = false; }
         if (barGroup != null) { barGroup.alpha = 0f; barGroup.blocksRaycasts = false; }
         if (leftDoor != null) leftDoor.enabled = false;

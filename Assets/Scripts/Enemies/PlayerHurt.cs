@@ -122,19 +122,13 @@ public class PlayerHurt : MonoBehaviour, IDamageable
             yield break;
         }
 
-        // 简单：显示「又一遍……」，回当前房间起点
+        // 简单：显示「又一遍……」，重载当前场景，从当前房间起点重新开始（关卡进度重置）
         yield return ShowDeathText(0.7f);
-
-        if (vsD != null) vsD.SetDeath(false);
-        if (respawn != null)
-            respawn.TeleportToAreaStart();
-        else if (useRespawnPos)
-        {
-            transform.position = new Vector3(respawnPos.x, respawnPos.y, transform.position.z);
-            if (rb != null) rb.velocity = Vector2.zero;
-        }
-        hp = maxHp;
-        invulnT = respawnInvuln;
+        var atD = FindObjectOfType<AreaTransition>();
+        GameState.PendingRoom = atD != null ? atD.CurrentArea : -1;
+        TimeScaleHub.ResetAll();
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        yield break;
         if (rb != null) rb.velocity = Vector2.zero;
         invuln = 0f;
         blinkOn = false;

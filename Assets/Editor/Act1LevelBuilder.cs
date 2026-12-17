@@ -225,6 +225,8 @@ namespace EmptyChair.EditorTools
             var wdGo = new GameObject("WaveDirector");
             var wd = wdGo.AddComponent<WaveDirector>();
             wd.player = player.transform;
+            wd.groundY = GROUND_Y;
+            wd.healSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/hp_full.png");
             var roomList = new List<RoomWave>();
             int roomWaveCount = 0;
 
@@ -552,32 +554,49 @@ namespace EmptyChair.EditorTools
             var hpFull = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/lamp_lit.png");
             var hpEmpty = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/lamp_off.png");
             var hurt = player.GetComponent<PlayerHurt>();
-            int heartCount = hurt != null ? hurt.maxHp : 5;
 
-            var hearts = new Image[heartCount];
-            for (int i = 0; i < heartCount; i++)
-            {
-                var hGo = new GameObject("Heart" + i);
-                hGo.transform.SetParent(hpCanvasGo.transform, false);
-                var hRt = hGo.AddComponent<RectTransform>();
-                hRt.anchorMin = new Vector2(0f, 1f);
-                hRt.anchorMax = new Vector2(0f, 1f);
-                hRt.pivot = new Vector2(0f, 1f);
-                hRt.sizeDelta = new Vector2(44f, 53f);
-                hRt.anchoredPosition = new Vector2(24f + i * 50f, -22f);
-                var hImg = hGo.AddComponent<Image>();
-                hImg.sprite = hpFull;
-                hImg.color = Color.white;
-                hImg.raycastTarget = false;
-                hearts[i] = hImg;
-            }
+            // 血量 UI：血条（底 + Filled 填充 + 数值）
+            var whiteHpSp = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/white_px.png");
+            var barBgGo = new GameObject("HPBarBg");
+            barBgGo.transform.SetParent(hpCanvasGo.transform, false);
+            var bRt = barBgGo.AddComponent<RectTransform>();
+            bRt.anchorMin = new Vector2(0f, 1f); bRt.anchorMax = new Vector2(0f, 1f);
+            bRt.pivot = new Vector2(0f, 1f);
+            bRt.sizeDelta = new Vector2(320f, 26f);
+            bRt.anchoredPosition = new Vector2(24f, -22f);
+            var bImg = barBgGo.AddComponent<Image>();
+            bImg.sprite = whiteHpSp; bImg.color = new Color(0.10f, 0.09f, 0.09f, 0.88f);
+            bImg.raycastTarget = false;
+
+            var barFillGo = new GameObject("HPBarFill");
+            barFillGo.transform.SetParent(barBgGo.transform, false);
+            var fRt = barFillGo.AddComponent<RectTransform>();
+            fRt.anchorMin = Vector2.zero; fRt.anchorMax = Vector2.one;
+            fRt.offsetMin = new Vector2(2f, 2f); fRt.offsetMax = new Vector2(-2f, -2f);
+            var fImg = barFillGo.AddComponent<Image>();
+            fImg.sprite = whiteHpSp; fImg.color = new Color(0.82f, 0.30f, 0.26f, 1f);
+            fImg.type = Image.Type.Filled; fImg.fillMethod = Image.FillMethod.Horizontal; fImg.fillAmount = 1f;
+            fImg.raycastTarget = false;
+
+            var hpTxtGo = new GameObject("HPText");
+            hpTxtGo.transform.SetParent(barBgGo.transform, false);
+            var tRt = hpTxtGo.AddComponent<RectTransform>();
+            tRt.anchorMin = Vector2.zero; tRt.anchorMax = Vector2.one;
+            tRt.offsetMin = Vector2.zero; tRt.offsetMax = Vector2.zero;
+            var hpTxt = hpTxtGo.AddComponent<Text>();
+            hpTxt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            hpTxt.fontSize = 16; hpTxt.alignment = TextAnchor.MiddleCenter;
+            hpTxt.color = new Color(0.96f, 0.92f, 0.84f, 1f);
+            hpTxt.text = "5 / 5"; hpTxt.raycastTarget = false;
 
             var hui = hpCanvasGo.AddComponent<HealthUI>();
             hui.player = hurt;
-            hui.hearts = hearts;
+            hui.barBg = bImg;
+            hui.barFill = fImg;
+            hui.hpText = hpTxt;
             hui.fullSprite = hpFull;
             hui.emptySprite = hpEmpty;
-            Debug.Log($"[Level] 血量 UI：{heartCount} 颗心");
+            Debug.Log("[Level] 血量 UI：血条");
 
             // ---------- 叙事文字 UI ----------
             var loreCanvasGo = new GameObject("LoreCanvas");
@@ -693,6 +712,7 @@ namespace EmptyChair.EditorTools
             ___bgm.clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_act1.wav");
                         var sc = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
             EditorSceneManager.SaveScene(sc, ScenePath);
+            SceneListFix.Ensure(ScenePath);
             AssetDatabase.Refresh();
             Debug.Log($"[Level] 关卡生成完成：{ScenePath}");
             Debug.Log($"[Level] 分区 {data.zones.Length} 个，平台 {n} 个，关卡宽 {levelW:F1} 单位，共 {Mathf.CeilToInt(levelW / RoomW)} 房间");

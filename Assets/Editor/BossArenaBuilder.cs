@@ -265,6 +265,19 @@ namespace EmptyChair.EditorTools
             var rc = r.AddComponent<BoxCollider2D>();
             rc.size = new Vector2(0.8f, 8f);
             rc.enabled = false;
+
+            // 场地两端常驻边界墙：防止走到两边掉出地面（门只在战斗中启用）
+            var bl = new GameObject("BoundaryWallL");
+            bl.transform.SetParent(root, false);
+            bl.transform.position = new Vector3(0f, GROUND_Y + 5f, 0f);
+            var blc = bl.AddComponent<BoxCollider2D>();
+            blc.size = new Vector2(0.5f, 20f);
+
+            var br = new GameObject("BoundaryWallR");
+            br.transform.SetParent(root, false);
+            br.transform.position = new Vector3(ArenaW, GROUND_Y + 5f, 0f);
+            var brc = br.AddComponent<BoxCollider2D>();
+            brc.size = new Vector2(0.5f, 20f);
         }
 
         // ---------------- 玩家（复用关卡构建逻辑，含全部视觉层级）----------------
@@ -369,32 +382,49 @@ namespace EmptyChair.EditorTools
             var hpEmpty = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/lamp_off.png");
             var hurt = pc.GetComponent<PlayerHurt>();
             if (hurt != null) { hurt.useRespawnPos = true; hurt.respawnPos = new Vector2(8f, GROUND_Y); }
-            int heartCount = hurt != null ? hurt.maxHp : 5;
 
-            var hearts = new Image[heartCount];
-            for (int i = 0; i < heartCount; i++)
-            {
-                var hGo = new GameObject("Heart" + i);
-                hGo.transform.SetParent(hpCanvasGo.transform, false);
-                var hRt = hGo.AddComponent<RectTransform>();
-                hRt.anchorMin = new Vector2(0f, 1f);
-                hRt.anchorMax = new Vector2(0f, 1f);
-                hRt.pivot = new Vector2(0f, 1f);
-                hRt.sizeDelta = new Vector2(44f, 53f);
-                hRt.anchoredPosition = new Vector2(24f + i * 50f, -22f);
-                var hImg = hGo.AddComponent<Image>();
-                hImg.sprite = hpFull;
-                hImg.color = Color.white;
-                hImg.raycastTarget = false;
-                hearts[i] = hImg;
-            }
+            // 血量 UI：血条（底 + Filled 填充 + 数值）
+            var whiteHpSp = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/white_px.png");
+            var barBgGo = new GameObject("HPBarBg");
+            barBgGo.transform.SetParent(hpCanvasGo.transform, false);
+            var bRt = barBgGo.AddComponent<RectTransform>();
+            bRt.anchorMin = new Vector2(0f, 1f); bRt.anchorMax = new Vector2(0f, 1f);
+            bRt.pivot = new Vector2(0f, 1f);
+            bRt.sizeDelta = new Vector2(320f, 26f);
+            bRt.anchoredPosition = new Vector2(24f, -22f);
+            var bImg = barBgGo.AddComponent<Image>();
+            bImg.sprite = whiteHpSp; bImg.color = new Color(0.10f, 0.09f, 0.09f, 0.88f);
+            bImg.raycastTarget = false;
+
+            var barFillGo = new GameObject("HPBarFill");
+            barFillGo.transform.SetParent(barBgGo.transform, false);
+            var fRt = barFillGo.AddComponent<RectTransform>();
+            fRt.anchorMin = Vector2.zero; fRt.anchorMax = Vector2.one;
+            fRt.offsetMin = new Vector2(2f, 2f); fRt.offsetMax = new Vector2(-2f, -2f);
+            var fImg = barFillGo.AddComponent<Image>();
+            fImg.sprite = whiteHpSp; fImg.color = new Color(0.82f, 0.30f, 0.26f, 1f);
+            fImg.type = Image.Type.Filled; fImg.fillMethod = Image.FillMethod.Horizontal; fImg.fillAmount = 1f;
+            fImg.raycastTarget = false;
+
+            var hpTxtGo = new GameObject("HPText");
+            hpTxtGo.transform.SetParent(barBgGo.transform, false);
+            var tRt = hpTxtGo.AddComponent<RectTransform>();
+            tRt.anchorMin = Vector2.zero; tRt.anchorMax = Vector2.one;
+            tRt.offsetMin = Vector2.zero; tRt.offsetMax = Vector2.zero;
+            var hpTxt = hpTxtGo.AddComponent<Text>();
+            hpTxt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            hpTxt.fontSize = 16; hpTxt.alignment = TextAnchor.MiddleCenter;
+            hpTxt.color = new Color(0.96f, 0.92f, 0.84f, 1f);
+            hpTxt.text = "5 / 5"; hpTxt.raycastTarget = false;
 
             var hui = hpCanvasGo.AddComponent<HealthUI>();
             hui.player = hurt;
-            hui.hearts = hearts;
+            hui.barBg = bImg;
+            hui.barFill = fImg;
+            hui.hpText = hpTxt;
             hui.fullSprite = hpFull;
             hui.emptySprite = hpEmpty;
-            Debug.Log($"[Boss] 玩家血量 UI：{heartCount} 颗心");
+            Debug.Log("[Boss] 血量 UI：血条");
 
             var canvasGo = new GameObject("BossCanvas");
             var canvas = canvasGo.AddComponent<Canvas>();

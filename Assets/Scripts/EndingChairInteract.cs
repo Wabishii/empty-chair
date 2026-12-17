@@ -74,6 +74,7 @@ public class EndingChairInteract : MonoBehaviour
         yield return new WaitForSecondsRealtime(2.2f);
         yield return EndingFx.Fade(txtCg, 1f, 0f, 0.6f);
 
+        GameState.ClearAll();          // 剧终：本轮结束
         Time.timeScale = 1f;
         SceneManager.LoadScene(menuScene);
     }

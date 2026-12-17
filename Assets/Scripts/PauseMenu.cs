@@ -53,7 +53,6 @@ public class PauseMenu : MonoBehaviour
         paused = false;
         TimeScaleHub.PopModal();
         SetVisible(false);
-        if (panel != null) VolumePanel.Build(panel.transform);
     }
 
     public void Restart()

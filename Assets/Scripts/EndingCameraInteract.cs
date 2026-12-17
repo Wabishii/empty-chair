@@ -69,6 +69,7 @@ public class EndingCameraInteract : MonoBehaviour
         yield return new WaitForSecondsRealtime(1.8f);
         yield return EndingFx.Fade(txtCg, 1f, 0f, 0.5f);
 
+        GameState.ClearAll();          // 按下摄影机：轮回重启，清掉本轮进度
         Time.timeScale = 1f;
         SceneManager.LoadScene(menuScene);
     }
