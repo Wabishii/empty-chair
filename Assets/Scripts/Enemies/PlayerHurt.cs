@@ -16,9 +16,18 @@ public class PlayerHurt : MonoBehaviour, IDamageable
     public float knockback = 6f;
     public float flashTime = 0.12f;
 
+    [Header("受伤无敌帧（闪烁）")]
+    public float invulnTime = 0.9f;          // 受伤后的无敌时间（秒）
+    public float blinkInterval = 0.06f;     // 闪烁切换间隔（秒）
+    [Range(0f, 1f)] public float blinkAlpha = 0.3f;   // 闪烁时的透明度
+
     SpriteRenderer[] rends;
     float flash;
-    bool wasFlashing;
+    Color appliedColor = Color.white;
+
+    float invuln;       // 无敌帧剩余时间
+    float blinkT;       // 闪烁计时
+    bool blinkOn;       // 当前是否处于「半透明」的那一拍
 
     bool dead;
 
@@ -32,6 +41,9 @@ public class PlayerHurt : MonoBehaviour, IDamageable
     {
         if (dead) return;
 
+        // 受伤后的无敌帧：这段时间内再被打也不掉血、不击退
+        if (invuln > 0f) return;
+
         // 闪避无敌帧：Dash 期间不受伤、不击退
         var pcInv = GetComponent<PlayerController>();
         if (pcInv != null && pcInv.IsDashing)
@@ -42,6 +54,9 @@ public class PlayerHurt : MonoBehaviour, IDamageable
 
         hp -= amount;
         flash = flashTime;
+        invuln = Mathf.Max(0f, invulnTime);   // 开始无敌帧 + 闪烁
+        blinkT = 0f;
+        blinkOn = true;
 
         var rb = GetComponent<Rigidbody2D>();
         if (rb != null)
@@ -100,8 +115,10 @@ public class PlayerHurt : MonoBehaviour, IDamageable
         if (respawn != null) respawn.TeleportToAreaStart();
         hp = maxHp;
         if (rb != null) rb.velocity = Vector2.zero;
+        invuln = 0f;
+        blinkOn = false;
+        appliedColor = Color.white;
         SetTint(Color.white);
-        wasFlashing = false;
         flash = 0f;
 
         yield return null;
@@ -150,14 +167,33 @@ public class PlayerHurt : MonoBehaviour, IDamageable
     {
         if (rends == null || rends.Length == 0) return;
 
+        // 无敌帧计时 + 闪烁（on/off 交替）
+        if (invuln > 0f)
+        {
+            invuln -= Time.deltaTime;
+            blinkT -= Time.deltaTime;
+            if (blinkT <= 0f)
+            {
+                blinkT = Mathf.Max(0.02f, blinkInterval);
+                blinkOn = !blinkOn;
+            }
+            if (invuln <= 0f) blinkOn = false;   // 无敌结束：恢复不透明
+        }
+        else if (blinkOn) blinkOn = false;
+
         flash -= Time.deltaTime;
         bool on = flash > 0f;
 
-        // 只在状态切换时改颜色，避免每帧刷材质
-        if (on && !wasFlashing) SetTint(new Color(1f, 0.55f, 0.55f, 1f));
-        else if (!on && wasFlashing) SetTint(Color.white);
+        // 受击闪红 + 无敌帧半透明闪烁 = 最终颜色
+        Color target = on ? new Color(1f, 0.55f, 0.55f, 1f) : Color.white;
+        if (invuln > 0f && blinkOn) target.a = blinkAlpha;
 
-        wasFlashing = on;
+        // 只在状态切换时改颜色，避免每帧刷材质
+        if (target != appliedColor)
+        {
+            appliedColor = target;
+            SetTint(target);
+        }
     }
 
     void SetTint(Color c)

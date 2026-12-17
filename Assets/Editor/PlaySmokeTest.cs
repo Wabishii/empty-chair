@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 //  PlaySmokeTest.cs —— 自动进 Play 跑几秒，抓运行时报错 + 角色位移
 //  用法：Theater → 15. Play Smoke Test（或命令行 -executeMethod）
 //  注意：不往场景里加对象（进 Play 会重载场景，加的对象会丢），
@@ -100,6 +100,12 @@ namespace EmptyChair.EditorTools
                 var hurt5 = pc.GetComponent<PlayerHurt>();
                 var rb5 = pc.GetComponent<Rigidbody2D>();
                 Debug.Log($"[Smoke] 接触伤害：hp {_contactHpBefore} → {(hurt5 != null ? hurt5.hp : -1)}，velocity={(rb5 != null ? rb5.velocity.ToString() : "无")}");
+                if (hurt5 != null)
+                {
+                    int hpNow = hurt5.hp;
+                    hurt5.TakeDamage(1, hurt5.transform.position);   // 无敌帧内再打一下，应该不掉血
+                    Debug.Log($"[Smoke] 无敌帧测试：hp {hpNow} → {hurt5.hp}（应不变）");
+                }
             }
             if (_ticks == 8 && duelist != null) { duelist.TakeDamage(100, duelist.transform.position); Debug.Log("[Smoke] 击杀刀剑 Boss（验证死亡动画）"); }
             if (_ticks == 2 && duelist != null && pc != null)
@@ -129,7 +135,6 @@ namespace EmptyChair.EditorTools
     }
 }
 #endif
-
 
 
 
