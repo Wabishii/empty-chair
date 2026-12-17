@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.Timeline;
+using UnityEngine.Video;
 
 namespace EmptyChair.EditorTools
 {
@@ -187,6 +188,7 @@ namespace EmptyChair.EditorTools
             var ci = chair.AddComponent<EndingChairInteract>();
             ci.player = player.transform;
             ci.menuScene = "MainMenu";
+            ci.endingClip = AssetDatabase.LoadAssetAtPath<VideoClip>("Assets/Art/Ending/ending_sit.mp4");
 
             SaveAdd(EndingB);
             Debug.Log("[Ending] EndingB 已生成：" + EndingB);

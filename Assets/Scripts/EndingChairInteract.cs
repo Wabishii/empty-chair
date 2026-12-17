@@ -2,8 +2,9 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using UnityEngine.Video;
 
-/// <summary>结局 B：椅子 —— 靠近按 Y「坐下」→ 播动画 → 黑屏 → 结束回主菜单。</summary>
+/// <summary>结局 B：椅子 —— 靠近按 Y「坐下」→ 播放结局动画 → 黑屏「剧终」→ 回主菜单。</summary>
 public class EndingChairInteract : MonoBehaviour
 {
     public Transform player;
@@ -11,6 +12,7 @@ public class EndingChairInteract : MonoBehaviour
     public string promptText = "按 Y 坐下";
     public string menuScene = "MainMenu";
     public string endText = "剧      终";
+    public VideoClip endingClip;          // 结局动画（没有就退回黑屏占位）
 
     bool busy;
     CanvasGroup hintCg;
@@ -45,10 +47,17 @@ public class EndingChairInteract : MonoBehaviour
 
     IEnumerator PlayEnding()
     {
-        // ⚠ 占位流程：坐下的动画（镜头转向观众席→转回→空椅）等美术出片后替换这里
-        var black = EndingFx.CreateBlackOverlay();
-        yield return EndingFx.Fade(black, 0f, 1f, 1.2f);
-        yield return new WaitForSecondsRealtime(2.2f);
+        if (endingClip != null)
+        {
+            yield return PlayVideo();
+        }
+        else
+        {
+            // 占位：黑屏等待
+            var black = EndingFx.CreateBlackOverlay();
+            yield return EndingFx.Fade(black, 0f, 1f, 1.2f);
+            yield return new WaitForSecondsRealtime(2.2f);
+        }
 
         CanvasGroup txtCg;
         var t = EndingFx.CreateCenterText(endText, 64, 1101, out txtCg);
@@ -58,5 +67,47 @@ public class EndingChairInteract : MonoBehaviour
 
         Time.timeScale = 1f;
         SceneManager.LoadScene(menuScene);
+    }
+
+    IEnumerator PlayVideo()
+    {
+        var canvasGo = new GameObject("EndingVideoCanvas");
+        var canvas = canvasGo.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 1050;
+        var scaler = canvasGo.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+
+        var rawGo = new GameObject("Video");
+        rawGo.transform.SetParent(canvasGo.transform, false);
+        var rt = rawGo.AddComponent<RectTransform>();
+        rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
+        rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
+        var raw = rawGo.AddComponent<RawImage>();
+        raw.raycastTarget = false;
+
+        var tex = new RenderTexture(1920, 1080, 0);
+        var vp = gameObject.AddComponent<VideoPlayer>();
+        vp.playOnAwake = false;
+        vp.source = VideoSource.VideoClip;
+        vp.clip = endingClip;
+        vp.renderMode = VideoRenderMode.RenderTexture;
+        vp.targetTexture = tex;
+        vp.isLooping = false;
+        vp.audioOutputMode = VideoAudioOutputMode.None;
+        vp.skipOnDrop = true;
+
+        vp.Prepare();
+        while (!vp.isPrepared) yield return null;
+        raw.texture = tex;
+
+        vp.Play();
+        while (vp.isPlaying) yield return null;
+
+        yield return new WaitForSecondsRealtime(0.2f);
+        Destroy(canvasGo);
+        Destroy(vp);
+        Destroy(tex);
     }
 }
