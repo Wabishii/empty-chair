@@ -25,6 +25,7 @@ public class MainMenu : MonoBehaviour
         Time.timeScale = 1f;
         if (fadeImage != null) { var c = fadeImage.color; c.a = 0f; fadeImage.color = c; }
         WireButtons();
+        BuildDifficultyButton();
         RefreshContinue();
         StartCoroutine(FadeInMenu());
     }
@@ -56,6 +57,55 @@ public class MainMenu : MonoBehaviour
             quitButton.onClick.AddListener(OnQuit);
         }
         Debug.Log($"[Menu] 按钮已绑定: new={newButton != null} cont={continueButton != null} quit={quitButton != null}");
+    }
+
+    Button diffButton;
+    Text diffLabel;
+
+    void BuildDifficultyButton()
+    {
+        if (newButton == null) return;
+        var parent = newButton.transform.parent;
+
+        var go = new GameObject("BtnDifficulty");
+        go.transform.SetParent(parent, false);
+        var rt = go.AddComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0.5f, 0.115f);
+        rt.anchorMax = new Vector2(0.5f, 0.115f);
+        rt.sizeDelta = new Vector2(620f, 60f);
+        var img = go.AddComponent<Image>();
+        img.color = new Color(0.12f, 0.11f, 0.10f, 0.88f);
+        var btn = go.AddComponent<Button>();
+        btn.onClick.AddListener(ToggleDifficulty);
+
+        var lgo = new GameObject("Label");
+        lgo.transform.SetParent(go.transform, false);
+        var lrt = lgo.AddComponent<RectTransform>();
+        lrt.anchorMin = Vector2.zero; lrt.anchorMax = Vector2.one;
+        lrt.offsetMin = Vector2.zero; lrt.offsetMax = Vector2.zero;
+        var t = lgo.AddComponent<Text>();
+        t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        t.fontSize = 26; t.alignment = TextAnchor.MiddleCenter;
+        t.color = new Color(0.93f, 0.89f, 0.80f);
+        t.raycastTarget = false;
+
+        diffButton = btn;
+        diffLabel = t;
+        RefreshDifficulty();
+    }
+
+    void ToggleDifficulty()
+    {
+        Difficulty.Set(!Difficulty.Hard);
+        RefreshDifficulty();
+    }
+
+    void RefreshDifficulty()
+    {
+        if (diffLabel == null) return;
+        diffLabel.text = Difficulty.Hard
+            ? "难度：困难（死亡后从头开始）"
+            : "难度：简单（死亡后在房间复活）";
     }
 
     void RefreshContinue()

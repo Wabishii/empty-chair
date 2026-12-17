@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// 演示用：让主角能被纸人打到。
@@ -77,6 +79,20 @@ public class PlayerHurt : MonoBehaviour, IDamageable
             yield return ScreenFader.Instance.FadeOut(0.45f);
         else
             yield return new WaitForSeconds(0.45f);
+
+        bool hard = Difficulty.Hard;
+
+        if (hard)
+        {
+            // 困难：黑屏显示「又一遍……」，然后从头开始
+            yield return ShowDeathText(1.4f);
+            GameState.ClearAll();
+            SceneManager.LoadScene("Act1_Level");
+            yield break;
+        }
+
+        // 简单：显示「又一遍……」，回当前房间起点
+        yield return ShowDeathText(0.7f);
 
         if (respawn != null) respawn.TeleportToAreaStart();
         hp = maxHp;
