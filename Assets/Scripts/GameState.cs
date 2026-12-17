@@ -51,6 +51,7 @@ public static class GameState
 
     public static void ClearAll()
     {
+        SkipIntro = false;
         loaded = true;
         items = new HashSet<string>();
         PlayerPrefs.DeleteKey(KeyItems);
@@ -73,6 +74,9 @@ public static class GameState
 
     /// <summary>死亡重开/继续演出时，下一次场景加载要落到的房间；-1 = 场景默认出生点。</summary>
     public static int PendingRoom = -1;
+
+    /// <summary>继续演出 / 死亡重开：跳过第一幕开场苏醒动画与独白。</summary>
+    public static bool SkipIntro;
 
     public static bool HasProgress => !string.IsNullOrEmpty(PlayerPrefs.GetString(KeyProgScene, ""));
 

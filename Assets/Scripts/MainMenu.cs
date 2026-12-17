@@ -165,6 +165,7 @@ public class MainMenu : MonoBehaviour
     {
         if (busy) return;
         GameState.ClearAll();
+        GameState.SkipIntro = false;
         GameState.PendingRoom = -1;
         levelScene = "Act1_Level";
         StartCoroutine(EnterLevel());
@@ -174,6 +175,7 @@ public class MainMenu : MonoBehaviour
     {
         if (busy) return;
         // 读取存档：回到上次所在的场景与房间
+        GameState.SkipIntro = true;
         string scene; int room;
         if (GameState.GetProgress(out scene, out room))
         {

@@ -25,6 +25,13 @@ public class VisualSwitcher : MonoBehaviour
     bool deadVisual;
     float deathDir = 1f;
 
+    [Header("开场苏醒（IntroWake 驱动）")]
+    public bool introLying;
+    [Range(0f, 90f)] public float introAngle;
+    public float introLift;
+    Vector3 introBasePos;
+    bool introBaseInit;
+
     [Header("序列帧")]
     public SpriteFrameAnimator walkAnim;
     public SpriteFrameAnimator runAnim;
@@ -125,6 +132,18 @@ public class VisualSwitcher : MonoBehaviour
                 float sy = Mathf.Abs(hurtBase.y) * (1f - hurtSquash * hk);
                 flipRoot.localScale = new Vector3(sign * sx, sy, hurtBase.z);
                 flipRoot.localRotation = Quaternion.Euler(0f, 0f, -hurtDir * hurtTilt * hk);
+            }
+
+            // 开场苏醒：躺下 / 站起（IntroWake 驱动）
+            if (!introBaseInit) { introBasePos = flipRoot.localPosition; introBaseInit = true; }
+            if (introLying)
+            {
+                flipRoot.localRotation = Quaternion.Euler(0f, 0f, introAngle);
+                flipRoot.localPosition = introBasePos + new Vector3(0f, introLift, 0f);
+            }
+            else if (introBaseInit)
+            {
+                flipRoot.localPosition = introBasePos;
             }
         }
 

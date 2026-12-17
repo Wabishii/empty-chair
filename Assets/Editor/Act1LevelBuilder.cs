@@ -298,6 +298,12 @@ namespace EmptyChair.EditorTools
             wd.rooms = roomList.ToArray();
             Debug.Log($"[Level] 波次：{roomTotal} 个房间共 {roomWaveCount} 波");
 
+            // ---------- 操作说明牌（开场房） ----------
+            var signGo = new GameObject("Sign_Controls");
+            signGo.transform.position = new Vector3(16.4f, GROUND_Y, 0f);
+            signGo.AddComponent<SignPrompt>();
+            Debug.Log("[Level] 操作说明牌已放置 x=16.4");
+
             // ---------- 剧情 NPC：剧场看守 ----------
             var npcSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Characters/NPC/npc_keeper.png");
             if (npcSprite != null)
@@ -546,13 +552,19 @@ namespace EmptyChair.EditorTools
 
             var ct = ctCanvasGo.AddComponent<ChapterTitle>();
             ct.art = ctArt; ct.black = ctBlack; ct.actText = actTxt; ct.nameText = nmTxt;
-            var om = player.AddComponent<OpeningMonologue>();
-            om.chapter = ct;
-            om.lines = new[] {
+            // 开场：章节卡播完后，主角躺地苏醒 → 站起 → 独白 → 解锁操作
+            var iw = player.AddComponent<IntroWake>();
+            iw.chapter = ct;
+            iw.sw = player.GetComponent<VisualSwitcher>();
+            iw.pc = player.GetComponent<PlayerController>();
+            iw.atk = player.GetComponent<PlayerAttack>();
+            iw.hurt = player.GetComponent<PlayerHurt>();
+            iw.lines = new[] {
                 "醒来时，我的手里攥着一截断弦，掌心已经留下了一道细长的红印。",
                 "我想不起自己是怎么来到这里的，却清楚地记得，出门时要跨过第三块木地板。",
                 "那块地板已经松动很久了，倘若不小心踩上去，连台上的乐师都会听见。"
             };
+            iw.hold = 5.5f;
 
             // ---------- 音效 ----------
             var sfxGo = new GameObject("Sfx");
