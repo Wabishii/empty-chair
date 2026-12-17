@@ -8,19 +8,36 @@ using UnityEngine.UI;
 /// </summary>
 public class ControlsHint : MonoBehaviour
 {
-    public const string InGameText =
-        "移动 A / D　　跳跃 · 二段跳 空格　　闪避 左 Shift（闪避时无敌）\n" +
-        "近战 J　　远程 K　　下穿钢丝 S　　暂停 Esc　　对话 Y";
+    static string K(GameAction a) { return KeyBinds.Name(KeyBinds.Get(a)); }
 
-    public const string HelpText =
-        "移 动：A / D（或 ← / →）\n" +
-        "跳 跃：空格（可二段跳）\n" +
-        "闪 避：左 Shift（期间无敌，可穿钢丝）\n" +
-        "近 战：J　　远 程：K\n" +
-        "下穿钢丝：S / ↓\n" +
-        "对 话：Y（靠近 NPC 时）\n" +
-        "暂 停：Esc\n" +
-        "三选一：1 / 2 / 3";
+    /// <summary>进关卡时底部那行提示（跟随改键实时生成）</summary>
+    public static string InGameText
+    {
+        get
+        {
+            return "移动 " + K(GameAction.Left) + " / " + K(GameAction.Right) +
+                   "　　跳跃 · 二段跳 " + K(GameAction.Jump) + "　　闪避 " + K(GameAction.Dash) + "（闪避时无敌）\n" +
+                   "近战 " + K(GameAction.Melee) + "　　远程 " + K(GameAction.Ranged) +
+                   "　　下穿钢丝 " + K(GameAction.Down) + "　　暂停 Esc　　对话 " + K(GameAction.Interact);
+        }
+    }
+
+    /// <summary>主菜单 H 打开的完整帮助（跟随改键实时生成）</summary>
+    public static string HelpText
+    {
+        get
+        {
+            return "移 动：" + K(GameAction.Left) + " / " + K(GameAction.Right) + "（← / → 也可）\n" +
+                   "跳 跃：" + K(GameAction.Jump) + "（可二段跳）\n" +
+                   "闪 避：" + K(GameAction.Dash) + "（期间无敌，可穿钢丝）\n" +
+                   "近 战：" + K(GameAction.Melee) + "　　远 程：" + K(GameAction.Ranged) + "\n" +
+                   "下穿钢丝：" + K(GameAction.Down) + " / ↓　　攀爬：" + K(GameAction.Up) + " / " + K(GameAction.Down) + "\n" +
+                   "对 话：" + K(GameAction.Interact) + "（靠近 NPC 时）\n" +
+                   "暂 停：Esc\n" +
+                   "三选一：1 / 2 / 3\n" +
+                   "改键：主菜单 / 暂停菜单 →「设 置」";
+        }
+    }
 
     public float hold = 9f;
     public float fadeOut = 1.2f;

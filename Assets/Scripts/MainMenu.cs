@@ -27,12 +27,14 @@ public class MainMenu : MonoBehaviour
         if (fadeImage != null) { var c = fadeImage.color; c.a = 0f; fadeImage.color = c; }
         WireButtons();
         BuildDifficultyButton();
+        BuildSettingsButton();
         RefreshContinue();
         StartCoroutine(FadeInMenu());
     }
 
     void Update()
     {
+        if (SettingsPanel.IsOpen) return;      // 设置面板打开时不响应菜单快捷键
         if (Input.GetKeyDown(KeyCode.H))
         {
             if (helpPanel == null) helpPanel = ControlsHint.BuildHelpPanel();
@@ -98,6 +100,36 @@ public class MainMenu : MonoBehaviour
         diffButton = btn;
         diffLabel = t;
         RefreshDifficulty();
+    }
+
+    void BuildSettingsButton()
+    {
+        if (diffButton == null) return;
+        var parent = diffButton.transform.parent;
+
+        var go = new GameObject("BtnSettings");
+        go.transform.SetParent(parent, false);
+        var rt = go.AddComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0.5f, 0.115f);
+        rt.anchorMax = new Vector2(0.5f, 0.115f);
+        rt.sizeDelta = new Vector2(280f, 60f);
+        rt.anchoredPosition = new Vector2(460f, 0f);
+        var img = go.AddComponent<Image>();
+        img.color = new Color(0.12f, 0.11f, 0.10f, 0.88f);
+        var btn = go.AddComponent<Button>();
+        btn.onClick.AddListener(SettingsPanel.Open);
+
+        var lgo = new GameObject("Label");
+        lgo.transform.SetParent(go.transform, false);
+        var lrt = lgo.AddComponent<RectTransform>();
+        lrt.anchorMin = Vector2.zero; lrt.anchorMax = Vector2.one;
+        lrt.offsetMin = Vector2.zero; lrt.offsetMax = Vector2.zero;
+        var t = lgo.AddComponent<Text>();
+        t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        t.fontSize = 26; t.alignment = TextAnchor.MiddleCenter;
+        t.color = new Color(0.93f, 0.89f, 0.80f);
+        t.text = "设 置";
+        t.raycastTarget = false;
     }
 
     void ToggleDifficulty()

@@ -70,7 +70,7 @@ public class NpcDialogue : MonoBehaviour
         if (hintCanvas != null && inside != wasInside) hintCanvas.SetActive(inside);
         wasInside = inside;
 
-        if (inside && Input.GetKeyDown(KeyCode.Y))
+        if (inside && KeyBinds.Down(GameAction.Interact))
         {
             bool cleared = PlayerPrefs.GetInt(clearedKey, 0) == 1;
             var usePages = (cleared && pagesAfter != null && pagesAfter.Length > 0) ? pagesAfter : pages;

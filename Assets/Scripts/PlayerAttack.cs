@@ -45,10 +45,12 @@ public class PlayerAttack : MonoBehaviour
         meleeCd -= Time.deltaTime;
         rangedCd -= Time.deltaTime;
 
-        if (Input.GetKeyDown(KeyCode.J) && meleeCd <= 0f && !busy)
+        if (SettingsPanel.IsOpen) return;      // 设置面板打开时不响应游戏操作
+
+        if (KeyBinds.Down(GameAction.Melee) && meleeCd <= 0f && !busy)
             StartCoroutine(Melee());
 
-        if (Input.GetKeyDown(KeyCode.K) && rangedCd <= 0f && !busy)
+        if (KeyBinds.Down(GameAction.Ranged) && rangedCd <= 0f && !busy)
             Ranged();
     }
 

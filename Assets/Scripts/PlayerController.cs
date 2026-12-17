@@ -103,21 +103,23 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
+        if (SettingsPanel.IsOpen) return;      // 设置面板打开时不响应游戏操作
+
         inputH = 0f;
-        if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) inputH -= 1f;
-        if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) inputH += 1f;
+        if (KeyBinds.Held(GameAction.Left) || Input.GetKey(KeyCode.LeftArrow)) inputH -= 1f;
+        if (KeyBinds.Held(GameAction.Right) || Input.GetKey(KeyCode.RightArrow)) inputH += 1f;
 
         inputV = 0f;
-        if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) inputV += 1f;
-        if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) inputV -= 1f;
+        if (KeyBinds.Held(GameAction.Up) || Input.GetKey(KeyCode.UpArrow)) inputV += 1f;
+        if (KeyBinds.Held(GameAction.Down) || Input.GetKey(KeyCode.DownArrow)) inputV -= 1f;
 
         if (inputH != 0 && state != State.Climb) facing = inputH > 0 ? 1 : -1;
 
-        if (Input.GetKeyDown(KeyCode.Space)) buffer = jumpBuffer;
+        if (KeyBinds.Down(GameAction.Jump)) buffer = jumpBuffer;
         buffer -= Time.deltaTime;
 
         // 站在钢丝上按 ↓ 掉下去
-        if ((Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow)) && groundCheck != null)
+        if ((KeyBinds.Down(GameAction.Down) || Input.GetKeyDown(KeyCode.DownArrow)) && groundCheck != null)
         {
             var under = Physics2D.OverlapCircle(groundCheck.position, groundRadius, groundMask);
             if (under != null)
@@ -128,13 +130,13 @@ public class PlayerController : MonoBehaviour
         }
 
         dashCd -= Time.deltaTime;
-        if (Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift))
+        if (KeyBinds.Down(GameAction.Dash) || Input.GetKeyDown(KeyCode.RightShift))
             TryDash();
 
         // ---------- 攀爬 ----------
         if (state == State.Climb)
         {
-            if (Input.GetKeyDown(KeyCode.Space))            // 跳离墙
+            if (KeyBinds.Down(GameAction.Jump))            // 跳离墙
             {
                 state = State.Jump;
                 rb.gravityScale = gravityScale;

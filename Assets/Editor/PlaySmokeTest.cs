@@ -132,6 +132,23 @@ namespace EmptyChair.EditorTools
                 if (duelist != null) duelist.enabled = true;
             }
             if (_ticks == 8 && duelist != null) { duelist.TakeDamage(100, duelist.transform.position); Debug.Log("[Smoke] 击杀刀剑 Boss（验证死亡动画）"); }
+            if (_ticks == 9)
+            {
+                SettingsPanel.Open();
+                Debug.Log("[Smoke] 打开设置面板 IsOpen=" + SettingsPanel.IsOpen);
+            }
+            if (_ticks == 10)
+            {
+                KeyCode before = KeyBinds.GetByIndex(4);
+                KeyBinds.SetByIndex(4, KeyCode.Q);
+                bool changed = KeyBinds.GetByIndex(4) == KeyCode.Q;
+                KeyBinds.ResetAll();
+                bool restored = KeyBinds.GetByIndex(4) == before;
+                Debug.Log($"[Smoke] 改键读写：{before} → Q = {changed}，恢复默认 = {restored}");
+                SettingsPanel.Close();
+                Debug.Log("[Smoke] 关闭设置面板 IsOpen=" + SettingsPanel.IsOpen);
+            }
+            if (_ticks == 11) Debug.Log("[Smoke] 设置面板关闭后 IsOpen=" + SettingsPanel.IsOpen);
             if (_ticks == 2 && duelist != null && pc != null)
             {
                 pc.transform.position = new Vector3(duelist.transform.position.x - 4f, pc.transform.position.y, 0f);

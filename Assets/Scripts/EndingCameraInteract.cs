@@ -38,7 +38,7 @@ public class EndingCameraInteract : MonoBehaviour
 
         if (hintCg != null) hintCg.alpha = near ? 1f : 0f;
 
-        if (near && Input.GetKeyDown(KeyCode.Y))
+        if (near && KeyBinds.Down(GameAction.Interact))
         {
             busy = true;
             if (hintCg != null) hintCg.alpha = 0f;
