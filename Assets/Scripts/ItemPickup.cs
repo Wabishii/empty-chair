@@ -16,6 +16,12 @@ public class ItemPickup : MonoBehaviour
     public LorePopup popup;
     public Transform visual;
 
+    [Header("合成（可选）")]
+    public string requireItemId;      // 需要已持有的物品 id
+    public string synthItemId;        // 合成得到的物品 id
+    public string synthName;          // 合成后的名字
+    [TextArea] public string[] synthLore = new string[0];
+
     [Header("浮动动画")]
     public float bobHeight = 0.15f;
     public float bobSpeed = 1.8f;
@@ -77,9 +83,29 @@ public class ItemPickup : MonoBehaviour
         taken = true;
         GameState.AddItem(itemId);
 
+        // 合成：如果已持有 requireItemId，自动合成 synthItemId
+        bool synth = false;
+        if (!string.IsNullOrEmpty(requireItemId) && !string.IsNullOrEmpty(synthItemId)
+            && GameState.HasItem(requireItemId) && !GameState.HasItem(synthItemId))
+        {
+            GameState.AddItem(synthItemId);
+            synth = true;
+        }
+
         Sfx.PlayPickup();
-        if (popup != null) popup.Show(itemName, lore);
-        else Debug.Log($"[Item] 拾取 {itemName}（{itemId}）");
+        string showTitle = itemName;
+        string[] showLore = lore;
+        if (synth && synthLore != null && synthLore.Length > 0)
+        {
+            showTitle = string.IsNullOrEmpty(synthName) ? itemName : synthName;
+            showLore = synthLore;
+        }
+        if (popup != null) popup.Show(showTitle, showLore);
+        else SimpleLore.Show(showTitle, showLore);
+
+        Debug.Log(synth
+            ? $"[Item] 拾取 {itemName} → 合成 {synthName}（{synthItemId}）"
+            : $"[Item] 拾取 {itemName}（{itemId}）");
 
         gameObject.SetActive(false);
     }

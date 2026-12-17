@@ -77,6 +77,8 @@ public class NpcDialogue : MonoBehaviour
             string text = usePages[Mathf.Min(page, usePages.Length - 1)];
             if (LorePopup.Instance != null)
                 LorePopup.Instance.Show(title, new[] { text });
+            else
+                SimpleLore.Show(title, new[] { text });
             page = (page + 1) % usePages.Length;
         }
     }

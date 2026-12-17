@@ -28,6 +28,10 @@ public class BossFight : MonoBehaviour
     public PlayableDirector introDirector;      // Boss 登场名卡（Timeline）
     public AudioClip endBgm;                    // 剧终音乐
 
+    [Header("最终掉落 / 结局")]
+    public Sprite dropSprite;               // 缺琴头的小提琴
+    public string endingScene = "EndingA";
+
     [Header("结算")]
     public CanvasGroup endGroup;
     public Text endTitle;
@@ -37,6 +41,8 @@ public class BossFight : MonoBehaviour
 
     bool started;
     bool cleared;
+    bool dropSpawned;
+    bool goingEnding;
 
     void Start()
     {
@@ -66,6 +72,14 @@ public class BossFight : MonoBehaviour
                 barFill.fillAmount = f;
             }
         }
+
+        // 打完最终 Boss + 拾取过掉落物，走到场地右端 → 结局 A
+        if (cleared && dropSpawned && !goingEnding && player != null
+            && player.transform.position.x > arenaRight - 2.5f)
+        {
+            goingEnding = true;
+            UnityEngine.SceneManagement.SceneManager.LoadScene(endingScene);
+        }
     }
 
     void StartFight()
@@ -84,8 +98,8 @@ public class BossFight : MonoBehaviour
         if (leftDoor != null) leftDoor.enabled = false;
         if (rightDoor != null) rightDoor.enabled = false;
         if (barGroup != null) StartCoroutine(FadeBarOut());
-        // 每一关打完三选一：Boss 击败后先选奖励，再放剧终
-        if (endGroup != null) RewardUI.Show("终  幕 · 选择一项", () => StartCoroutine(ShowEnding()));
+        // 最终 Boss：三选一 → 生成掉落（缺琴头的小提琴）→ 走到场地右端进入结局 A
+        RewardUI.Show("残  响 · 选择一项", () => StartCoroutine(AfterBossReward()));
         PlayerPrefs.SetInt("ec_boss_cleared", 1);
         PlayerPrefs.Save();
         Debug.Log("[Boss] 已击败");
@@ -103,20 +117,48 @@ public class BossFight : MonoBehaviour
         barGroup.alpha = 0f;
     }
 
-    System.Collections.IEnumerator ShowEnding()
+    System.Collections.IEnumerator AfterBossReward()
     {
-        if (endBgm != null && BgmPlayer.Instance != null) BgmPlayer.Instance.PlayClip(endBgm);   // 剧终音乐
-        yield return new WaitForSecondsRealtime(1.0f);
-        float t = 0f;
-        while (t < 1.2f)
-        {
-            t += Time.unscaledDeltaTime;
-            endGroup.alpha = Mathf.Clamp01(t / 1.2f);
-            yield return null;
-        }
-        endGroup.alpha = 1f;
-        yield return new WaitForSecondsRealtime(endHold);
-        UnityEngine.SceneManagement.SceneManager.LoadScene(mainMenuScene);
+        yield return null;
+        SpawnFinalDrop();
+    }
+
+    void SpawnFinalDrop()
+    {
+        if (dropSpawned) return;
+        dropSpawned = true;
+
+        float px = (arenaLeft + arenaRight) * 0.5f;
+        var go = new GameObject("Item_ViolinBroken");
+        go.transform.position = new Vector3(px, 2.7f + 1.1f, 0f);
+        var col = go.AddComponent<BoxCollider2D>();
+        col.isTrigger = true;
+        col.size = new Vector2(1.6f, 2.4f);
+
+        var vis = new GameObject("Visual");
+        vis.transform.SetParent(go.transform, false);
+        var sr = vis.AddComponent<SpriteRenderer>();
+        sr.sprite = dropSprite;
+        sr.sortingOrder = 8;
+        vis.transform.localScale = Vector3.one * 0.82f;
+
+        var ip = go.AddComponent<ItemPickup>();
+        ip.itemId = "violin_broken";
+        ip.itemName = "缺琴头的小提琴";
+        ip.visual = vis.transform;
+        ip.requireItemId = "neck";
+        ip.synthItemId = "violin";
+        ip.synthName = "小提琴";
+        ip.lore = new[] {
+            "一把旧小提琴——琴头断了，只剩琴颈。",
+            "琴身里塞着一张发黄的票根，背面画着一把歪歪的小琴。"
+        };
+        ip.synthLore = new[] {
+            "把琴头接回去——严丝合缝。",
+            "她想起来了。小时候，她就坐在这后台，抱着这把琴，一遍一遍地拉。",
+            "那时候，幕布那边还坐满了人。"
+        };
+        Debug.Log("[Boss] 掉落：缺琴头的小提琴");
     }
 
     void ApplyCameraBounds()

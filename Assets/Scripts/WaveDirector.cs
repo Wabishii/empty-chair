@@ -72,7 +72,7 @@ public class WaveDirector : MonoBehaviour
             && lastRoom < rewarded.Length && done[lastRoom] && !rewarded[lastRoom])
         {
             rewarded[lastRoom] = true;
-            RewardUI.Show("幕  间 · 选择一项", null);
+            RewardUI.Show("残  响 · 选择一项", null);
         }
         lastRoom = curRoom;
 

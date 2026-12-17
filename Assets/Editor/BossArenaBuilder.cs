@@ -516,6 +516,10 @@ namespace EmptyChair.EditorTools
             ctrl.mainMenuScene = "MainMenu";
             ctrl.introDirector = introDirector;
             ctrl.endBgm = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_end.wav");
+            ctrl.endingScene = "EndingA";
+            ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/item_violin_broken.png");
+            if (ctrl.dropSprite == null) ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/prop_string.png");
+            if (ctrl.dropSprite == null) ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/prop_crate.png");
         }
 
 

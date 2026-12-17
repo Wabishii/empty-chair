@@ -628,7 +628,7 @@ namespace EmptyChair.EditorTools
             lore.bodyText = bodyTxt;
 
             // ---------- 隐藏区里的可拾取物品 ----------
-            var itemGo = new GameObject("Item_BrokenString");
+            var itemGo = new GameObject("Item_Neck");
             itemGo.transform.SetParent(hiddenRoot, false);
             itemGo.transform.position = new Vector3(HiddenX + 9.0f, GROUND_Y + 1.1f, 0f);
             var itemCol = itemGo.AddComponent<BoxCollider2D>();
@@ -645,14 +645,14 @@ namespace EmptyChair.EditorTools
             itemVis.transform.localScale = Vector3.one * 0.82f;
 
             var pickup = itemGo.AddComponent<ItemPickup>();
-            pickup.itemId = "broken_string";
-            pickup.itemName = "断裂的琴弦";
+            pickup.itemId = "neck";
+            pickup.itemName = "琴头";
             pickup.popup = lore;
             pickup.visual = itemVis.transform;
             pickup.lore = new string[] {
-                "一截断掉的琴弦，缠在生锈的弦轴上，还连着半张烧焦的节目单。",
-                "节目单上印着：「第八十七场 · 主角：空」",
-                "后面的名字被人用指甲刮掉了，刮痕很深。"
+                "一截木制的琴头，涡卷的，还缠着半截断弦。",
+                "琴头上有细细的刻痕，像是有人小时候刻上去的名字——已经磨得看不清了。",
+                "断面很新，像是被谁硬生生掰下来的。"
             };
             Debug.Log("[Level] 隐藏区物品已放置 x=" + (HiddenX + 9.0f));
 
