@@ -12,6 +12,7 @@ using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using Cinemachine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
@@ -127,15 +128,17 @@ namespace EmptyChair.EditorTools
             cam.transform.position = new Vector3(9.6f, bgCenterY, -10f);
             cam.backgroundColor = new Color(0.04f, 0.05f, 0.07f);
 
-            if (cam.GetComponent<CameraShake>() == null) cam.gameObject.AddComponent<CameraShake>();
-
-            var follow = cam.GetComponent<CameraFollow>();
-            if (follow == null) follow = cam.gameObject.AddComponent<CameraFollow>();
+            // CameraRig：原来的跟随/抖动逻辑挂在 rig 上；实际相机位姿由 Cinemachine 驱动
+            var rigGo = new GameObject("CameraRig");
+            rigGo.transform.position = new Vector3(9.6f, bgCenterY, 0f);
+            rigGo.AddComponent<CameraShake>();
+            var follow = rigGo.AddComponent<CameraFollow>();
             follow.target = player.transform;
             follow.offset = new Vector2(0f, bgCenterY - GROUND_Y);
             follow.minX = RoomW * 0.5f - 3f;        // 房间内可平移 ±3
             follow.maxX = RoomW * 0.5f + 3f;
             follow.minY = bgCenterY; follow.maxY = bgCenterY;   // 垂直锁定
+            SetupCinemachine(cam, rigGo.transform);
 
             // ---------- 光照与后处理 ----------
             var lightGo = new GameObject("Global Light 2D");
@@ -754,6 +757,32 @@ namespace EmptyChair.EditorTools
             go.transform.position = new Vector3(centerX, centerY, 0f);
             go.AddComponent<BackdropAlign>();     // 可在 Inspector 拖 yOffset 微调，不重建就不会丢
             return centerY;
+        }
+
+        /// <summary>Cinemachine 接入：Brain + VirtualCamera 跟随 CameraRig</summary>
+        public static void SetupCinemachine(Camera cam, Transform rig)
+        {
+            var brain = cam.GetComponent<CinemachineBrain>();
+            if (brain == null) brain = cam.gameObject.AddComponent<CinemachineBrain>();
+            brain.m_UpdateMethod = CinemachineBrain.UpdateMethod.ManualUpdate;
+            var drv = cam.GetComponent<CinemachineDriver>();
+            if (drv == null) drv = cam.gameObject.AddComponent<CinemachineDriver>();
+            drv.brain = brain;
+
+            var oldV = GameObject.Find("CM vcam");
+            if (oldV != null) UnityEngine.Object.DestroyImmediate(oldV);
+
+            var vGo = new GameObject("CM vcam");
+            var vcam = vGo.AddComponent<CinemachineVirtualCamera>();
+            vcam.Follow = rig;
+            vcam.Priority = 10;
+            var body = vcam.AddCinemachineComponent<CinemachineTransposer>();
+            body.m_BindingMode = CinemachineTransposer.BindingMode.WorldSpace;
+            body.m_FollowOffset = new Vector3(0f, 0f, -10f);
+            body.m_XDamping = 0f; body.m_YDamping = 0f; body.m_ZDamping = 0f;
+            vcam.m_Lens.Orthographic = true;
+            vcam.m_Lens.OrthographicSize = cam.orthographicSize;
+            Debug.Log($"[Cam] Cinemachine 已接入，正交 {cam.orthographicSize}");
         }
 
         static void BuildPlatform(Transform parent, Plat p)

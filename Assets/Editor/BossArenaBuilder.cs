@@ -1,4 +1,5 @@
 using UnityEngine;
+using Cinemachine;
 using UnityEngine.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -196,9 +197,10 @@ namespace EmptyChair.EditorTools
             cam.transform.position = new Vector3(18f, DefaultCamY, -10f);
             cam.backgroundColor = new Color(0.04f, 0.05f, 0.07f);
 
-            if (cam.GetComponent<CameraShake>() == null) cam.gameObject.AddComponent<CameraShake>();
-            var follow = cam.GetComponent<CameraFollow>();
-            if (follow == null) follow = cam.gameObject.AddComponent<CameraFollow>();
+            var rigGo = new GameObject("CameraRig");
+            rigGo.transform.position = new Vector3(18f, DefaultCamY, 0f);
+            rigGo.AddComponent<CameraShake>();
+            var follow = rigGo.AddComponent<CameraFollow>();
             follow.target = pc.transform;
             follow.offset = new Vector2(0f, DefaultCamY - GROUND_Y);
             follow.minX = HalfViewW;
@@ -208,6 +210,7 @@ namespace EmptyChair.EditorTools
             float bgTop = bgBottom + BgH;
             follow.minY = bgBottom + ViewH * 0.5f;
             follow.maxY = bgTop - ViewH * 0.5f;
+            Act1LevelBuilder.SetupCinemachine(cam, rigGo.transform);
             return cam;
         }
 
@@ -352,7 +355,7 @@ namespace EmptyChair.EditorTools
 
             // 控制器
             var ctrl = canvasGo.AddComponent<BossFight>();
-            ctrl.camFollow = cam.GetComponent<CameraFollow>();
+            ctrl.camFollow = UnityEngine.Object.FindObjectOfType<CameraFollow>();
             ctrl.player = pc;
             ctrl.barGroup = barCg;
             ctrl.barFill = fillImg;
