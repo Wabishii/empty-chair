@@ -12,6 +12,11 @@ using UnityEngine;
 
 public class BossDuelist : MonoBehaviour, IDamageable
 {
+    // 只读状态（BossFight / UI 用）
+    public int Hp => hp;
+    public int MaxHp => maxHp;
+    public bool IsDead => dead;
+
     enum State { Idle, LungeWindup, Lunge, Combo, Block, SpinWindup, Spin, SlamWindup, Slam, P2Slash, Recover }
 
     [Header("引用")]

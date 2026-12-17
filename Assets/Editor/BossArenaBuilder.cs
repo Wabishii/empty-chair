@@ -66,8 +66,11 @@ namespace EmptyChair.EditorTools
             BuildWalls();
             var player = BuildPlayer();
             var cam = BuildCamera(bgCenterY, player);
-            var boss = BuildBoss();
-            BuildUI(cam, player, boss);
+            BossPaper boss = null;
+            BossDuelist duelist = null;
+            if (_final) duelist = BuildFinalDuelist();
+            else boss = BuildBoss();
+            BuildUI(cam, player, boss, duelist);
             BuildPauseMenu();
             BuildSfx();
 
@@ -332,7 +335,20 @@ namespace EmptyChair.EditorTools
         }
 
         // ---------------- UI ----------------
-        static void BuildUI(Camera cam, PlayerController pc, BossPaper boss)
+        static BossDuelist BuildFinalDuelist()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/BossDuelist.prefab");
+            if (prefab == null) { Debug.LogError("[Boss] BossDuelist.prefab 缺失"); return null; }
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            go.name = "BossDuelist";
+            go.transform.position = new Vector3(ArenaW * 0.74f, GROUND_Y, 0f);
+            var d = go.GetComponent<BossDuelist>();
+            if (d != null) d.debugKeys = false;
+            Debug.Log($"[Boss] 最终 Boss 刀剑「首席」已放置 x={ArenaW * 0.74f:F1}");
+            return d;
+        }
+
+        static void BuildUI(Camera cam, PlayerController pc, BossPaper boss, BossDuelist duelist)
         {
             // EventSystem
             if (UnityEngine.Object.FindObjectOfType<UnityEngine.EventSystems.EventSystem>() == null)
@@ -410,7 +426,7 @@ namespace EmptyChair.EditorTools
             icName.font = font; icName.fontSize = 76; icName.fontStyle = FontStyle.Bold;
             icName.alignment = TextAnchor.MiddleCenter;
             icName.color = new Color(0.96f, 0.92f, 0.84f);
-            icName.text = "纸侯爵";
+            icName.text = duelist != null ? "首 席" : "纸侯爵";
             icName.raycastTarget = false;
 
             var icSubGo = new GameObject("Sub");
@@ -421,7 +437,7 @@ namespace EmptyChair.EditorTools
             var icSub = icSubGo.AddComponent<Text>();
             icSub.font = font; icSub.fontSize = 26; icSub.alignment = TextAnchor.MiddleCenter;
             icSub.color = new Color(0.80f, 0.70f, 0.56f);
-            icSub.text = "The Paper Marquis";
+            icSub.text = duelist != null ? "The Concertmaster" : "The Paper Marquis";
             icSub.raycastTarget = false;
 
             introCard.SetActive(false);
@@ -453,7 +469,7 @@ namespace EmptyChair.EditorTools
             nameTxt.font = font; nameTxt.fontSize = 34; nameTxt.fontStyle = FontStyle.Bold;
             nameTxt.alignment = TextAnchor.MiddleCenter;
             nameTxt.color = new Color(0.96f, 0.90f, 0.78f);
-            nameTxt.text = "纸侯爵";
+            nameTxt.text = duelist != null ? "首 席" : "纸侯爵";
             nameTxt.raycastTarget = false;
             var nsh = nameGo.AddComponent<Shadow>();
             nsh.effectColor = new Color(0f, 0f, 0f, 0.9f); nsh.effectDistance = new Vector2(2f, -2f);
@@ -496,6 +512,7 @@ namespace EmptyChair.EditorTools
             ctrl.barFill = fillImg;
             ctrl.bossName = nameTxt;
             ctrl.boss = boss;
+            ctrl.duelist = duelist;
             ctrl.arenaLeft = 0f;
             ctrl.arenaRight = ArenaW;
             ctrl.cameraHalfWidth = HalfViewW;
@@ -566,7 +583,7 @@ namespace EmptyChair.EditorTools
                 ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/item_violin_broken.png");
                 if (ctrl.dropSprite == null) ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/prop_string.png");
                 if (ctrl.dropSprite == null) ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/prop_crate.png");
-                ctrl.introCam = BuildBossIntroCam(boss);
+                ctrl.introCam = BuildBossIntroCam(duelist != null ? duelist.transform : boss.transform);
             }
             else
             {
@@ -582,7 +599,7 @@ namespace EmptyChair.EditorTools
             "「塞西莉亚·霍洛韦，十四岁，歌剧院乐团见习小提琴手。」",
             "「塞西莉亚·霍洛韦」......是谁？"
         };
-            ctrl.introCam = BuildBossIntroCam(boss);
+            ctrl.introCam = BuildBossIntroCam(duelist != null ? duelist.transform : boss.transform);
             ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/item_roster.png");
             if (ctrl.dropSprite == null) ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/prop_string.png");
             if (ctrl.dropSprite == null) ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/prop_crate.png");
@@ -626,11 +643,11 @@ namespace EmptyChair.EditorTools
             Debug.Log("[Boss] Timeline 已绑定：BossIntro.playable（ActivationTrack）");
         }
 
-        static CinemachineVirtualCamera BuildBossIntroCam(BossPaper boss)
+        static CinemachineVirtualCamera BuildBossIntroCam(Transform follow)
         {
             var vGo = new GameObject("CM vcam Boss");
             var vcam = vGo.AddComponent<CinemachineVirtualCamera>();
-            vcam.Follow = boss.transform;
+            vcam.Follow = follow;
             vcam.Priority = 0;                      // 平时不生效，战斗开始临时切过去
             var body = vcam.AddCinemachineComponent<CinemachineTransposer>();
             body.m_BindingMode = CinemachineTransposer.BindingMode.WorldSpace;

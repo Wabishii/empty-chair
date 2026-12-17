@@ -25,7 +25,8 @@ public class BossFight : MonoBehaviour
 
     [Header("Boss")]
     public float bossTriggerX = 40f;      // 玩家越过这里，战斗开始
-    public BossPaper boss;
+    public BossPaper boss;            // 中 Boss：纸侯爵
+    public BossDuelist duelist;       // 最终 Boss：首席（刀剑 Boss）
     public PlayableDirector introDirector;      // Boss 登场名卡（Timeline）
     public CinemachineVirtualCamera introCam;   // Boss 登场特写（第二台 vcam）
     public AudioClip endBgm;                    // 剧终音乐
@@ -52,6 +53,10 @@ public class BossFight : MonoBehaviour
     public string mainMenuScene = "MainMenu";
     public float endHold = 4f;
 
+    int BossHp => boss != null ? boss.Hp : (duelist != null ? duelist.Hp : 0);
+    int BossMaxHp => boss != null ? boss.MaxHp : (duelist != null ? duelist.MaxHp : 1);
+    bool BossDead => boss != null ? boss.IsDead : (duelist != null ? duelist.IsDead : true);
+
     bool started;
     bool cleared;
     bool dropSpawned;
@@ -65,7 +70,7 @@ public class BossFight : MonoBehaviour
         if (leftDoor != null) leftDoor.enabled = false;
         if (rightDoor != null) rightDoor.enabled = false;
         ApplyCameraBounds();
-        if (bossName != null) bossName.text = "纸侯爵";
+        if (bossName != null) bossName.text = duelist != null ? "首 席" : "纸侯爵";
 
         // Boss 碰撞体设为 Trigger：玩家可以穿过 Boss，不再像一堵墙
         if (boss != null)
@@ -79,13 +84,13 @@ public class BossFight : MonoBehaviour
 
         if (started && !cleared)
         {
-            if (boss == null || boss.IsDead)
+            if (BossDead)
             {
                 HandleDefeated();
             }
             else if (barFill != null)
             {
-                float f = Mathf.Clamp01((float)boss.Hp / Mathf.Max(1, boss.MaxHp));
+                float f = Mathf.Clamp01((float)BossHp / Mathf.Max(1, BossMaxHp));
                 barFill.fillAmount = f;
             }
         }
@@ -109,7 +114,7 @@ public class BossFight : MonoBehaviour
         if (barGroup != null) barGroup.alpha = 1f;
         if (introDirector != null) introDirector.Play();     // Timeline：名卡
         if (introCam != null) { introCam.Priority = 20; StartCoroutine(IntroCamBack()); }   // 切 Boss 特写再切回
-        Debug.Log($"[Boss] 战斗开始，boss={(boss != null)} hp={(boss != null ? boss.Hp : -1)}");
+        Debug.Log($"[Boss] 战斗开始，boss={(boss != null ? "BossPaper" : (duelist != null ? "BossDuelist" : "null"))} hp={BossHp}");
     }
 
     System.Collections.IEnumerator IntroCamBack()
