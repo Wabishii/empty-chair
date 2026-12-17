@@ -230,8 +230,25 @@ public class PlayerController : MonoBehaviour
             else state = State.Run;
         }
 
+        // ---------- 脚步声 ----------
+        if (g && state != State.Dash && Mathf.Abs(rb.velocity.x) > 0.6f)
+        {
+            stepTimer -= Time.deltaTime;
+            if (stepTimer <= 0f)
+            {
+                Sfx.PlayStep();
+                stepTimer = Mathf.Abs(rb.velocity.x) > walkThreshold ? 0.30f : 0.38f;
+            }
+        }
+        else
+        {
+            stepTimer = 0f;
+        }
+
         velocity = rb.velocity;
     }
+
+    float stepTimer;
 
     void OnDrawGizmosSelected()
     {

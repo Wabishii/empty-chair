@@ -86,6 +86,7 @@ public class FlyerEnemy : MonoBehaviour, IDamageable
         Vector3 origin = transform.position + Vector3.up * 0.1f;
         Vector2 aim = ((Vector2)player.position + Vector2.up * 1.0f - (Vector2)origin).normalized;
 
+        Sfx.PlayEShot();
         int n = Mathf.Max(1, bulletCount);
         for (int i = 0; i < n; i++)
         {
@@ -109,6 +110,7 @@ public class FlyerEnemy : MonoBehaviour, IDamageable
         if (hp <= 0)
         {
             dead = true;
+            Sfx.PlayEDie();
             float gy = transform.position.y;
             var hit = Physics2D.Raycast(transform.position, Vector2.down, 30f);
             if (hit.collider != null && !hit.collider.isTrigger) gy = hit.point.y;

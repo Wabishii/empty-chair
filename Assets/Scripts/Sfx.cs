@@ -8,7 +8,7 @@ public class Sfx : MonoBehaviour
 {
     public static Sfx I;
 
-    public enum Id { Whip, Hit, Hurt, Pickup, Jump, Land, Note }
+    public enum Id { Whip, Hit, Hurt, Pickup, Jump, Land, Note, Step, EShot, EDie }
 
     [Header("音源")]
     public AudioClip whip;
@@ -18,6 +18,9 @@ public class Sfx : MonoBehaviour
     public AudioClip jump;
     public AudioClip land;
     public AudioClip note;
+    public AudioClip step;
+    public AudioClip eshot;
+    public AudioClip edie;
 
     AudioSource[] pool;
     int next;
@@ -49,6 +52,9 @@ public class Sfx : MonoBehaviour
             case Id.Jump:   return jump;
             case Id.Land:   return land;
             case Id.Note:   return note;
+            case Id.Step:   return step;
+            case Id.EShot:  return eshot;
+            case Id.EDie:   return edie;
         }
         return null;
     }
@@ -76,4 +82,7 @@ public class Sfx : MonoBehaviour
     public static void PlayJump()   { if (I != null) I.Play(Id.Jump, 0.5f); }
     public static void PlayLand()   { if (I != null) I.Play(Id.Land, 0.6f); }
     public static void PlayNote()   { if (I != null) I.Play(Id.Note, 0.5f, 0.10f); }
+    public static void PlayStep()   { if (I != null) I.Play(Id.Step, 0.35f, 0.12f); }
+    public static void PlayEShot()  { if (I != null) I.Play(Id.EShot, 0.55f, 0.10f); }
+    public static void PlayEDie()   { if (I != null) I.Play(Id.EDie, 0.6f, 0.08f); }
 }

@@ -19,6 +19,7 @@ public class MainMenu : MonoBehaviour
     public Text hintText;
 
     bool busy;
+    GameObject helpPanel;
 
     void Start()
     {
@@ -32,7 +33,12 @@ public class MainMenu : MonoBehaviour
 
     void Update()
     {
-        if (busy) return;
+        if (Input.GetKeyDown(KeyCode.H))
+        {
+            if (helpPanel == null) helpPanel = ControlsHint.BuildHelpPanel();
+            else { Destroy(helpPanel); helpPanel = null; }
+        }
+        if (busy || helpPanel != null) return;
         if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space))
             OnStartNew();
         if (Input.GetKeyDown(KeyCode.Escape) && continueButton != null && continueButton.gameObject.activeSelf)
@@ -116,8 +122,8 @@ public class MainMenu : MonoBehaviour
             continueLabel.text = hasSave ? $"继续（已拾取 {GameState.ItemCount} 件）" : "继续";
         if (hintText != null)
             hintText.text = hasSave
-                ? "回车 开始新的演出      退出键 继续上次演出"
-                : "回车 开始新的演出";
+                ? "回车 开始新的演出      退出键 继续上次演出      H 操作说明"
+                : "回车 开始新的演出      H 操作说明";
     }
 
     public void OnStartNew()

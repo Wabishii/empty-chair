@@ -535,6 +535,9 @@ namespace EmptyChair.EditorTools
             sfx.jump   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_jump.wav");
             sfx.land   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_land.wav");
             sfx.note   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_note.wav");
+            sfx.step   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_step.wav");
+            sfx.eshot  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_eshot.wav");
+            sfx.edie   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_edie.wav");
             Debug.Log($"[Level] 音效已挂载");
 
             // ---------- 血量 UI ----------
@@ -950,6 +953,8 @@ namespace EmptyChair.EditorTools
                 player.AddComponent<PlayerUpgrades>();
             if (player.GetComponent<DashAfterimage>() == null)
                 player.AddComponent<DashAfterimage>();
+            if (player.GetComponent<ControlsHint>() == null)
+                player.AddComponent<ControlsHint>();
 
             var atk = player.AddComponent<PlayerAttack>();
             atk.pc = pc;

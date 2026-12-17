@@ -71,6 +71,8 @@ public class PlayerHurt : MonoBehaviour, IDamageable
         dead = true;
         hp = 0;
         var pc = GetComponent<PlayerController>();
+        var vsD = GetComponent<VisualSwitcher>();
+        if (vsD != null) vsD.SetDeath(true, pc != null && pc.facing >= 0 ? 1f : -1f);
         if (pc != null) pc.enabled = false;
         var rb = GetComponent<Rigidbody2D>();
         if (rb != null) rb.velocity = Vector2.zero;
@@ -94,6 +96,7 @@ public class PlayerHurt : MonoBehaviour, IDamageable
         // 简单：显示「又一遍……」，回当前房间起点
         yield return ShowDeathText(0.7f);
 
+        if (vsD != null) vsD.SetDeath(false);
         if (respawn != null) respawn.TeleportToAreaStart();
         hp = maxHp;
         if (rb != null) rb.velocity = Vector2.zero;

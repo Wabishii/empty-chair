@@ -229,6 +229,7 @@ public class MarionetteAI : MonoBehaviour, IDamageable
     {
         dead = true;
         hp = 0;
+        Sfx.PlayEDie();
         if (col != null) col.enabled = false;
         anim.Collapse();
         Destroy(gameObject, 3.5f);

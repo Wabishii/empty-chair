@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Playables;
+using Cinemachine;
 using UnityEngine.UI;
 
 /// <summary>
@@ -26,6 +27,7 @@ public class BossFight : MonoBehaviour
     public float bossTriggerX = 40f;      // 玩家越过这里，战斗开始
     public BossPaper boss;
     public PlayableDirector introDirector;      // Boss 登场名卡（Timeline）
+    public CinemachineVirtualCamera introCam;   // Boss 登场特写（第二台 vcam）
     public AudioClip endBgm;                    // 剧终音乐
 
     [Header("最终掉落 / 结局")]
@@ -89,7 +91,14 @@ public class BossFight : MonoBehaviour
         if (rightDoor != null) rightDoor.enabled = true;
         if (barGroup != null) barGroup.alpha = 1f;
         if (introDirector != null) introDirector.Play();     // Timeline：名卡
+        if (introCam != null) { introCam.Priority = 20; StartCoroutine(IntroCamBack()); }   // 切 Boss 特写再切回
         Debug.Log($"[Boss] 战斗开始，boss={(boss != null)} hp={(boss != null ? boss.Hp : -1)}");
+    }
+
+    System.Collections.IEnumerator IntroCamBack()
+    {
+        yield return new WaitForSecondsRealtime(3.0f);
+        if (introCam != null) introCam.Priority = 0;
     }
 
     void HandleDefeated()

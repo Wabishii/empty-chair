@@ -51,6 +51,7 @@ namespace EmptyChair.EditorTools
             var boss = BuildBoss();
             BuildUI(cam, player, boss);
             BuildPauseMenu();
+            BuildSfx();
 
 // ---------- BGM ----------
             var ___bgmGo = new GameObject("Bgm");
@@ -517,6 +518,7 @@ namespace EmptyChair.EditorTools
             ctrl.introDirector = introDirector;
             ctrl.endBgm = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_end.wav");
             ctrl.endingScene = "EndingA";
+            ctrl.introCam = BuildBossIntroCam(boss);
             ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/item_violin_broken.png");
             if (ctrl.dropSprite == null) ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/prop_string.png");
             if (ctrl.dropSprite == null) ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/prop_crate.png");
@@ -550,6 +552,21 @@ namespace EmptyChair.EditorTools
             pd.extrapolationMode = DirectorWrapMode.Hold;
             pd.SetGenericBinding(track, card);
             Debug.Log("[Boss] Timeline 已创建：BossIntro.playable（ActivationTrack）");
+        }
+
+        static CinemachineVirtualCamera BuildBossIntroCam(BossPaper boss)
+        {
+            var vGo = new GameObject("CM vcam Boss");
+            var vcam = vGo.AddComponent<CinemachineVirtualCamera>();
+            vcam.Follow = boss.transform;
+            vcam.Priority = 0;                      // 平时不生效，战斗开始临时切过去
+            var body = vcam.AddCinemachineComponent<CinemachineTransposer>();
+            body.m_BindingMode = CinemachineTransposer.BindingMode.WorldSpace;
+            body.m_FollowOffset = new Vector3(0f, 2.5f, -10f);
+            body.m_XDamping = 0f; body.m_YDamping = 0f; body.m_ZDamping = 0f;
+            vcam.m_Lens.Orthographic = true;
+            vcam.m_Lens.OrthographicSize = 4.4f;    // Boss 近景
+            return vcam;
         }
 
         // ---------------- 暂停菜单（和关卡同一套样式）----------------
@@ -625,6 +642,22 @@ namespace EmptyChair.EditorTools
             ctrl.menuButton = btnMenu;
             ctrl.mainMenuScene = "MainMenu";
             ctrl.levelScene = "BossArena";
+        }
+
+        static void BuildSfx()
+        {
+            var go = new GameObject("Sfx");
+            var s = go.AddComponent<Sfx>();
+            s.whip  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_whip.wav");
+            s.hit   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_hit.wav");
+            s.hurt  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_hurt.wav");
+            s.pickup= AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_pickup.wav");
+            s.jump  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_jump.wav");
+            s.land  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_land.wav");
+            s.note  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_note.wav");
+            s.step  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_step.wav");
+            s.eshot = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_eshot.wav");
+            s.edie  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_edie.wav");
         }
 
         static void AddToBuildSettings()
