@@ -20,7 +20,7 @@ public class PlayerAttack : MonoBehaviour
     public float meleeRecover = 0.10f;
 
     [Header("远程（音符弹）")]
-    public int rangedDamage = 1;
+    public float rangedDamage = 0.5f;   // 远程伤害减半（0.5：每 2 次命中合计 1 点）
     public float rangedCooldown = 0.62f;
     public float rangedSpeed = 14f;
     public float rangedLife = 1.6f;

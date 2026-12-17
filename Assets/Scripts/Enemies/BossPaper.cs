@@ -96,7 +96,7 @@ public class BossPaper : MonoBehaviour, IDamageable
 
     [Header("弹幕：环形散射（二阶段起）")]
     public bool ringBurst = true;
-    public int ringCount = 10;          // 一圈几发
+    public int ringCount = 8;           // 一圈几发（10→8，间隙 36°→45°）
     public float ringSpeed = 5.2f;      // 弹速
     public float ringPeriod = 4.5f;     // 每隔几秒放一圈
 
@@ -515,7 +515,7 @@ public class BossPaper : MonoBehaviour, IDamageable
         int n = Mathf.Max(1, lampBolts);
         for (int i = 0; i < n; i++)
         {
-            float a = n == 1 ? 0f : Mathf.Lerp(-20f, 20f, i / (float)(n - 1));
+            float a = n == 1 ? 0f : Mathf.Lerp(-28f, 28f, i / (float)(n - 1));
             BossBolt.Spawn(origin, Quaternion.Euler(0f, 0f, a) * new Vector3(aim.x, aim.y, 0f), boltDamage, transform);
         }
     }
@@ -526,7 +526,7 @@ public class BossPaper : MonoBehaviour, IDamageable
         int n = Mathf.Max(1, boneCount);
         for (int i = 0; i < n; i++)
         {
-            float a = Mathf.Lerp(-40f, 40f, n == 1 ? 0.5f : i / (float)(n - 1));
+            float a = Mathf.Lerp(-52f, 52f, n == 1 ? 0.5f : i / (float)(n - 1));
             Vector3 d3 = Quaternion.Euler(0f, 0f, a) * new Vector3(facing, 0.3f, 0f);
             PaperNote.Spawn(origin, new Vector2(d3.x, d3.y).normalized * 6.5f, 16f, 1,
                             boneSprite != null ? boneSprite : scrapSprite, transform, 1.2f);
@@ -552,7 +552,7 @@ public class BossPaper : MonoBehaviour, IDamageable
         Vector2 origin = (Vector2)transform.position + new Vector2(facing * 0.8f, 1.6f);
         for (int i = 0; i < scrapCount; i++)
         {
-            float ang = Mathf.Lerp(-35f, 35f, scrapCount == 1 ? 0.5f : i / (float)(scrapCount - 1));
+            float ang = Mathf.Lerp(-46f, 46f, scrapCount == 1 ? 0.5f : i / (float)(scrapCount - 1));
             Vector3 d3 = Quaternion.Euler(0f, 0f, ang) * new Vector3(facing, 0.35f, 0f);
             Vector2 dir = new Vector2(d3.x, d3.y).normalized;
             PaperNote.Spawn(origin, dir * scrapSpeed, 16f, 1, scrapSprite, transform, 1.2f);

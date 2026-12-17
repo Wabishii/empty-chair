@@ -15,7 +15,7 @@ public class FlyerEnemy : MonoBehaviour, IDamageable
     [Header("弹幕")]
     public float fireInterval = 2.3f;
     public float firstDelay = 1.0f;
-    public int bulletCount = 3;
+    public int bulletCount = 1;
     public float bulletSpread = 48f;      // 扇形总角度
     public float bulletSpeed = 6.2f;
     public int bulletDamage = 1;

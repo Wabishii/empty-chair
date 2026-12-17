@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -10,17 +12,31 @@ public class NoteShot : MonoBehaviour
     public float hitRadius = 0.28f;
 
     float vx;
-    int damage;
+    float damage;
     float life;
     Transform owner;
     bool done;
 
-    public void Init(float velocityX, int dmg, float lifetime, Transform ownerT)
+    // 小数伤害累计：远程伤害 0.5 时，每 2 次命中合计 1 点
+    static readonly Dictionary<int, float> frac = new Dictionary<int, float>();
+
+    public void Init(float velocityX, float dmg, float lifetime, Transform ownerT)
     {
         vx = velocityX;
         damage = dmg;
         life = lifetime;
         owner = ownerT;
+    }
+
+    /// <summary>按目标累计小数伤害：凑够 1 点才 Apply(whole)。返回这次有没有真的扣血。</summary>
+    static bool Deal(int id, float amount, Action<int> apply)
+    {
+        if (amount >= 1f) { apply(Mathf.RoundToInt(amount)); return true; }
+        float v = amount + (frac.TryGetValue(id, out float old) ? old : 0f);
+        int whole = Mathf.FloorToInt(v);
+        frac[id] = v - whole;
+        if (whole > 0) { apply(whole); return true; }
+        return false;
     }
 
     void Update()
@@ -40,8 +56,10 @@ public class NoteShot : MonoBehaviour
             if (d != null && !(d is PlayerHurt))
             {
                 done = true;
-                d.TakeDamage(damage, transform.position);
-                if (CameraShake.Instance != null) CameraShake.Instance.Shake(0.05f, 0.10f);
+                var comp = d as Component;
+                int id = comp != null ? comp.GetInstanceID() : d.GetHashCode();
+                bool hurtNow = Deal(id, damage, n => d.TakeDamage(n, transform.position));
+                if (hurtNow && CameraShake.Instance != null) CameraShake.Instance.Shake(0.05f, 0.10f);
                 Destroy(gameObject);
                 return;
             }
@@ -51,8 +69,8 @@ public class NoteShot : MonoBehaviour
             if (pa != null)
             {
                 done = true;
-                pa.TakeDamage(damage, transform.position);
-                if (CameraShake.Instance != null) CameraShake.Instance.Shake(0.05f, 0.10f);
+                bool hurtNow = Deal(pa.GetInstanceID(), damage, n => pa.TakeDamage(n, transform.position));
+                if (hurtNow && CameraShake.Instance != null) CameraShake.Instance.Shake(0.05f, 0.10f);
                 Destroy(gameObject);
                 return;
             }

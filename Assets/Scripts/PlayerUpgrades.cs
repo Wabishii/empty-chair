@@ -8,7 +8,8 @@ using UnityEngine;
 public class PlayerUpgrades : MonoBehaviour
 {
     bool inited;
-    int baseMelee, baseRanged;
+    int baseMelee;
+    float baseRanged;
     float baseMeleeCd, baseRangedCd, baseSpeed;
     int baseMaxHp;
 

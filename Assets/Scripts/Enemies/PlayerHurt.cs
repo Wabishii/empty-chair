@@ -10,8 +10,8 @@ using UnityEngine.SceneManagement;
 /// </summary>
 public class PlayerHurt : MonoBehaviour, IDamageable
 {
-    public int maxHp = 4;
-    public int hp = 4;
+    public int maxHp = 5;
+    public int hp = 5;
     public FallRespawn respawn;
     public bool useRespawnPos;          // 没有 FallRespawn 的场景（Boss 场）用固定复活点
     public Vector2 respawnPos = new Vector2(8f, 2.7f);

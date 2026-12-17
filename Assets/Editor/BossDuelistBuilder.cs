@@ -86,7 +86,7 @@ namespace EmptyChair.EditorTools
             boss.visual = sr;
             boss.spriteP1 = p1;
             boss.spriteP2 = p2;
-            boss.maxHp = 100;
+            boss.maxHp = 140;
             boss.phase2At = 50;
             boss.walkFramesP1 = walkList.ToArray();
             boss.walkFramesP2 = walk2List.ToArray();
