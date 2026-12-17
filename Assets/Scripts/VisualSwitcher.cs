@@ -25,6 +25,7 @@ public class VisualSwitcher : MonoBehaviour
     public SpriteFrameAnimator fallAnim;
     public SpriteFrameAnimator landAnim;
     public SpriteFrameAnimator attackAnim;
+    public SpriteFrameAnimator dashAnim;
 
     [Header("帧率")]
     public float walkFps = 12f;
@@ -108,7 +109,8 @@ public class VisualSwitcher : MonoBehaviour
         if (fall && fallAnim == null) fall = false;
         if (land && landAnim == null) land = false;
 
-        bool runLike = run || dash || climb || (!idle && !walk && !jump && !fall && !land);
+        bool dashShow = dash && dashAnim != null;
+        bool runLike = run || (dash && !dashShow) || climb || (!idle && !walk && !jump && !fall && !land && !dashShow);
 
         if (st != lastState)
         {
@@ -131,6 +133,7 @@ public class VisualSwitcher : MonoBehaviour
         SetActive(jumpAnim != null ? jumpAnim.gameObject : null, !attacking && jump);
         SetActive(fallAnim != null ? fallAnim.gameObject : null, !attacking && fall);
         SetActive(landAnim != null ? landAnim.gameObject : null, !attacking && land);
+        SetActive(dashAnim != null ? dashAnim.gameObject : null, !attacking && dashShow);
         SetActive(attackAnim != null ? attackAnim.gameObject : null, attacking);
 
         if (walkAnim != null) walkAnim.fps = walkFps;

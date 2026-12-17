@@ -841,6 +841,7 @@ namespace EmptyChair.EditorTools
             var fall = BuildFrameVisual(rig.transform, "Assets/Art/Characters/FallFrames", "fall_", null, 12f, 26, false);
             var land = BuildFrameVisual(rig.transform, "Assets/Art/Characters/LandFrames", "land_", null, 18f, 26, false);
             var attackVis = BuildFrameVisual(rig.transform, "Assets/Art/Characters/AttackFrames", "attack_", null, 24f, 28, false);
+            var dashVis = BuildFrameVisual(rig.transform, "Assets/Art/Characters/DashFrames", "dash_", null, 24f, 29, false);
 
             var pc = player.AddComponent<PlayerController>();
             pc.groundCheck = gc.transform;
@@ -870,6 +871,7 @@ namespace EmptyChair.EditorTools
             sw.fallAnim = fall != null ? fall.GetComponent<SpriteFrameAnimator>() : null;
             sw.landAnim = land != null ? land.GetComponent<SpriteFrameAnimator>() : null;
             sw.attackAnim = attackVis != null ? attackVis.GetComponent<SpriteFrameAnimator>() : null;
+            sw.dashAnim = dashVis != null ? dashVis.GetComponent<SpriteFrameAnimator>() : null;
             if (sw.attackAnim != null) { sw.attackAnim.loop = false; sw.attackAnim.gameObject.SetActive(false); }
 
             return player;
@@ -924,6 +926,7 @@ namespace EmptyChair.EditorTools
                       : folder.Contains("Fall") ? "FallVisual"
                       : folder.Contains("Land") ? "LandVisual"
                       : folder.Contains("Attack") ? "AttackVisual"
+                      : folder.Contains("Dash") ? "DashVisual"
                       : "WalkVisual";
             var go = new GameObject(nm);
             go.transform.SetParent(parent, false);
