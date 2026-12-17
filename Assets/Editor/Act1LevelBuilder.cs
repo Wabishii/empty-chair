@@ -832,7 +832,7 @@ namespace EmptyChair.EditorTools
                     var rgo = new GameObject("rope");
                     rgo.transform.SetParent(root.transform, false);
                     rgo.transform.localPosition = new Vector3(sx * halfW, wireThick * 0.5f + ropeLen * 0.5f, 0f);
-                    rgo.transform.localScale = new Vector3(0.18f / rw, ropeLen / rh, 1f);
+                    rgo.transform.localScale = new Vector3(0.09f / rw, ropeLen / rh, 1f);
                     var rsr = rgo.AddComponent<SpriteRenderer>();
                     rsr.sprite = _rope;
                     rsr.sortingOrder = 9;

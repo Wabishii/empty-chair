@@ -41,6 +41,7 @@ namespace EmptyChair.EditorTools
 
             float bgCenterY = BuildBackdrops();
             BuildGround();
+            BuildWirePlatforms();
             if (!UseFull) BuildSeamPillars();
             BuildWalls();
             var player = BuildPlayer();
@@ -152,6 +153,70 @@ namespace EmptyChair.EditorTools
             go.transform.position = new Vector3(ArenaW * 0.5f, GROUND_Y - 0.5f, 0f);
             var bc = go.AddComponent<BoxCollider2D>();
             bc.size = new Vector2(ArenaW + 2f, 1f);
+        }
+
+        // ---------------- 钢丝平台（躲弹幕用，和 Act1 同款：单向、按↓可下穿）----------------
+        static void BuildWirePlatforms()
+        {
+            var parent = new GameObject("WirePlatforms").transform;
+            var cable = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/wire_cable.png");
+            var rope = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/wire_rope.png");
+            if (cable == null || rope == null) { Debug.LogWarning("[Boss] 钢丝素材缺失，跳过"); return; }
+
+            // (中心 x, 顶面 y, 宽度)    地面 2.7，跳跃最高约 +2（单跳）/ +3.5（二段跳）
+            float[,] specs =
+            {
+                {  8.0f, 5.2f, 3.6f },
+                { 16.0f, 5.4f, 4.0f },
+                { 24.0f, 6.6f, 3.6f },
+                { 33.0f, 5.4f, 4.0f },
+                { 42.0f, 6.8f, 3.8f },
+                { 50.0f, 5.3f, 3.4f },
+            };
+
+            const float wireThick = 0.10f;
+            int n = 0;
+            for (int i = 0; i < specs.GetLength(0); i++)
+            {
+                float cx = specs[i, 0], topY = specs[i, 1], width = specs[i, 2];
+                var root = new GameObject("WirePlatform_" + i);
+                root.transform.SetParent(parent, false);
+                root.transform.position = new Vector3(cx, topY - wireThick * 0.5f, 0f);
+
+                var bc = root.AddComponent<BoxCollider2D>();
+                bc.size = new Vector2(width, wireThick);
+                bc.usedByEffector = true;
+                var eff = root.AddComponent<PlatformEffector2D>();
+                eff.useOneWay = true;
+                eff.surfaceArc = 170f;
+                eff.useColliderMask = false;
+                root.AddComponent<OneWayPlatform>();
+
+                float cw = cable.rect.width / cable.pixelsPerUnit;
+                float ch = cable.rect.height / cable.pixelsPerUnit;
+                var cgo = new GameObject("cable");
+                cgo.transform.SetParent(root.transform, false);
+                cgo.transform.localScale = new Vector3(width / cw, (wireThick + 0.05f) / ch, 1f);
+                var sr = cgo.AddComponent<SpriteRenderer>();
+                sr.sprite = cable; sr.sortingOrder = 10;
+
+                float rw = rope.rect.width / rope.pixelsPerUnit;
+                float rh = rope.rect.height / rope.pixelsPerUnit;
+                const float ropeTop = 22.0f;
+                float ropeLen = Mathf.Max(0.6f, ropeTop - topY);
+                float halfW = Mathf.Max(0.15f, width * 0.5f - 0.14f);
+                foreach (float sx in new[] { -1f, 1f })
+                {
+                    var rgo = new GameObject("rope");
+                    rgo.transform.SetParent(root.transform, false);
+                    rgo.transform.localPosition = new Vector3(sx * halfW, wireThick * 0.5f + ropeLen * 0.5f, 0f);
+                    rgo.transform.localScale = new Vector3(0.09f / rw, ropeLen / rh, 1f);
+                    var rsr = rgo.AddComponent<SpriteRenderer>();
+                    rsr.sprite = rope; rsr.sortingOrder = 9;
+                }
+                n++;
+            }
+            Debug.Log($"[Boss] 钢丝平台 {n} 个（躲弹幕用）");
         }
 
         static void BuildWalls()

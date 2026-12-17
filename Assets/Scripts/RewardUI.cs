@@ -147,6 +147,8 @@ public class RewardUI : MonoBehaviour
         if (chosen || picks == null || i < 0 || i >= picks.Length) return;
         chosen = true;
         Upgrades.Apply(picks[i].id);
+        var pu = FindObjectOfType<PlayerUpgrades>();
+        if (pu != null) pu.ApplyAll();          // 立刻生效（不等下次过场）
         Debug.Log("[Reward] 选择：" + picks[i].name + "（" + picks[i].desc + "）");
         Time.timeScale = 1f;
         var cb = onDone;
