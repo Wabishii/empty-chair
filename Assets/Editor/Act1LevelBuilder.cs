@@ -12,6 +12,7 @@ using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using Cinemachine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
@@ -127,15 +128,17 @@ namespace EmptyChair.EditorTools
             cam.transform.position = new Vector3(9.6f, bgCenterY, -10f);
             cam.backgroundColor = new Color(0.04f, 0.05f, 0.07f);
 
-            if (cam.GetComponent<CameraShake>() == null) cam.gameObject.AddComponent<CameraShake>();
-
-            var follow = cam.GetComponent<CameraFollow>();
-            if (follow == null) follow = cam.gameObject.AddComponent<CameraFollow>();
+            // CameraRig：原来的跟随/抖动逻辑挂在 rig 上；实际相机位姿由 Cinemachine 驱动
+            var rigGo = new GameObject("CameraRig");
+            rigGo.transform.position = new Vector3(9.6f, bgCenterY, 0f);
+            rigGo.AddComponent<CameraShake>();
+            var follow = rigGo.AddComponent<CameraFollow>();
             follow.target = player.transform;
             follow.offset = new Vector2(0f, bgCenterY - GROUND_Y);
             follow.minX = RoomW * 0.5f - 3f;        // 房间内可平移 ±3
             follow.maxX = RoomW * 0.5f + 3f;
             follow.minY = bgCenterY; follow.maxY = bgCenterY;   // 垂直锁定
+            SetupCinemachine(cam, rigGo.transform);
 
             // ---------- 光照与后处理 ----------
             var lightGo = new GameObject("Global Light 2D");
@@ -200,6 +203,74 @@ namespace EmptyChair.EditorTools
             }
             Debug.Log($"[Level] 敌人 {enemyCount} 个（布局里共 {(data.enemies == null ? 0 : data.enemies.Length)}）");
 
+            // ---------- 额外敌人：保证每个房间至少 2 波 ----------
+            var extraEnemies = new (string type, float x)[]
+            {
+                ("paper_audience", 17f),
+                ("paper_audience", 38f),
+                ("paper_audience", 44f),
+                ("paper_audience", 68f),
+                ("paper_audience", 148f),
+                // 新旧房间里的纸蛾（飞行弹幕）
+                ("flyer", 95f),
+                ("flyer", 112f),
+                // 新房间 6 / 7
+                ("paper_audience", 156f),
+                ("flyer", 163f),
+                ("paper_audience", 172f),
+                ("flyer", 188f),
+                ("paper_audience", 196f),
+            };
+            foreach (var xe in extraEnemies)
+            {
+                if (xe.type == "paper_audience") BuildEnemy(enemyRoot, xe.x, GROUND_Y, -1);
+                else if (xe.type == "flyer") BuildFlyer(enemyRoot, xe.x, GROUND_Y + 2.8f);
+                enemyCount++;
+            }
+            Debug.Log($"[Level] 敌人共 {enemyCount} 个（含额外补充）");
+
+            // ---------- 波次：每个房间至少 2 波 ----------
+            var wdGo = new GameObject("WaveDirector");
+            var wd = wdGo.AddComponent<WaveDirector>();
+            wd.player = player.transform;
+            var roomList = new List<RoomWave>();
+            int roomWaveCount = 0;
+
+            int roomTotal = Mathf.CeilToInt(levelW / RoomW);
+            for (int r = 0; r < roomTotal; r++)
+            {
+                var bucket = new List<GameObject>();
+                float rx0 = r * RoomW, rx1 = rx0 + RoomW;
+                for (int k = 0; k < enemyRoot.childCount; k++)
+                {
+                    var ch = enemyRoot.GetChild(k).gameObject;
+                    float ex = ch.transform.position.x;
+                    if (ex >= rx0 && ex < rx1) bucket.Add(ch);
+                }
+                bucket.Sort((a, bb) => a.transform.position.x.CompareTo(bb.transform.position.x));
+
+                var rw = new RoomWave { xMin = rx0, xMax = rx1 };
+                if (bucket.Count == 1)
+                {
+                    rw.waves = new[] { new WaveGroup { enemies = new[] { bucket[0] } } };
+                }
+                else if (bucket.Count >= 2)
+                {
+                    int cut = Mathf.Clamp(bucket.Count / 2, 1, bucket.Count - 1);
+                    rw.waves = new[] {
+                        new WaveGroup { enemies = bucket.GetRange(0, cut).ToArray() },
+                        new WaveGroup { enemies = bucket.GetRange(cut, bucket.Count - cut).ToArray() },
+                    };
+                }
+                else rw.waves = new WaveGroup[0];
+
+                roomList.Add(rw);
+                roomWaveCount += rw.waves.Length;
+                Debug.Log($"[Level] 房间{r} 敌人 {bucket.Count} → {rw.waves.Length} 波");
+            }
+            wd.rooms = roomList.ToArray();
+            Debug.Log($"[Level] 波次：{roomTotal} 个房间共 {roomWaveCount} 波");
+
             // ---------- 剧情 NPC：剧场看守 ----------
             var npcSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Characters/NPC/npc_keeper.png");
             if (npcSprite != null)
@@ -219,17 +290,35 @@ namespace EmptyChair.EditorTools
                 var nd = npcGo.AddComponent<NpcDialogue>();
                 nd.title = "剧场看守";
                 nd.pages = new[] {
-                    "……唔？还有人在走这条路？",
-                    "这剧场的门，早就不开了。",
-                    "你要往下走？……那地方，我不太想提。",
-                    "第八十七场之后，就没人再开场了。"
+                    "……灯还亮着啊。我还以为，那场灾难过后，这里再也不会亮灯了。",
+                    "我是在这个剧场里长大的，那时候一拉开幕布，台下总是坐得满满的。",
+                    "从前这儿有个学拉琴的小姑娘，叫塞西莉亚，每天傍晚都在后台练琴，拉完了台下就有人鼓掌。",
+                    "后来炸弹落了下来，演员、观众，还有那些没来得及演完的戏，全都没了。",
+                    "这么些年我一个人守着后台，假人会自己走动，纸人会自己说话，我都见惯了。",
+                    "要是有人想知道自己是谁，就沿着这条路一直往前走吧，走到头就什么都明白了。",
+                    "这地方没有别的路，往前走，别回头。"
+                };
+                nd.pagesAfter = new[] {
+                    "……这机器又转起来了。",
+                    "那年以后，这里就再没安静过。",
+                    "……又回来了吗。",
+                    "也没关系。到了这里的，没有谁的灵魂能真的离开。",
+                    "按下那台机器，一切就又会重新来一遍。"
+                };
+                nd.pagesAfter = new[] {
+                    "……你把它拆了？",
+                    "线断了，它就只是纸了。",
+                    "我？我只是个看门的。",
+                    "……那些线，是我放的。",
+                    "别用这种眼神。这剧场的规矩——总得有人拉线。",
+                    "下一场，我还在这儿。"
                 };
                 Debug.Log("[Level] 剧情 NPC 已放置 x=30.5");
             }
             else Debug.Log("[Level] NPC 贴图缺失，跳过：Assets/Art/Characters/NPC/npc_keeper.png");
 
-            // ---------- 隐藏区域：舞台下方（独立一屏，x=200） ----------
-            const float HiddenX = 200f;
+            // ---------- 隐藏区域：舞台下方（独立一屏，x=260） ----------
+            const float HiddenX = 260f;
             var hiddenRoot = new GameObject("HiddenArea").transform;
             MakeGround(hiddenRoot, HiddenX, HiddenX + 19.2f);
             BuildBackdrop(hiddenRoot, HiddenX + 9.6f,
@@ -449,6 +538,9 @@ namespace EmptyChair.EditorTools
             sfx.jump   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_jump.wav");
             sfx.land   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_land.wav");
             sfx.note   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_note.wav");
+            sfx.step   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_step.wav");
+            sfx.eshot  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_eshot.wav");
+            sfx.edie   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_edie.wav");
             Debug.Log($"[Level] 音效已挂载");
 
             // ---------- 血量 UI ----------
@@ -548,7 +640,7 @@ namespace EmptyChair.EditorTools
             lore.bodyText = bodyTxt;
 
             // ---------- 隐藏区里的可拾取物品 ----------
-            var itemGo = new GameObject("Item_BrokenString");
+            var itemGo = new GameObject("Item_Neck");
             itemGo.transform.SetParent(hiddenRoot, false);
             itemGo.transform.position = new Vector3(HiddenX + 9.0f, GROUND_Y + 1.1f, 0f);
             var itemCol = itemGo.AddComponent<BoxCollider2D>();
@@ -558,21 +650,22 @@ namespace EmptyChair.EditorTools
             var itemVis = new GameObject("Visual");
             itemVis.transform.SetParent(itemGo.transform, false);
             var itemSr = itemVis.AddComponent<SpriteRenderer>();
-            var itemSp = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/prop_string.png");
+            var itemSp = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/item_neck.png");
+            if (itemSp == null) itemSp = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/prop_string.png");
             if (itemSp != null) itemSr.sprite = itemSp;
             itemSr.color = Color.white;
             itemSr.sortingOrder = 8;
             itemVis.transform.localScale = Vector3.one * 0.82f;
 
             var pickup = itemGo.AddComponent<ItemPickup>();
-            pickup.itemId = "broken_string";
-            pickup.itemName = "断裂的琴弦";
+            pickup.itemId = "neck";
+            pickup.itemName = "琴头";
             pickup.popup = lore;
             pickup.visual = itemVis.transform;
             pickup.lore = new string[] {
-                "一截断掉的琴弦，缠在生锈的弦轴上，还连着半张烧焦的节目单。",
-                "节目单上印着：「第八十七场 · 主角：空」",
-                "后面的名字被人用指甲刮掉了，刮痕很深。"
+                "一截木制的琴头，涡卷形的，上面还缠着半截断掉的琴弦。",
+                "琴头背面有几道细细的刻痕，像是小孩子用指甲划上去的名字，已经磨得看不太清了。",
+                "断口很新，像是被人硬生生掰下来的，也许它本来还有另一半。"
             };
             Debug.Log("[Level] 隐藏区物品已放置 x=" + (HiddenX + 9.0f));
 
@@ -595,7 +688,11 @@ namespace EmptyChair.EditorTools
             he.targetArea = 5;
             he.standY = GROUND_Y;
 
-            var sc = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+// ---------- BGM ----------
+            var ___bgmGo = new GameObject("Bgm");
+            var ___bgm = ___bgmGo.AddComponent<BgmPlayer>();
+            ___bgm.clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_act1.wav");
+                        var sc = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
             EditorSceneManager.SaveScene(sc, ScenePath);
             AssetDatabase.Refresh();
             Debug.Log($"[Level] 关卡生成完成：{ScenePath}");
@@ -643,6 +740,36 @@ namespace EmptyChair.EditorTools
             var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
             go.name = "BossDuelist";
             go.transform.position = new Vector3(x, y, 0f);
+        }
+
+        static void BuildFlyer(Transform parent, float x, float y)
+        {
+            var sp = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Characters/Flyer/flyer_moth.png");
+            if (sp == null) { Debug.LogWarning("[Level] 纸蛾贴图缺失"); return; }
+
+            var go = new GameObject($"Flyer_{x:F0}");
+            go.transform.SetParent(parent, false);
+            go.transform.position = new Vector3(x, y, 0f);
+
+            var vis = new GameObject("Visual");
+            vis.transform.SetParent(go.transform, false);
+            var sr = vis.AddComponent<SpriteRenderer>();
+            sr.sprite = sp;
+            sr.sortingOrder = 7;
+            float k = 1.1f / Mathf.Max(0.01f, sp.bounds.size.x);
+            vis.transform.localScale = new Vector3(k, k, 1f);
+
+            var col = go.AddComponent<BoxCollider2D>();
+            col.isTrigger = true;
+            col.size = new Vector2(0.9f, 0.55f);
+
+            var rb = go.AddComponent<Rigidbody2D>();
+            rb.bodyType = RigidbodyType2D.Kinematic;
+            rb.gravityScale = 0f;
+
+            var fe = go.AddComponent<FlyerEnemy>();
+            fe.bulletSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/fx_note.png");
+            fe.hp = 2;
         }
 
         static void BuildMarionette(Transform parent, float x, float y)
@@ -709,6 +836,33 @@ namespace EmptyChair.EditorTools
             return centerY;
         }
 
+        /// <summary>Cinemachine 接入：Brain + VirtualCamera 跟随 CameraRig</summary>
+        public static void SetupCinemachine(Camera cam, Transform rig)
+        {
+            var brain = cam.GetComponent<CinemachineBrain>();
+            if (brain == null) brain = cam.gameObject.AddComponent<CinemachineBrain>();
+            brain.m_UpdateMethod = CinemachineBrain.UpdateMethod.ManualUpdate;
+            var drv = cam.GetComponent<CinemachineDriver>();
+            if (drv == null) drv = cam.gameObject.AddComponent<CinemachineDriver>();
+            drv.brain = brain;
+            brain.m_DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Style.EaseInOut, 1.2f);
+
+            var oldV = GameObject.Find("CM vcam");
+            if (oldV != null) UnityEngine.Object.DestroyImmediate(oldV);
+
+            var vGo = new GameObject("CM vcam");
+            var vcam = vGo.AddComponent<CinemachineVirtualCamera>();
+            vcam.Follow = rig;
+            vcam.Priority = 10;
+            var body = vcam.AddCinemachineComponent<CinemachineTransposer>();
+            body.m_BindingMode = CinemachineTransposer.BindingMode.WorldSpace;
+            body.m_FollowOffset = new Vector3(0f, 0f, -10f);
+            body.m_XDamping = 0f; body.m_YDamping = 0f; body.m_ZDamping = 0f;
+            vcam.m_Lens.Orthographic = true;
+            vcam.m_Lens.OrthographicSize = cam.orthographicSize;
+            Debug.Log($"[Cam] Cinemachine 已接入，正交 {cam.orthographicSize}");
+        }
+
         static void BuildPlatform(Transform parent, Plat p)
         {
             float topY   = p.y / PPU;
@@ -756,7 +910,7 @@ namespace EmptyChair.EditorTools
                     var rgo = new GameObject("rope");
                     rgo.transform.SetParent(root.transform, false);
                     rgo.transform.localPosition = new Vector3(sx * halfW, wireThick * 0.5f + ropeLen * 0.5f, 0f);
-                    rgo.transform.localScale = new Vector3(0.18f / rw, ropeLen / rh, 1f);
+                    rgo.transform.localScale = new Vector3(0.09f / rw, ropeLen / rh, 1f);
                     var rsr = rgo.AddComponent<SpriteRenderer>();
                     rsr.sprite = _rope;
                     rsr.sortingOrder = 9;
@@ -794,6 +948,7 @@ namespace EmptyChair.EditorTools
             var fall = BuildFrameVisual(rig.transform, "Assets/Art/Characters/FallFrames", "fall_", null, 12f, 26, false);
             var land = BuildFrameVisual(rig.transform, "Assets/Art/Characters/LandFrames", "land_", null, 18f, 26, false);
             var attackVis = BuildFrameVisual(rig.transform, "Assets/Art/Characters/AttackFrames", "attack_", null, 24f, 28, false);
+            var dashVis = BuildFrameVisual(rig.transform, "Assets/Art/Characters/DashFrames", "dash_", null, 24f, 29, false);
 
             var pc = player.AddComponent<PlayerController>();
             pc.groundCheck = gc.transform;
@@ -801,6 +956,12 @@ namespace EmptyChair.EditorTools
 
             if (player.GetComponent<PlayerHurt>() == null)
                 player.AddComponent<PlayerHurt>();
+            if (player.GetComponent<PlayerUpgrades>() == null)
+                player.AddComponent<PlayerUpgrades>();
+            if (player.GetComponent<DashAfterimage>() == null)
+                player.AddComponent<DashAfterimage>();
+            if (player.GetComponent<ControlsHint>() == null)
+                player.AddComponent<ControlsHint>();
 
             var atk = player.AddComponent<PlayerAttack>();
             atk.pc = pc;
@@ -821,6 +982,7 @@ namespace EmptyChair.EditorTools
             sw.fallAnim = fall != null ? fall.GetComponent<SpriteFrameAnimator>() : null;
             sw.landAnim = land != null ? land.GetComponent<SpriteFrameAnimator>() : null;
             sw.attackAnim = attackVis != null ? attackVis.GetComponent<SpriteFrameAnimator>() : null;
+            sw.dashAnim = dashVis != null ? dashVis.GetComponent<SpriteFrameAnimator>() : null;
             if (sw.attackAnim != null) { sw.attackAnim.loop = false; sw.attackAnim.gameObject.SetActive(false); }
 
             return player;
@@ -875,6 +1037,7 @@ namespace EmptyChair.EditorTools
                       : folder.Contains("Fall") ? "FallVisual"
                       : folder.Contains("Land") ? "LandVisual"
                       : folder.Contains("Attack") ? "AttackVisual"
+                      : folder.Contains("Dash") ? "DashVisual"
                       : "WalkVisual";
             var go = new GameObject(nm);
             go.transform.SetParent(parent, false);

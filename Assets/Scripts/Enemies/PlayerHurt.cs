@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// 演示用：让主角能被纸人打到。
@@ -29,6 +31,15 @@ public class PlayerHurt : MonoBehaviour, IDamageable
     public void TakeDamage(int amount, Vector2 fromPosition)
     {
         if (dead) return;
+
+        // 闪避无敌帧：Dash 期间不受伤、不击退
+        var pcInv = GetComponent<PlayerController>();
+        if (pcInv != null && pcInv.IsDashing)
+        {
+            Debug.Log("[PlayerHurt] 闪避无敌，伤害被闪掉");
+            return;
+        }
+
         hp -= amount;
         flash = flashTime;
 
@@ -60,6 +71,8 @@ public class PlayerHurt : MonoBehaviour, IDamageable
         dead = true;
         hp = 0;
         var pc = GetComponent<PlayerController>();
+        var vsD = GetComponent<VisualSwitcher>();
+        if (vsD != null) vsD.SetDeath(true, pc != null && pc.facing >= 0 ? 1f : -1f);
         if (pc != null) pc.enabled = false;
         var rb = GetComponent<Rigidbody2D>();
         if (rb != null) rb.velocity = Vector2.zero;
@@ -69,6 +82,21 @@ public class PlayerHurt : MonoBehaviour, IDamageable
         else
             yield return new WaitForSeconds(0.45f);
 
+        bool hard = Difficulty.Hard;
+
+        if (hard)
+        {
+            // 困难：黑屏显示「又一遍……」，然后从头开始
+            yield return ShowDeathText(1.4f);
+            GameState.ClearAll();
+            SceneManager.LoadScene("Act1_Level");
+            yield break;
+        }
+
+        // 简单：显示「又一遍……」，回当前房间起点
+        yield return ShowDeathText(0.7f);
+
+        if (vsD != null) vsD.SetDeath(false);
         if (respawn != null) respawn.TeleportToAreaStart();
         hp = maxHp;
         if (rb != null) rb.velocity = Vector2.zero;
@@ -84,6 +112,38 @@ public class PlayerHurt : MonoBehaviour, IDamageable
         if (pc != null) pc.enabled = true;
         dead = false;
         Debug.Log("[PlayerHurt] 已重生，血量回满");
+    }
+
+    /// <summary>黑屏上淡入一行「又一遍……」，停留 hold 秒后销毁</summary>
+    System.Collections.IEnumerator ShowDeathText(float hold)
+    {
+        var go = new GameObject("DeathTextCanvas");
+        var canvas = go.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 3000;
+
+        var tgo = new GameObject("T");
+        tgo.transform.SetParent(go.transform, false);
+        var rt = tgo.AddComponent<RectTransform>();
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta = new Vector2(900f, 80f);
+        var t = tgo.AddComponent<Text>();
+        t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        t.fontSize = 40;
+        t.alignment = TextAnchor.MiddleCenter;
+        t.color = new Color(0.85f, 0.82f, 0.75f, 0f);
+        t.text = "又一遍……";
+        t.raycastTarget = false;
+
+        float k = 0f;
+        while (k < 0.35f)
+        {
+            k += Time.unscaledDeltaTime;
+            var c = t.color; c.a = Mathf.Clamp01(k / 0.35f); t.color = c;
+            yield return null;
+        }
+        yield return new WaitForSecondsRealtime(hold);
+        Destroy(go);
     }
 
     void Update()

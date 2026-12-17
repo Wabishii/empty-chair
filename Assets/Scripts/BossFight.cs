@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.Playables;
+using Cinemachine;
 using UnityEngine.UI;
 
 /// <summary>
@@ -24,6 +26,24 @@ public class BossFight : MonoBehaviour
     [Header("Boss")]
     public float bossTriggerX = 40f;      // 玩家越过这里，战斗开始
     public BossPaper boss;
+    public PlayableDirector introDirector;      // Boss 登场名卡（Timeline）
+    public CinemachineVirtualCamera introCam;   // Boss 登场特写（第二台 vcam）
+    public AudioClip endBgm;                    // 剧终音乐
+
+    [Header("最终掉落 / 结局")]
+    public Sprite dropSprite;               // 掉落物贴图
+    public string endingScene = "EndingA";
+
+    [Header("Boss 定位 / 掉落配置")]
+    public bool isFinalBoss = true;
+    public string nextScene = "Act2_Level";         // 非最终 Boss：拾取后走向的场景
+    public string dropItemId = "violin_broken";
+    public string dropItemName = "缺琴头的小提琴";
+    [TextArea] public string[] dropLore;
+    public string requireItemId = "neck";
+    public string synthItemId = "violin";
+    public string synthName = "小提琴";
+    [TextArea] public string[] synthLore;
 
     [Header("结算")]
     public CanvasGroup endGroup;
@@ -34,6 +54,8 @@ public class BossFight : MonoBehaviour
 
     bool started;
     bool cleared;
+    bool dropSpawned;
+    bool goingEnding;
 
     void Start()
     {
@@ -63,6 +85,16 @@ public class BossFight : MonoBehaviour
                 barFill.fillAmount = f;
             }
         }
+
+        // 打完 Boss + 拾取过掉落物，走到场地右端 → 最终 Boss 进结局 A / 中 Boss 进下一关
+        if (cleared && dropSpawned && !goingEnding && player != null
+            && player.transform.position.x > arenaRight - 2.5f)
+        {
+            goingEnding = true;
+            string target = isFinalBoss ? endingScene : nextScene;
+            Debug.Log($"[Boss] 离开场地 → {target}（isFinalBoss={isFinalBoss}）");
+            UnityEngine.SceneManagement.SceneManager.LoadScene(target);
+        }
     }
 
     void StartFight()
@@ -71,7 +103,15 @@ public class BossFight : MonoBehaviour
         if (leftDoor != null) leftDoor.enabled = true;
         if (rightDoor != null) rightDoor.enabled = true;
         if (barGroup != null) barGroup.alpha = 1f;
+        if (introDirector != null) introDirector.Play();     // Timeline：名卡
+        if (introCam != null) { introCam.Priority = 20; StartCoroutine(IntroCamBack()); }   // 切 Boss 特写再切回
         Debug.Log($"[Boss] 战斗开始，boss={(boss != null)} hp={(boss != null ? boss.Hp : -1)}");
+    }
+
+    System.Collections.IEnumerator IntroCamBack()
+    {
+        yield return new WaitForSecondsRealtime(3.0f);
+        if (introCam != null) introCam.Priority = 0;
     }
 
     void HandleDefeated()
@@ -80,7 +120,10 @@ public class BossFight : MonoBehaviour
         if (leftDoor != null) leftDoor.enabled = false;
         if (rightDoor != null) rightDoor.enabled = false;
         if (barGroup != null) StartCoroutine(FadeBarOut());
-        if (endGroup != null) StartCoroutine(ShowEnding());
+        // 最终 Boss：三选一 → 生成掉落（缺琴头的小提琴）→ 走到场地右端进入结局 A
+        RewardUI.Show("残  响 · 选择一项", () => StartCoroutine(AfterBossReward()));
+        PlayerPrefs.SetInt("ec_boss_cleared", 1);
+        PlayerPrefs.Save();
         Debug.Log("[Boss] 已击败");
     }
 
@@ -96,19 +139,48 @@ public class BossFight : MonoBehaviour
         barGroup.alpha = 0f;
     }
 
-    System.Collections.IEnumerator ShowEnding()
+    System.Collections.IEnumerator AfterBossReward()
     {
-        yield return new WaitForSecondsRealtime(1.0f);
-        float t = 0f;
-        while (t < 1.2f)
-        {
-            t += Time.unscaledDeltaTime;
-            endGroup.alpha = Mathf.Clamp01(t / 1.2f);
-            yield return null;
-        }
-        endGroup.alpha = 1f;
-        yield return new WaitForSecondsRealtime(endHold);
-        UnityEngine.SceneManagement.SceneManager.LoadScene(mainMenuScene);
+        yield return null;
+        SpawnFinalDrop();
+    }
+
+    void SpawnFinalDrop()
+    {
+        if (dropSpawned) return;
+        dropSpawned = true;
+
+        float px = (arenaLeft + arenaRight) * 0.5f;
+        var go = new GameObject("Item_ViolinBroken");
+        go.transform.position = new Vector3(px, 2.7f + 1.1f, 0f);
+        var col = go.AddComponent<BoxCollider2D>();
+        col.isTrigger = true;
+        col.size = new Vector2(1.6f, 2.4f);
+
+        var vis = new GameObject("Visual");
+        vis.transform.SetParent(go.transform, false);
+        var sr = vis.AddComponent<SpriteRenderer>();
+        sr.sprite = dropSprite;
+        sr.sortingOrder = 8;
+        vis.transform.localScale = Vector3.one * 0.82f;
+
+        var ip = go.AddComponent<ItemPickup>();
+        ip.itemId = dropItemId;
+        ip.itemName = dropItemName;
+        ip.visual = vis.transform;
+        ip.requireItemId = requireItemId;
+        ip.synthItemId = synthItemId;
+        ip.synthName = synthName;
+        ip.lore = (dropLore != null && dropLore.Length > 0) ? dropLore : new[] {
+            "一把旧的小提琴，琴头断了，只剩下光秃秃的琴颈。",
+            "琴身里塞着一张发黄的票根，背面用铅笔画着一把歪歪扭扭的小琴。"
+        };
+        ip.synthLore = (synthLore != null && synthLore.Length > 0) ? synthLore : new[] {
+            "把琴头接回去，严丝合缝，像是它从来没有断过。",
+            "她忽然想起来了。她叫塞西莉亚·霍洛韦，小时候就坐在这后台的角落里，抱着这把琴，一遍一遍地拉给幕布那边的人听。",
+            "那时候台下还坐满了人，灯光很亮，曲子拉完了会有人鼓掌。"
+        };
+        Debug.Log("[Boss] 掉落：" + dropItemName);
     }
 
     void ApplyCameraBounds()

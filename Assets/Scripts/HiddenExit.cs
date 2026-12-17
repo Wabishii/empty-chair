@@ -43,6 +43,7 @@ public class HiddenExit : MonoBehaviour
             areaTr.ApplyCamY(false);
             areaTr.ForceArea(targetArea);
             player.position = new Vector3(targetArea * areaTr.AreaWidth + enterOffset, standY, 0f);
+            areaTr.SnapCameraToPlayer();
         }
         if (rb != null) rb.velocity = Vector2.zero;
 

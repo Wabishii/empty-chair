@@ -64,7 +64,8 @@ public class ActEnd : MonoBehaviour
             yield return null;
         }
 
-        SceneManager.LoadScene(nextScene);
+        // 三选一奖励 → 选完再进下一场景
+        RewardUI.Show("残  响 · 选择一项", () => SceneManager.LoadScene(nextScene));
     }
 
     IEnumerator FadeText(Text t, float dur)

@@ -40,15 +40,19 @@ namespace EmptyChair.EditorTools
                 bool mine = path.StartsWith("Assets/Art/Props")
                          || path.StartsWith("Assets/Art/UI")
                          || path.StartsWith("Assets/Art/Act1")
+                         || path.StartsWith("Assets/Art/Act2")
+                         || path.StartsWith("Assets/Art/Ending")
                          || path.StartsWith("Assets/Art/Platforms")
                          || path.StartsWith("Assets/Art/Characters/WalkFrames")
                          || path.StartsWith("Assets/Art/Characters/RunFrames")
                          || path.StartsWith("Assets/Art/Characters/JumpFrames")
                          || path.StartsWith("Assets/Art/Characters/FallFrames")
                          || path.StartsWith("Assets/Art/Characters/LandFrames")
-                         || path.StartsWith("Assets/Art/Characters/AttackFrames")
+                         || path.StartsWith("Assets/Art/Characters/AttackFrames") ||
+                    path.StartsWith("Assets/Art/Characters/DashFrames")
                          || path.StartsWith("Assets/Art/Characters/_")
                          || path.StartsWith("Assets/Art/Characters/NPC")
+                         || path.StartsWith("Assets/Art/Characters/Flyer")
                          || path == "Assets/Art/Characters/character_idle.png";
                 if (path.StartsWith("Assets/Art/Platforms/Placeholder")) mine = false;   // 队友的占位图，别动
     if (!mine) continue;
@@ -64,7 +68,8 @@ namespace EmptyChair.EditorTools
                     path.StartsWith("Assets/Art/Characters/JumpFrames") ||
                     path.StartsWith("Assets/Art/Characters/FallFrames") ||
                     path.StartsWith("Assets/Art/Characters/LandFrames") ||
-                    path.StartsWith("Assets/Art/Characters/AttackFrames")) ti.spritePixelsPerUnit = 200f;
+                    path.StartsWith("Assets/Art/Characters/AttackFrames") ||
+                    path.StartsWith("Assets/Art/Characters/DashFrames")) ti.spritePixelsPerUnit = 200f;
                 else if (path.StartsWith("Assets/Art/Characters/SideParts")) ti.spritePixelsPerUnit = ppuSide;
                 else if (path.StartsWith("Assets/Art/Characters/Parts")) ti.spritePixelsPerUnit = ppuFront;
                 else ti.spritePixelsPerUnit = 100f;

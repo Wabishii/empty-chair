@@ -10,6 +10,7 @@ public class PaperNote : MonoBehaviour
     public int damage = 1;
     public float gravity = 18f;
     public float lifeAfterLand = 3f;
+    public float hitRadius = 0.4f;
 
     Vector2 vel;
     Transform owner;
@@ -19,7 +20,7 @@ public class PaperNote : MonoBehaviour
     static Sprite _paperSprite;
 
     /// <summary>生成一张节目单</summary>
-    public static PaperNote Spawn(Vector3 pos, Vector2 velocity, float gravity, int damage, Sprite sprite = null, Transform ignore = null)
+    public static PaperNote Spawn(Vector3 pos, Vector2 velocity, float gravity, int damage, Sprite sprite = null, Transform ignore = null, float sizeMul = 1f)
     {
         var go = new GameObject("PaperNote");
         go.transform.position = pos;
@@ -30,13 +31,13 @@ public class PaperNote : MonoBehaviour
             // 用美术给的节目单贴图，按宽度缩到 0.6 世界单位
             srr.sprite = sprite;
             float sw = sprite.bounds.size.x;
-            go.transform.localScale = Vector3.one * (sw > 0.001f ? 0.6f / sw : 0.5f);
+            go.transform.localScale = Vector3.one * (sw > 0.001f ? 0.6f / sw : 0.5f) * sizeMul;
         }
         else
         {
             // 没配图就用程序生成的白纸片
             srr.sprite = PaperSprite();
-            go.transform.localScale = new Vector3(0.55f, 0.4f, 1f);
+            go.transform.localScale = new Vector3(0.55f, 0.4f, 1f) * sizeMul;
         }
         srr.color = Color.white;
         srr.sortingOrder = 12;
@@ -45,6 +46,7 @@ public class PaperNote : MonoBehaviour
         note.vel = velocity;
         note.gravity = gravity;
         note.damage = damage;
+        note.hitRadius = 0.4f * Mathf.Clamp(sizeMul, 1f, 1.6f);
         note.owner = ignore;
         return note;
     }
@@ -81,7 +83,7 @@ public class PaperNote : MonoBehaviour
             // 命中：用 OverlapCircleAll 逐个看，不能用 OverlapCircle
             // —— OverlapCircle 只返回"碰到的第一个"，经常是我方 Trigger 或地面，永远轮不到玩家。
             // 这里直接找实现了 IDamageable 的物体，不依赖标签，也不在乎碰撞体挂在哪一层。
-            var hits = Physics2D.OverlapCircleAll(transform.position, 0.4f);
+            var hits = Physics2D.OverlapCircleAll(transform.position, hitRadius);
             for (int i = 0; i < hits.Length; i++)
             {
                 var h = hits[i];
@@ -127,6 +129,7 @@ public class PaperNote : MonoBehaviour
             if (c == null) continue;
             if (c.isTrigger) continue;              // 跳过所有触发器（纸人自己、机关区）
             if (c.CompareTag("Player")) continue;   // 跳过玩家
+            if (owner != null && c.transform.IsChildOf(owner)) continue;   // 跳过发射者自己
             return true;
         }
         return false;

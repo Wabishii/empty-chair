@@ -292,7 +292,8 @@ public class PaperAudience : MonoBehaviour
         {
             float a = n == 1 ? 0f : Mathf.Lerp(-fanSpread * 0.5f, fanSpread * 0.5f, i / (float)(n - 1));
             Vector3 v3 = Quaternion.Euler(0f, 0f, a) * new Vector3(facing * throwSpeedX, throwSpeedY, 0f);
-            PaperNote.Spawn(origin, new Vector2(v3.x, v3.y), 0f, 1, noteSprite);   // 无重力直线
+            PaperNote.Spawn(origin, new Vector2(v3.x, v3.y), 0f, 1, noteSprite, null, 1.25f);
+                Sfx.PlayEShot();   // 无重力直线
         }
         cd = cooldown;
         Enter(State.Recover);
@@ -343,7 +344,9 @@ public class PaperAudience : MonoBehaviour
         state = State.Dead;
         if (col) col.enabled = false;
 
-        // 散成一地纸片：不新建美术，用同一张图切 8 片随机飞
+        // 倒地（同贴图生成尸体） + 散成一地纸片
+        Sfx.PlayEDie();
+        EnemyDeathBody.Spawn(sr, transform.position.y, -facing);
         ScatterPaper(8, sr.sprite);
 
         Destroy(gameObject, 0.05f);

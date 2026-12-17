@@ -18,6 +18,11 @@ public class VisualSwitcher : MonoBehaviour
     [Tooltip("视觉根节点，按朝向翻转 scale.x")]
     public Transform flipRoot;
 
+    [Header("死亡倒下")]
+    public float deathTilt = 84f;      // 倒下后旋转角度
+    bool deadVisual;
+    float deathDir = 1f;
+
     [Header("序列帧")]
     public SpriteFrameAnimator walkAnim;
     public SpriteFrameAnimator runAnim;
@@ -25,6 +30,7 @@ public class VisualSwitcher : MonoBehaviour
     public SpriteFrameAnimator fallAnim;
     public SpriteFrameAnimator landAnim;
     public SpriteFrameAnimator attackAnim;
+    public SpriteFrameAnimator dashAnim;
 
     [Header("帧率")]
     public float walkFps = 12f;
@@ -69,6 +75,14 @@ public class VisualSwitcher : MonoBehaviour
         hurtDir = dir >= 0f ? 1f : -1f;
     }
 
+    /// <summary>死亡姿态：true = 倒下（由 PlayerHurt 调用），dir = 倒向哪边</summary>
+    public void SetDeath(bool on, float dir = 1f)
+    {
+        deadVisual = on;
+        deathDir = dir >= 0f ? 1f : -1f;
+        if (!on && flipRoot != null) flipRoot.localRotation = Quaternion.identity;
+    }
+
     void LateUpdate()
     {
         if (pc == null) return;
@@ -86,10 +100,19 @@ public class VisualSwitcher : MonoBehaviour
             }
 
             float sign = pc.facing >= 0 ? 1f : -1f;
-            float sx = Mathf.Abs(hurtBase.x) * (1f + hurtStretch * hk);
-            float sy = Mathf.Abs(hurtBase.y) * (1f - hurtSquash * hk);
-            flipRoot.localScale = new Vector3(sign * sx, sy, hurtBase.z);
-            flipRoot.localRotation = Quaternion.Euler(0f, 0f, -hurtDir * hurtTilt * hk);
+            if (deadVisual)
+            {
+                // 死亡：向一侧倒下
+                flipRoot.localScale = new Vector3(sign * Mathf.Abs(hurtBase.x), Mathf.Abs(hurtBase.y), hurtBase.z);
+                flipRoot.localRotation = Quaternion.Euler(0f, 0f, -deathDir * deathTilt);
+            }
+            else
+            {
+                float sx = Mathf.Abs(hurtBase.x) * (1f + hurtStretch * hk);
+                float sy = Mathf.Abs(hurtBase.y) * (1f - hurtSquash * hk);
+                flipRoot.localScale = new Vector3(sign * sx, sy, hurtBase.z);
+                flipRoot.localRotation = Quaternion.Euler(0f, 0f, -hurtDir * hurtTilt * hk);
+            }
         }
 
         var st = pc.state;
@@ -108,7 +131,8 @@ public class VisualSwitcher : MonoBehaviour
         if (fall && fallAnim == null) fall = false;
         if (land && landAnim == null) land = false;
 
-        bool runLike = run || dash || climb || (!idle && !walk && !jump && !fall && !land);
+        bool dashShow = dash && dashAnim != null;
+        bool runLike = run || (dash && !dashShow) || climb || (!idle && !walk && !jump && !fall && !land && !dashShow);
 
         if (st != lastState)
         {
@@ -131,6 +155,7 @@ public class VisualSwitcher : MonoBehaviour
         SetActive(jumpAnim != null ? jumpAnim.gameObject : null, !attacking && jump);
         SetActive(fallAnim != null ? fallAnim.gameObject : null, !attacking && fall);
         SetActive(landAnim != null ? landAnim.gameObject : null, !attacking && land);
+        SetActive(dashAnim != null ? dashAnim.gameObject : null, !attacking && dashShow);
         SetActive(attackAnim != null ? attackAnim.gameObject : null, attacking);
 
         if (walkAnim != null) walkAnim.fps = walkFps;

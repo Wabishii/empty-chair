@@ -62,6 +62,8 @@ public class PlayerController : MonoBehaviour
     /// <summary>受击硬直：期间不接管水平速度，让击退生效</summary>
     public void HurtLock(float t) { hurtLock = Mathf.Max(hurtLock, t); }
 
+    public bool IsDashing => dashTimer > 0f;
+
     public bool Grounded =>
         groundCheck != null && rb != null && rb.velocity.y <= 0.1f &&
         Physics2D.OverlapCircle(groundCheck.position, groundRadius, groundMask);
@@ -228,8 +230,25 @@ public class PlayerController : MonoBehaviour
             else state = State.Run;
         }
 
+        // ---------- 脚步声 ----------
+        if (g && state != State.Dash && Mathf.Abs(rb.velocity.x) > 0.6f)
+        {
+            stepTimer -= Time.deltaTime;
+            if (stepTimer <= 0f)
+            {
+                Sfx.PlayStep();
+                stepTimer = Mathf.Abs(rb.velocity.x) > walkThreshold ? 0.30f : 0.38f;
+            }
+        }
+        else
+        {
+            stepTimer = 0f;
+        }
+
         velocity = rb.velocity;
     }
+
+    float stepTimer;
 
     void OnDrawGizmosSelected()
     {

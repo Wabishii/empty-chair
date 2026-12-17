@@ -11,6 +11,8 @@ public static class GameState
     static HashSet<string> items;
     static bool loaded;
 
+    public static event System.Action OnChanged;
+
     static void Load()
     {
         if (loaded) return;
@@ -34,6 +36,7 @@ public static class GameState
         if (!items.Add(id)) return false;
         PlayerPrefs.SetString(KeyItems, string.Join(",", items));
         PlayerPrefs.Save();
+        OnChanged?.Invoke();
         return true;
     }
 
@@ -44,7 +47,16 @@ public static class GameState
         loaded = true;
         items = new HashSet<string>();
         PlayerPrefs.DeleteKey(KeyItems);
+        Upgrades.ClearAll();
+        PlayerPrefs.DeleteKey("ec_boss_cleared");
         PlayerPrefs.Save();
+        OnChanged?.Invoke();
+    }
+
+    public static System.Collections.Generic.List<string> GetItems()
+    {
+        Load();
+        return new System.Collections.Generic.List<string>(items);
     }
 
     /// <summary>调试用：列出已拾取</summary>

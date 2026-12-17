@@ -136,7 +136,11 @@ namespace EmptyChair.EditorTools
             // onClick 在运行时由 MainMenu.Start() 绑定
             // （编辑器里 AddListener 不会被序列化，等于没绑）
 
-            // ---------- 保存 ----------
+// ---------- BGM ----------
+            var ___bgmGo = new GameObject("Bgm");
+            var ___bgm = ___bgmGo.AddComponent<BgmPlayer>();
+            ___bgm.clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_menu.wav");
+                        // ---------- 保存 ----------
             System.IO.Directory.CreateDirectory("Assets/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddToBuildSettings();

@@ -1,8 +1,8 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 /// <summary>
-/// 剧情 NPC：玩家靠近触发一次对话（复用 LorePopup 面板），
-/// 离开后再靠近会翻到下一页。
+/// 剧情 NPC：靠近显示「按 Y 对话」提示，按 Y 翻一页（复用 LorePopup 面板）。
 /// </summary>
 public class NpcDialogue : MonoBehaviour
 {
@@ -10,16 +10,47 @@ public class NpcDialogue : MonoBehaviour
     [TextArea(2, 4)]
     public string[] pages;
     public float triggerRadius = 2.4f;
-    public float showHold = 4.0f;
+
+    [Header("通关后（Boss 已击败）")]
+    public string[] pagesAfter;
+    public string clearedKey = "ec_boss_cleared";
 
     int page;
-    bool wasInside;
     Transform player;
+    GameObject hintCanvas;
+    bool wasInside;
 
     void Start()
     {
         var p = GameObject.FindWithTag("Player");
         if (p != null) player = p.transform;
+        BuildHint();
+    }
+
+    void BuildHint()
+    {
+        hintCanvas = new GameObject("NpcHintCanvas");
+        var canvas = hintCanvas.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 1001;
+        var scaler = hintCanvas.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+
+        var tgo = new GameObject("Hint");
+        tgo.transform.SetParent(hintCanvas.transform, false);
+        var rt = tgo.AddComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0.5f, 0.12f); rt.anchorMax = new Vector2(0.5f, 0.12f);
+        rt.sizeDelta = new Vector2(600f, 60f);
+        var t = tgo.AddComponent<Text>();
+        t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        t.fontSize = 28;
+        t.alignment = TextAnchor.MiddleCenter;
+        t.color = new Color(0.96f, 0.92f, 0.84f);
+        t.text = "按 Y 对话";
+        t.raycastTarget = false;
+
+        hintCanvas.SetActive(false);
     }
 
     void Update()
@@ -36,14 +67,19 @@ public class NpcDialogue : MonoBehaviour
                 + Mathf.Abs(player.position.y - transform.position.y) * 0.5f;
         bool inside = d < triggerRadius;
 
-        if (inside && !wasInside)
+        if (hintCanvas != null && inside != wasInside) hintCanvas.SetActive(inside);
+        wasInside = inside;
+
+        if (inside && Input.GetKeyDown(KeyCode.Y))
         {
-            // 一次翻一页
-            string text = pages[Mathf.Min(page, pages.Length - 1)];
+            bool cleared = PlayerPrefs.GetInt(clearedKey, 0) == 1;
+            var usePages = (cleared && pagesAfter != null && pagesAfter.Length > 0) ? pagesAfter : pages;
+            string text = usePages[Mathf.Min(page, usePages.Length - 1)];
             if (LorePopup.Instance != null)
                 LorePopup.Instance.Show(title, new[] { text });
-            page = (page + 1) % pages.Length;
+            else
+                SimpleLore.Show(title, new[] { text });
+            page = (page + 1) % usePages.Length;
         }
-        wasInside = inside;
     }
 }

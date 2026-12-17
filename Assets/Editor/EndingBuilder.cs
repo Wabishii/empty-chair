@@ -1,0 +1,195 @@
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.Timeline;
+
+namespace EmptyChair.EditorTools
+{
+    /// <summary>结局场景构建：EndingA（摄影棚，老人 + 摄影机）/ EndingB（封面舞台，椅子）。</summary>
+    public static class EndingBuilder
+    {
+        const float GROUND_Y = 2.70f;
+        const string EndingA = "Assets/Scenes/EndingA.unity";
+        const string EndingB = "Assets/Scenes/EndingB.unity";
+
+        [MenuItem("Theater/16. Build Ending A (Studio)", false, 16)]
+        public static void BuildA() { BuildEndingA(); }
+
+        [MenuItem("Theater/17. Build Ending B (Chair)", false, 17)]
+        public static void BuildB() { BuildEndingB(); }
+
+        // ---------------- 通用 ----------------
+        static Camera NewCamera(float y, Color bg)
+        {
+            var camGo = new GameObject("Main Camera");
+            camGo.tag = "MainCamera";
+            var cam = camGo.AddComponent<Camera>();
+            cam.orthographic = true;
+            cam.orthographicSize = 5.4f;
+            cam.transform.position = new Vector3(0f, y, -10f);
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = bg;
+            camGo.AddComponent<AudioListener>();
+            return cam;
+        }
+
+        static void AddGround(string name, float x0, float x1)
+        {
+            var go = new GameObject(name);
+            go.transform.position = new Vector3((x0 + x1) * 0.5f, GROUND_Y - 0.5f, 0f);
+            var bc = go.AddComponent<BoxCollider2D>();
+            bc.size = new Vector2(x1 - x0, 1f);
+        }
+
+        static void AddBgm(string clipPath)
+        {
+            var go = new GameObject("Bgm");
+            var b = go.AddComponent<BgmPlayer>();
+            b.clip = AssetDatabase.LoadAssetAtPath<AudioClip>(clipPath);
+            b.volume = 0.9f;
+        }
+
+        static void SaveAdd(string path)
+        {
+            var scene = EditorSceneManager.GetActiveScene();
+            System.IO.Directory.CreateDirectory("Assets/Scenes");
+            EditorSceneManager.SaveScene(scene, path);
+            var list = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+            if (!list.Exists(s => s.path == path))
+            {
+                list.Add(new EditorBuildSettingsScene(path, true));
+                EditorBuildSettings.scenes = list.ToArray();
+            }
+        }
+
+        static GameObject AddSprite(string name, Transform parent, Vector3 pos, string spritePath, float targetHeight, int order)
+        {
+            var sp = AssetDatabase.LoadAssetAtPath<Sprite>(spritePath);
+            if (sp == null) { Debug.LogWarning("[Ending] 缺贴图：" + spritePath); return null; }
+            var go = new GameObject(name);
+            if (parent != null) go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sp;
+            sr.sortingOrder = order;
+            float h = sp.bounds.size.y;
+            float k = targetHeight / Mathf.Max(0.01f, h);
+            go.transform.localScale = new Vector3(k, k, 1f);
+            return go;
+        }
+
+        // ---------------- EndingA：摄影棚 ----------------
+        public static void BuildEndingA()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            NewCamera(5.4f, new Color(0.03f, 0.03f, 0.035f));
+            AddGround("Ground", -20f, 40f);
+            AddBgm("Assets/Audio/bgm_end.wav");
+
+            // 背景（美术出图后放这里）
+            string bgPath = "Assets/Art/Ending/ending_studio.png";
+            var bgSp = AssetDatabase.LoadAssetAtPath<Sprite>(bgPath);
+            if (bgSp != null)
+            {
+                var bg = new GameObject("BG_Studio");
+                var sr = bg.AddComponent<SpriteRenderer>();
+                sr.sprite = bgSp;
+                sr.sortingOrder = 0;
+                float w = bgSp.bounds.size.x;
+                float k = 33.6f / Mathf.Max(0.01f, w);
+                bg.transform.localScale = new Vector3(k, k, 1f);
+                // 让背景的地面线落在 GROUND_Y 上（floorFrac 0.20 估）
+                float h = bgSp.bounds.size.y * k;
+                float bottom = GROUND_Y - h * 0.24f;
+                bg.transform.position = new Vector3(0f, bottom + h * 0.5f, 0f);
+            }
+            else
+            {
+                Debug.LogWarning("[Ending] ending_studio.png 未出图，先用纯色背景");
+            }
+
+            // 玩家
+            var player = Act1LevelBuilder.BuildPlayer(new Vector3(-6f, GROUND_Y, 0f));
+
+            // 老人 NPC
+            var npc = AddSprite("NPC_Keeper", null, new Vector3(-1.5f, GROUND_Y, 0f),
+                                "Assets/Art/Characters/NPC/npc_keeper.png", 2.0f, 6);
+            if (npc != null)
+            {
+                var nd = npc.AddComponent<NpcDialogue>();
+                nd.title = "剧场看守";
+                nd.triggerRadius = 2.6f;
+                nd.pages = new[] {
+                    "我小时候就在这剧场里当童工，端茶、搬道具，什么都干过。",
+                    "那天晚上正演到一半，炸弹落了下来，整个剧场一下子就没了声音。",
+                    "后来我才明白，那天我也没走出去。我一直守在这里，只是自己不愿意承认罢了。",
+                    "这地方是一个轮回，没有谁的灵魂能从这里逃脱，也从来没有人真的离开过。",
+                    "这台摄影机就是开关，按一下，所有的事情就会重新来一遍。",
+                    "塞西莉亚，你要不要试试？"
+                };
+                nd.pagesAfter = nd.pages;
+            }
+
+            // 摄影机
+            string camPropPath = "Assets/Art/Ending/prop_camera.png";
+            var camGo = AddSprite("Camera_Prop", null, new Vector3(4.5f, GROUND_Y, 0f), camPropPath, 1.6f, 5);
+            if (camGo == null)
+            {
+                // 没有贴图就先用木箱占位
+                camGo = AddSprite("Camera_Prop", null, new Vector3(4.5f, GROUND_Y, 0f),
+                                  "Assets/Art/Props/prop_crate.png", 1.2f, 5);
+            }
+            if (camGo != null)
+            {
+                var ci = camGo.AddComponent<EndingCameraInteract>();
+                ci.player = player.transform;
+                ci.endingBScene = "EndingB";
+                ci.menuScene = "MainMenu";
+            }
+
+            SaveAdd(EndingA);
+            Debug.Log("[Ending] EndingA 已生成：" + EndingA);
+        }
+
+        // ---------------- EndingB：封面舞台 ----------------
+        public static void BuildEndingB()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            NewCamera(5.4f, Color.black);
+            AddGround("Ground", -20f, 20f);
+            AddBgm("Assets/Audio/bgm_menu.wav");
+
+            // 封面舞台背景（和主菜单同一张）
+            var sp = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Act1/Backdrop/bg_act1_mirrorstage.png");
+            if (sp != null)
+            {
+                var bg = new GameObject("BG_Stage");
+                var sr = bg.AddComponent<SpriteRenderer>();
+                sr.sprite = sp;
+                sr.sortingOrder = 0;
+                float w = sp.bounds.size.x;
+                float k = 19.2f / Mathf.Max(0.01f, w);
+                bg.transform.localScale = new Vector3(k, k, 1f);
+                bg.transform.position = new Vector3(0f, 5.4f, 0f);
+            }
+
+            // 玩家
+            var player = Act1LevelBuilder.BuildPlayer(new Vector3(-6f, GROUND_Y, 0f));
+
+            // 椅子（在封面图正中，交互点放这里）
+            var chair = new GameObject("Chair_Spot");
+            chair.transform.position = new Vector3(0f, GROUND_Y + 0.8f, 0f);
+            var ci = chair.AddComponent<EndingChairInteract>();
+            ci.player = player.transform;
+            ci.menuScene = "MainMenu";
+
+            SaveAdd(EndingB);
+            Debug.Log("[Ending] EndingB 已生成：" + EndingB);
+        }
+    }
+}

@@ -50,6 +50,15 @@ public class AreaTransition : MonoBehaviour
     {
         if (camFollow != null) { camFollow.minX = x; camFollow.maxX = x; }
     }
+    /// <summary>相机立刻贴到玩家（消除切屏/出入隐藏区时的滑屏），在瞬移之后调用</summary>
+    public void SnapCameraToPlayer()
+    {
+        if (camFollow == null || player == null) return;
+        float cx = Mathf.Clamp(player.position.x, camFollow.minX, camFollow.maxX);
+        float cy = camFollow.offset.y + groundY;
+        camFollow.SnapTo(new Vector3(cx, cy, 0f));
+    }
+
     /// <summary>切换相机高度：隐藏区和主路径的背景 floorFrac 不同，必须换</summary>
     public void ApplyCamY(bool hidden)
     {
@@ -104,6 +113,7 @@ public class AreaTransition : MonoBehaviour
         SnapCamera();
         if (rb != null) rb.velocity = Vector2.zero;
         player.position = new Vector3(targetX, groundY, player.position.z);
+        SnapCameraToPlayer();
 
         yield return null;                                   // 等一帧，避免相机和角色同帧跳
         yield return ScreenFader.Instance.FadeIn(fadeInTime);

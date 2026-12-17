@@ -1,4 +1,7 @@
 using UnityEngine;
+using UnityEngine.Timeline;
+using UnityEngine.Playables;
+using Cinemachine;
 using UnityEngine.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -23,7 +26,7 @@ namespace EmptyChair.EditorTools
             if (sp == null) return BgH * 21f / 9f;
             return BgH * (sp.rect.width / sp.rect.height);
         }
-        const float FullFloorFrac = 0.21f;           // 实测距底 22%
+        const float FullFloorFrac = 0.20f;           // 实测距底 22%
         static bool UseFull => AssetDatabase.LoadAssetAtPath<Sprite>(FullPath) != null;
         // ---- 三张 4:3 拼接的备用模式 ----
         const float BgW = 33.6f;                     // 单张 4:3 宽 → 高 25.2
@@ -40,6 +43,7 @@ namespace EmptyChair.EditorTools
 
             float bgCenterY = BuildBackdrops();
             BuildGround();
+            BuildWirePlatforms();
             if (!UseFull) BuildSeamPillars();
             BuildWalls();
             var player = BuildPlayer();
@@ -47,8 +51,13 @@ namespace EmptyChair.EditorTools
             var boss = BuildBoss();
             BuildUI(cam, player, boss);
             BuildPauseMenu();
+            BuildSfx();
 
-            System.IO.Directory.CreateDirectory("Assets/Scenes");
+// ---------- BGM ----------
+            var ___bgmGo = new GameObject("Bgm");
+            var ___bgm = ___bgmGo.AddComponent<BgmPlayer>();
+            ___bgm.clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_boss.wav");
+                        System.IO.Directory.CreateDirectory("Assets/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddToBuildSettings();
             Debug.Log($"[Boss] 场地已生成：{ScenePath}  {ArenaW:F1}×{BgH:F1} 单位，视野 {ViewW:F1}×{ViewH:F1}，可上下移动 {BgH-ViewH:F1}");
@@ -153,6 +162,70 @@ namespace EmptyChair.EditorTools
             bc.size = new Vector2(ArenaW + 2f, 1f);
         }
 
+        // ---------------- 钢丝平台（躲弹幕用，和 Act1 同款：单向、按↓可下穿）----------------
+        static void BuildWirePlatforms()
+        {
+            var parent = new GameObject("WirePlatforms").transform;
+            var cable = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/wire_cable.png");
+            var rope = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/wire_rope.png");
+            if (cable == null || rope == null) { Debug.LogWarning("[Boss] 钢丝素材缺失，跳过"); return; }
+
+            // (中心 x, 顶面 y, 宽度)    地面 2.7，跳跃最高约 +2（单跳）/ +3.5（二段跳）
+            float[,] specs =
+            {
+                {  8.0f, 5.2f, 3.6f },
+                { 16.0f, 5.4f, 4.0f },
+                { 24.0f, 6.6f, 3.6f },
+                { 33.0f, 5.4f, 4.0f },
+                { 42.0f, 6.8f, 3.8f },
+                { 50.0f, 5.3f, 3.4f },
+            };
+
+            const float wireThick = 0.10f;
+            int n = 0;
+            for (int i = 0; i < specs.GetLength(0); i++)
+            {
+                float cx = specs[i, 0], topY = specs[i, 1], width = specs[i, 2];
+                var root = new GameObject("WirePlatform_" + i);
+                root.transform.SetParent(parent, false);
+                root.transform.position = new Vector3(cx, topY - wireThick * 0.5f, 0f);
+
+                var bc = root.AddComponent<BoxCollider2D>();
+                bc.size = new Vector2(width, wireThick);
+                bc.usedByEffector = true;
+                var eff = root.AddComponent<PlatformEffector2D>();
+                eff.useOneWay = true;
+                eff.surfaceArc = 170f;
+                eff.useColliderMask = false;
+                root.AddComponent<OneWayPlatform>();
+
+                float cw = cable.rect.width / cable.pixelsPerUnit;
+                float ch = cable.rect.height / cable.pixelsPerUnit;
+                var cgo = new GameObject("cable");
+                cgo.transform.SetParent(root.transform, false);
+                cgo.transform.localScale = new Vector3(width / cw, (wireThick + 0.05f) / ch, 1f);
+                var sr = cgo.AddComponent<SpriteRenderer>();
+                sr.sprite = cable; sr.sortingOrder = 10;
+
+                float rw = rope.rect.width / rope.pixelsPerUnit;
+                float rh = rope.rect.height / rope.pixelsPerUnit;
+                const float ropeTop = 22.0f;
+                float ropeLen = Mathf.Max(0.6f, ropeTop - topY);
+                float halfW = Mathf.Max(0.15f, width * 0.5f - 0.14f);
+                foreach (float sx in new[] { -1f, 1f })
+                {
+                    var rgo = new GameObject("rope");
+                    rgo.transform.SetParent(root.transform, false);
+                    rgo.transform.localPosition = new Vector3(sx * halfW, wireThick * 0.5f + ropeLen * 0.5f, 0f);
+                    rgo.transform.localScale = new Vector3(0.09f / rw, ropeLen / rh, 1f);
+                    var rsr = rgo.AddComponent<SpriteRenderer>();
+                    rsr.sprite = rope; rsr.sortingOrder = 9;
+                }
+                n++;
+            }
+            Debug.Log($"[Boss] 钢丝平台 {n} 个（躲弹幕用）");
+        }
+
         static void BuildWalls()
         {
             // 左右两道看不见的墙（战斗开始时启用）
@@ -196,9 +269,10 @@ namespace EmptyChair.EditorTools
             cam.transform.position = new Vector3(18f, DefaultCamY, -10f);
             cam.backgroundColor = new Color(0.04f, 0.05f, 0.07f);
 
-            if (cam.GetComponent<CameraShake>() == null) cam.gameObject.AddComponent<CameraShake>();
-            var follow = cam.GetComponent<CameraFollow>();
-            if (follow == null) follow = cam.gameObject.AddComponent<CameraFollow>();
+            var rigGo = new GameObject("CameraRig");
+            rigGo.transform.position = new Vector3(18f, DefaultCamY, 0f);
+            rigGo.AddComponent<CameraShake>();
+            var follow = rigGo.AddComponent<CameraFollow>();
             follow.target = pc.transform;
             follow.offset = new Vector2(0f, DefaultCamY - GROUND_Y);
             follow.minX = HalfViewW;
@@ -208,6 +282,7 @@ namespace EmptyChair.EditorTools
             float bgTop = bgBottom + BgH;
             follow.minY = bgBottom + ViewH * 0.5f;
             follow.maxY = bgTop - ViewH * 0.5f;
+            Act1LevelBuilder.SetupCinemachine(cam, rigGo.transform);
             return cam;
         }
 
@@ -243,6 +318,43 @@ namespace EmptyChair.EditorTools
                 es.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
             }
 
+            // ---------- 玩家血量 UI（和 Act1 同一套脚灯）----------
+            var hpCanvasGo = new GameObject("HealthCanvas");
+            var hpCanvas = hpCanvasGo.AddComponent<Canvas>();
+            hpCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            hpCanvas.sortingOrder = 997;
+            hpCanvasGo.AddComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
+
+            var hpFull = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/lamp_lit.png");
+            var hpEmpty = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/lamp_off.png");
+            var hurt = pc.GetComponent<PlayerHurt>();
+            int heartCount = hurt != null ? hurt.maxHp : 5;
+
+            var hearts = new Image[heartCount];
+            for (int i = 0; i < heartCount; i++)
+            {
+                var hGo = new GameObject("Heart" + i);
+                hGo.transform.SetParent(hpCanvasGo.transform, false);
+                var hRt = hGo.AddComponent<RectTransform>();
+                hRt.anchorMin = new Vector2(0f, 1f);
+                hRt.anchorMax = new Vector2(0f, 1f);
+                hRt.pivot = new Vector2(0f, 1f);
+                hRt.sizeDelta = new Vector2(44f, 53f);
+                hRt.anchoredPosition = new Vector2(24f + i * 50f, -22f);
+                var hImg = hGo.AddComponent<Image>();
+                hImg.sprite = hpFull;
+                hImg.color = Color.white;
+                hImg.raycastTarget = false;
+                hearts[i] = hImg;
+            }
+
+            var hui = hpCanvasGo.AddComponent<HealthUI>();
+            hui.player = hurt;
+            hui.hearts = hearts;
+            hui.fullSprite = hpFull;
+            hui.emptySprite = hpEmpty;
+            Debug.Log($"[Boss] 玩家血量 UI：{heartCount} 颗心");
+
             var canvasGo = new GameObject("BossCanvas");
             var canvas = canvasGo.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -253,6 +365,44 @@ namespace EmptyChair.EditorTools
             canvasGo.AddComponent<GraphicRaycaster>();
 
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+            // ---------- Boss 登场名卡（Timeline ActivationTrack 控制显隐）----------
+            var introCard = new GameObject("BossIntroCard");
+            introCard.transform.SetParent(canvasGo.transform, false);
+            var icRt = introCard.AddComponent<RectTransform>();
+            icRt.anchorMin = new Vector2(0.5f, 0.62f); icRt.anchorMax = new Vector2(0.5f, 0.62f);
+            icRt.sizeDelta = new Vector2(900f, 200f);
+            var icBg = introCard.AddComponent<Image>();
+            icBg.color = new Color(0.02f, 0.015f, 0.02f, 0.72f);
+            icBg.raycastTarget = false;
+
+            var icNameGo = new GameObject("Name");
+            icNameGo.transform.SetParent(introCard.transform, false);
+            var icNameRt = icNameGo.AddComponent<RectTransform>();
+            icNameRt.anchorMin = new Vector2(0.5f, 0.66f); icNameRt.anchorMax = new Vector2(0.5f, 0.66f);
+            icNameRt.sizeDelta = new Vector2(900f, 110f);
+            var icName = icNameGo.AddComponent<Text>();
+            icName.font = font; icName.fontSize = 76; icName.fontStyle = FontStyle.Bold;
+            icName.alignment = TextAnchor.MiddleCenter;
+            icName.color = new Color(0.96f, 0.92f, 0.84f);
+            icName.text = "纸  偶";
+            icName.raycastTarget = false;
+
+            var icSubGo = new GameObject("Sub");
+            icSubGo.transform.SetParent(introCard.transform, false);
+            var icSubRt = icSubGo.AddComponent<RectTransform>();
+            icSubRt.anchorMin = new Vector2(0.5f, 0.26f); icSubRt.anchorMax = new Vector2(0.5f, 0.26f);
+            icSubRt.sizeDelta = new Vector2(900f, 60f);
+            var icSub = icSubGo.AddComponent<Text>();
+            icSub.font = font; icSub.fontSize = 26; icSub.alignment = TextAnchor.MiddleCenter;
+            icSub.color = new Color(0.80f, 0.70f, 0.56f);
+            icSub.text = "P A P E R   P U P P E T";
+            icSub.raycastTarget = false;
+
+            introCard.SetActive(false);
+
+            PlayableDirector introDirector;
+            BuildBossIntroTimeline(introCard, out introDirector);
 
             // 血条容器
             var barRoot = new GameObject("BossBar");
@@ -315,7 +465,7 @@ namespace EmptyChair.EditorTools
 
             // 控制器
             var ctrl = canvasGo.AddComponent<BossFight>();
-            ctrl.camFollow = cam.GetComponent<CameraFollow>();
+            ctrl.camFollow = UnityEngine.Object.FindObjectOfType<CameraFollow>();
             ctrl.player = pc;
             ctrl.barGroup = barCg;
             ctrl.barFill = fillImg;
@@ -365,8 +515,71 @@ namespace EmptyChair.EditorTools
             ctrl.endTitle = endTitle;
             ctrl.endHint = endHint;
             ctrl.mainMenuScene = "MainMenu";
+            ctrl.introDirector = introDirector;
+            ctrl.endBgm = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_end.wav");
+            ctrl.endingScene = "EndingA";
+            ctrl.isFinalBoss = false;
+            ctrl.nextScene = "Act2_Level";
+            ctrl.dropItemId = "roster";
+            ctrl.dropItemName = "名册";
+            ctrl.requireItemId = "";
+            ctrl.synthItemId = "";
+            ctrl.synthName = "";
+            ctrl.dropLore = new[] {
+                "一本翻旧了的演出名册，封皮磨得发白，还绑着一根细绳。",
+                "翻到有折角的那一页，上面记着最后一场演出的名单。",
+                "最上面那个名字被水渍晕开了，但还是能认出来——那是她自己的名字，塞西莉亚·霍洛韦。"
+            };
+            ctrl.introCam = BuildBossIntroCam(boss);
+            ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/item_roster.png");
+            if (ctrl.dropSprite == null) ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/prop_string.png");
+            if (ctrl.dropSprite == null) ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/prop_crate.png");
         }
 
+
+        // ---------------- Timeline：Boss 登场名卡 ----------------
+        static void BuildBossIntroTimeline(GameObject card, out PlayableDirector pd)
+        {
+            const string dir = "Assets/Timelines";
+            const string path = "Assets/Timelines/BossIntro.playable";
+            if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder("Assets", "Timelines");
+            AssetDatabase.DeleteAsset(path);
+
+            var timeline = ScriptableObject.CreateInstance<TimelineAsset>();
+            AssetDatabase.CreateAsset(timeline, path);
+
+            var track = timeline.CreateTrack<ActivationTrack>(null, "BossIntroCard");
+            var clip = track.CreateDefaultClip();
+            clip.start = 0f;
+            clip.duration = 2.6;
+            timeline.durationMode = TimelineAsset.DurationMode.FixedLength;
+            timeline.fixedDuration = 2.8;
+            EditorUtility.SetDirty(timeline);
+            AssetDatabase.SaveAssets();
+
+            var dgo = new GameObject("BossIntroDirector");
+            pd = dgo.AddComponent<PlayableDirector>();
+            pd.playableAsset = timeline;
+            pd.playOnAwake = false;
+            pd.extrapolationMode = DirectorWrapMode.Hold;
+            pd.SetGenericBinding(track, card);
+            Debug.Log("[Boss] Timeline 已创建：BossIntro.playable（ActivationTrack）");
+        }
+
+        static CinemachineVirtualCamera BuildBossIntroCam(BossPaper boss)
+        {
+            var vGo = new GameObject("CM vcam Boss");
+            var vcam = vGo.AddComponent<CinemachineVirtualCamera>();
+            vcam.Follow = boss.transform;
+            vcam.Priority = 0;                      // 平时不生效，战斗开始临时切过去
+            var body = vcam.AddCinemachineComponent<CinemachineTransposer>();
+            body.m_BindingMode = CinemachineTransposer.BindingMode.WorldSpace;
+            body.m_FollowOffset = new Vector3(0f, 2.5f, -10f);
+            body.m_XDamping = 0f; body.m_YDamping = 0f; body.m_ZDamping = 0f;
+            vcam.m_Lens.Orthographic = true;
+            vcam.m_Lens.OrthographicSize = 4.4f;    // Boss 近景
+            return vcam;
+        }
 
         // ---------------- 暂停菜单（和关卡同一套样式）----------------
         static void BuildPauseMenu()
@@ -441,6 +654,22 @@ namespace EmptyChair.EditorTools
             ctrl.menuButton = btnMenu;
             ctrl.mainMenuScene = "MainMenu";
             ctrl.levelScene = "BossArena";
+        }
+
+        static void BuildSfx()
+        {
+            var go = new GameObject("Sfx");
+            var s = go.AddComponent<Sfx>();
+            s.whip  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_whip.wav");
+            s.hit   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_hit.wav");
+            s.hurt  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_hurt.wav");
+            s.pickup= AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_pickup.wav");
+            s.jump  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_jump.wav");
+            s.land  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_land.wav");
+            s.note  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_note.wav");
+            s.step  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_step.wav");
+            s.eshot = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_eshot.wav");
+            s.edie  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_edie.wav");
         }
 
         static void AddToBuildSettings()
