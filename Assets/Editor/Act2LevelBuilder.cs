@@ -749,6 +749,7 @@ namespace EmptyChair.EditorTools
             var ai = go.AddComponent<PaperAudience>();
             ai.facing = facing;
             ai.debugKeys = false;
+            ai.hp = 8;      // 第二幕：纸人血量 5 → 8
         }
 
         static void BuildFlyer(Transform parent, float x, float y)
@@ -778,7 +779,7 @@ namespace EmptyChair.EditorTools
 
             var fe = go.AddComponent<FlyerEnemy>();
             fe.bulletSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/fx_note.png");
-            fe.hp = 4;
+            fe.hp = 6;      // 第二幕：纸蛾血量 4 → 6
         }
 
         static void BuildMarionette(Transform parent, float x, float y)
@@ -809,6 +810,9 @@ namespace EmptyChair.EditorTools
                 bc.size = new Vector2(0.6f, 1.6f);
                 bc.offset = new Vector2(0f, 0.8f);
             }
+
+            var mai = go.GetComponent<MarionetteAI>();
+            if (mai != null) mai.hp = 10;   // 第二幕：木偶血量 7 → 10
         }
 
         static void MakeGround(Transform parent, float x1, float x2)
