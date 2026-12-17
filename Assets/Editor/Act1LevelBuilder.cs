@@ -948,6 +948,7 @@ namespace EmptyChair.EditorTools
             var land = BuildFrameVisual(rig.transform, "Assets/Art/Characters/LandFrames", "land_", null, 18f, 26, false);
             var attackVis = BuildFrameVisual(rig.transform, "Assets/Art/Characters/AttackFrames", "attack_", null, 24f, 28, false);
             var dashVis = BuildFrameVisual(rig.transform, "Assets/Art/Characters/DashFrames", "dash_", null, 24f, 29, false);
+            var deathVis = BuildFrameVisual(rig.transform, "Assets/Art/Characters/DeathFrames", "death_", null, 12f, 25, false);
 
             var pc = player.AddComponent<PlayerController>();
             pc.groundCheck = gc.transform;
@@ -982,6 +983,8 @@ namespace EmptyChair.EditorTools
             sw.landAnim = land != null ? land.GetComponent<SpriteFrameAnimator>() : null;
             sw.attackAnim = attackVis != null ? attackVis.GetComponent<SpriteFrameAnimator>() : null;
             sw.dashAnim = dashVis != null ? dashVis.GetComponent<SpriteFrameAnimator>() : null;
+            sw.deathAnim = deathVis != null ? deathVis.GetComponent<SpriteFrameAnimator>() : null;
+            if (sw.deathAnim != null) { sw.deathAnim.loop = false; sw.deathAnim.gameObject.SetActive(false); }
             if (sw.attackAnim != null) { sw.attackAnim.loop = false; sw.attackAnim.gameObject.SetActive(false); }
 
             return player;

@@ -19,7 +19,9 @@ public class VisualSwitcher : MonoBehaviour
     public Transform flipRoot;
 
     [Header("死亡倒下")]
-    public float deathTilt = 84f;      // 倒下后旋转角度
+    public float deathTilt = 84f;      // 倒下后旋转角度（没有死亡序列帧时的程序化兜底）
+    public SpriteFrameAnimator deathAnim;   // 死亡序列帧（DeathFrames）
+    public float deathAnimFps = 12f;
     bool deadVisual;
     float deathDir = 1f;
 
@@ -80,7 +82,16 @@ public class VisualSwitcher : MonoBehaviour
     {
         deadVisual = on;
         deathDir = dir >= 0f ? 1f : -1f;
-        if (!on && flipRoot != null) flipRoot.localRotation = Quaternion.identity;
+        if (!on)
+        {
+            if (flipRoot != null) flipRoot.localRotation = Quaternion.identity;
+            if (deathAnim != null) deathAnim.gameObject.SetActive(false);
+        }
+        else if (deathAnim != null)
+        {
+            deathAnim.loop = false;
+            deathAnim.fps = deathAnimFps;
+        }
     }
 
     void LateUpdate()
@@ -102,9 +113,11 @@ public class VisualSwitcher : MonoBehaviour
             float sign = pc.facing >= 0 ? 1f : -1f;
             if (deadVisual)
             {
-                // 死亡：向一侧倒下
                 flipRoot.localScale = new Vector3(sign * Mathf.Abs(hurtBase.x), Mathf.Abs(hurtBase.y), hurtBase.z);
-                flipRoot.localRotation = Quaternion.Euler(0f, 0f, -deathDir * deathTilt);
+                // 有死亡序列帧时由帧来表现倒下，不再额外旋转；没有帧才用程序化倾斜兜底
+                flipRoot.localRotation = deathAnim != null
+                    ? Quaternion.identity
+                    : Quaternion.Euler(0f, 0f, -deathDir * deathTilt);
             }
             else
             {
@@ -149,14 +162,16 @@ public class VisualSwitcher : MonoBehaviour
         }
         bool attacking = attackT > 0f && attackAnim != null;
 
-        SetActive(idleVisual, !attacking && idle);
-        SetActive(walkAnim != null ? walkAnim.gameObject : null, !attacking && walk);
-        SetActive(runAnim  != null ? runAnim.gameObject  : null, !attacking && runLike);
-        SetActive(jumpAnim != null ? jumpAnim.gameObject : null, !attacking && jump);
-        SetActive(fallAnim != null ? fallAnim.gameObject : null, !attacking && fall);
-        SetActive(landAnim != null ? landAnim.gameObject : null, !attacking && land);
-        SetActive(dashAnim != null ? dashAnim.gameObject : null, !attacking && dashShow);
-        SetActive(attackAnim != null ? attackAnim.gameObject : null, attacking);
+        bool deadShow = deadVisual && deathAnim != null;
+        SetActive(idleVisual, !deadShow && !attacking && idle);
+        SetActive(walkAnim != null ? walkAnim.gameObject : null, !deadShow && !attacking && walk);
+        SetActive(runAnim  != null ? runAnim.gameObject  : null, !deadShow && !attacking && runLike);
+        SetActive(jumpAnim != null ? jumpAnim.gameObject : null, !deadShow && !attacking && jump);
+        SetActive(fallAnim != null ? fallAnim.gameObject : null, !deadShow && !attacking && fall);
+        SetActive(landAnim != null ? landAnim.gameObject : null, !deadShow && !attacking && land);
+        SetActive(dashAnim != null ? dashAnim.gameObject : null, !deadShow && !attacking && dashShow);
+        SetActive(attackAnim != null ? attackAnim.gameObject : null, !deadShow && attacking);
+        SetActive(deathAnim != null ? deathAnim.gameObject : null, deadShow);
 
         if (walkAnim != null) walkAnim.fps = walkFps;
         if (jumpAnim != null) jumpAnim.fps = jumpFps;
