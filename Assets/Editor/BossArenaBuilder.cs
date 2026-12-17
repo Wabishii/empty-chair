@@ -528,7 +528,7 @@ namespace EmptyChair.EditorTools
             ctrl.dropLore = new[] {
                 "一本翻旧了的演出名册，封皮磨得发白，还绑着一根细绳。",
                 "翻到有折角的那一页，上面记着最后一场演出的名单。",
-                "最上面那个名字被水渍晕开了，但还是能认出来——那是她自己的名字。"
+                "最上面那个名字被水渍晕开了，但还是能认出来——那是她自己的名字，塞西莉亚。"
             };
             ctrl.introCam = BuildBossIntroCam(boss);
             ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/item_roster.png");
