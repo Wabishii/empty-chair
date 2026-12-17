@@ -47,21 +47,21 @@ public class PlayerUpgrades : MonoBehaviour
         var atk = GetComponent<PlayerAttack>();
         if (atk != null)
         {
-            atk.meleeDamage = baseMelee + Upgrades.Count("blade");
-            atk.rangedDamage = baseRanged + Upgrades.Count("string");
-            float cd = Mathf.Clamp(1f - 0.10f * Upgrades.Count("haste"), 0.4f, 1f);
+            atk.meleeDamage = baseMelee + 2 * Upgrades.Count("blade");
+            atk.rangedDamage = baseRanged + 2 * Upgrades.Count("string");
+            float cd = Mathf.Clamp(1f - 0.20f * Upgrades.Count("haste"), 0.35f, 1f);
             atk.meleeCooldown = baseMeleeCd * cd;
             atk.rangedCooldown = baseRangedCd * cd;
         }
 
         var pc = GetComponent<PlayerController>();
         if (pc != null)
-            pc.moveSpeed = baseSpeed * (1f + 0.12f * Upgrades.Count("boot"));
+            pc.moveSpeed = baseSpeed * (1f + 0.20f * Upgrades.Count("boot"));
 
         var hurt = GetComponent<PlayerHurt>();
         if (hurt != null)
         {
-            int newMax = baseMaxHp + Upgrades.Count("lamp");
+            int newMax = baseMaxHp + 2 * Upgrades.Count("lamp");
             int diff = newMax - hurt.maxHp;
             hurt.maxHp = newMax;
             if (diff > 0) hurt.hp = Mathf.Min(hurt.maxHp, hurt.hp + diff);   // 加了上限顺带回一点血

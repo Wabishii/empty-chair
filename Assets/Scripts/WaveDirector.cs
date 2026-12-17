@@ -17,7 +17,8 @@ public class RoomWave
 
 /// <summary>
 /// 小怪分波次：进房间出第一波，当前波清完后再出下一波。
-/// 由关卡构建器按房间把敌人分好组，运行时只负责激活/计数。
+/// 战斗中锁住当前房间两头的门；房间清完掉一个回血道具；
+/// 进入房间时保存进度（继续演出用）。
 /// </summary>
 public class WaveDirector : MonoBehaviour
 {
@@ -26,6 +27,9 @@ public class WaveDirector : MonoBehaviour
     public float waveDelay = 0.7f;
     public float popInTime = 0.25f;
     public bool rewardOnNextRoom = true;   // 房间清完 → 进下一个房间时弹三选一
+    public float groundY = 2.70f;
+    public Sprite healSprite;
+    public bool lockDoors = true;
 
     bool[] started;
     int[] waveIdx;
@@ -33,6 +37,8 @@ public class WaveDirector : MonoBehaviour
     float[] timer;
     bool[] rewarded;
     int lastRoom = -1;
+
+    Collider2D[] doorL, doorR;
 
     void Start()
     {
@@ -53,6 +59,45 @@ public class WaveDirector : MonoBehaviour
                     if (e != null) e.SetActive(false);       // 全部先藏起来
             }
         }
+
+        BuildDoors();
+    }
+
+    void BuildDoors()
+    {
+        int n = rooms != null ? rooms.Length : 0;
+        doorL = new Collider2D[n];
+        doorR = new Collider2D[n];
+        var root = new GameObject("RoomDoors").transform;
+        root.SetParent(transform, false);
+        for (int i = 0; i < n; i++)
+        {
+            if (rooms[i] == null) continue;
+            doorL[i] = MakeDoor(root, "DoorL_" + i, rooms[i].xMin + 0.6f);
+            doorR[i] = MakeDoor(root, "DoorR_" + i, rooms[i].xMax - 0.6f);
+        }
+    }
+
+    Collider2D MakeDoor(Transform root, string nm, float x)
+    {
+        var go = new GameObject(nm);
+        go.transform.SetParent(root, false);
+        go.transform.position = new Vector3(x, groundY + 4.5f, 0f);
+        var bc = go.AddComponent<BoxCollider2D>();
+        bc.size = new Vector2(0.3f, 9f);
+        bc.enabled = false;
+        return bc;
+    }
+
+    void UpdateDoors(int curRoom)
+    {
+        if (doorL == null) return;
+        for (int i = 0; i < doorL.Length; i++)
+        {
+            bool on = lockDoors && curRoom == i && started[i] && !done[i];
+            if (doorL[i] != null) doorL[i].enabled = on;
+            if (doorR[i] != null) doorR[i].enabled = on;
+        }
     }
 
     void Update()
@@ -67,14 +112,19 @@ public class WaveDirector : MonoBehaviour
             if (rooms[i] != null && px >= rooms[i].xMin && px < rooms[i].xMax) { curRoom = i; break; }
         }
 
-        // 离开的房间已清完，且正进入下一个房间 → 三选一
-        if (rewardOnNextRoom && curRoom >= 0 && lastRoom >= 0 && curRoom == lastRoom + 1
+        // 进入新房间 → 存进度（继续演出用）
+        if (curRoom >= 0 && curRoom != lastRoom)
+            GameState.SaveProgress(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name, curRoom);
+
+        // 离开的房间已清完 → 一旦进入任意有效房间（含隐藏区返回、跳关）就补发三选一；
+        // curRoom == -1（隐藏区等区外）不覆盖 lastRoom，避免丢掉待领的奖励。
+        if (rewardOnNextRoom && curRoom >= 0 && lastRoom >= 0 && curRoom != lastRoom
             && lastRoom < rewarded.Length && done[lastRoom] && !rewarded[lastRoom])
         {
             rewarded[lastRoom] = true;
             RewardUI.Show("残  响 · 选择一项", null);
         }
-        lastRoom = curRoom;
+        if (curRoom >= 0) lastRoom = curRoom;
 
         for (int i = 0; i < rooms.Length; i++)
         {
@@ -109,8 +159,27 @@ public class WaveDirector : MonoBehaviour
 
             waveIdx[i]++;
             if (waveIdx[i] < r.waves.Length) Activate(i, waveIdx[i]);
-            else done[i] = true;
+            else
+            {
+                done[i] = true;
+                SpawnHeal(i);
+            }
         }
+
+        UpdateDoors(curRoom);
+    }
+
+    void SpawnHeal(int room)
+    {
+        var r = rooms[room];
+        if (r == null) return;
+        var go = new GameObject("HealPickup");
+        go.transform.position = new Vector3((r.xMin + r.xMax) * 0.5f, groundY + 1.1f, 0f);
+        var col = go.AddComponent<BoxCollider2D>();
+        col.isTrigger = true;
+        col.size = new Vector2(1.2f, 1.6f);
+        var hp = go.AddComponent<HealPickup>();
+        hp.sprite = healSprite;
     }
 
     void Activate(int room, int w)
@@ -122,6 +191,7 @@ public class WaveDirector : MonoBehaviour
         {
             if (e == null) continue;
             e.SetActive(true);
+            SpawnFx.Burst(e.transform.position + Vector3.up * 1.2f, 8);
             if (popInTime > 0f) StartCoroutine(PopIn(e.transform));
         }
         timer[room] = waveDelay;

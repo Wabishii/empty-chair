@@ -13,6 +13,7 @@ public class EndingCameraInteract : MonoBehaviour
     public string[] options = { "按  下", "打  碎" };
     public string endingBScene = "EndingB";
     public string menuScene = "MainMenu";
+    public NpcDialogue npc;              // 结局 A 的看守：没听过他说话就不让直接操作摄影机
 
     bool busy;
     CanvasGroup hintCg;
@@ -40,6 +41,11 @@ public class EndingCameraInteract : MonoBehaviour
 
         if (near && KeyBinds.Down(GameAction.Interact))
         {
+            if (npc != null && !npc.HasBeenRead)
+            {
+                SimpleLore.Show("", new[] { "……先听听旁边那位老人说些什么吧。" }, 2.2f);
+                return;
+            }
             busy = true;
             if (hintCg != null) hintCg.alpha = 0f;
             ChoiceUI.Show(titleText, options, OnPick);
@@ -63,6 +69,7 @@ public class EndingCameraInteract : MonoBehaviour
         yield return new WaitForSecondsRealtime(1.8f);
         yield return EndingFx.Fade(txtCg, 1f, 0f, 0.5f);
 
+        GameState.ClearAll();          // 按下摄影机：轮回重启，清掉本轮进度
         Time.timeScale = 1f;
         SceneManager.LoadScene(menuScene);
     }

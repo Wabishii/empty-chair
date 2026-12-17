@@ -13,6 +13,9 @@ namespace EmptyChair.EditorTools
     public static class BossArenaBuilder
     {
         const string ScenePath = "Assets/Scenes/BossArena.unity";
+        const string FinalScenePath = "Assets/Scenes/BossArena_Final.unity";
+        static bool _final;
+        static string _scenePath = ScenePath;
         const float GROUND_Y = 2.70f;
         const float ViewH = 14.4f;                   // 相机视野高度（比关卡大 33%）
         const float ViewW = ViewH * 16f / 9f;        // 25.6
@@ -39,6 +42,21 @@ namespace EmptyChair.EditorTools
         [MenuItem("Theater/15. Build Boss Arena", false, 15)]
         public static void BuildAndSave()
         {
+            _final = false;
+            _scenePath = ScenePath;
+            BuildInternal();
+        }
+
+        [MenuItem("Theater/19. Build Final Boss Arena", false, 19)]
+        public static void BuildFinal()
+        {
+            _final = true;
+            _scenePath = FinalScenePath;
+            BuildInternal();
+        }
+
+        static void BuildInternal()
+        {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             float bgCenterY = BuildBackdrops();
@@ -48,8 +66,11 @@ namespace EmptyChair.EditorTools
             BuildWalls();
             var player = BuildPlayer();
             var cam = BuildCamera(bgCenterY, player);
-            var boss = BuildBoss();
-            BuildUI(cam, player, boss);
+            BossPaper boss = null;
+            BossDuelist duelist = null;
+            if (_final) duelist = BuildFinalDuelist();
+            else boss = BuildBoss();
+            BuildUI(cam, player, boss, duelist);
             BuildPauseMenu();
             BuildSfx();
 
@@ -58,9 +79,9 @@ namespace EmptyChair.EditorTools
             var ___bgm = ___bgmGo.AddComponent<BgmPlayer>();
             ___bgm.clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_boss.wav");
                         System.IO.Directory.CreateDirectory("Assets/Scenes");
-            EditorSceneManager.SaveScene(scene, ScenePath);
+            EditorSceneManager.SaveScene(scene, _scenePath);
             AddToBuildSettings();
-            Debug.Log($"[Boss] 场地已生成：{ScenePath}  {ArenaW:F1}×{BgH:F1} 单位，视野 {ViewW:F1}×{ViewH:F1}，可上下移动 {BgH-ViewH:F1}");
+            Debug.Log($"[Boss] 场地已生成：{_scenePath}  {ArenaW:F1}×{BgH:F1} 单位，视野 {ViewW:F1}×{ViewH:F1}，可上下移动 {BgH-ViewH:F1}");
         }
 
         // ---------------- 背景：3 张 21:9 并排 ----------------
@@ -244,6 +265,19 @@ namespace EmptyChair.EditorTools
             var rc = r.AddComponent<BoxCollider2D>();
             rc.size = new Vector2(0.8f, 8f);
             rc.enabled = false;
+
+            // 场地两端常驻边界墙：防止走到两边掉出地面（门只在战斗中启用）
+            var bl = new GameObject("BoundaryWallL");
+            bl.transform.SetParent(root, false);
+            bl.transform.position = new Vector3(0f, GROUND_Y + 5f, 0f);
+            var blc = bl.AddComponent<BoxCollider2D>();
+            blc.size = new Vector2(0.5f, 20f);
+
+            var br = new GameObject("BoundaryWallR");
+            br.transform.SetParent(root, false);
+            br.transform.position = new Vector3(ArenaW, GROUND_Y + 5f, 0f);
+            var brc = br.AddComponent<BoxCollider2D>();
+            brc.size = new Vector2(0.5f, 20f);
         }
 
         // ---------------- 玩家（复用关卡构建逻辑，含全部视觉层级）----------------
@@ -302,6 +336,7 @@ namespace EmptyChair.EditorTools
 
             var bp = go.GetComponent<BossPaper>();
             if (bp == null) bp = go.AddComponent<BossPaper>();
+            bp.debugKeys = false;
 
             // Boss 的碰撞体改成 Trigger：玩家可以穿过 Boss（不再像一堵墙），
             // 玩家的近战/音符弹用的是 OverlapCircleAll（默认会命中 Trigger），照样能打中。
@@ -313,7 +348,20 @@ namespace EmptyChair.EditorTools
         }
 
         // ---------------- UI ----------------
-        static void BuildUI(Camera cam, PlayerController pc, BossPaper boss)
+        static BossDuelist BuildFinalDuelist()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/BossDuelist.prefab");
+            if (prefab == null) { Debug.LogError("[Boss] BossDuelist.prefab 缺失"); return null; }
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            go.name = "BossDuelist";
+            go.transform.position = new Vector3(ArenaW * 0.74f, GROUND_Y, 0f);
+            var d = go.GetComponent<BossDuelist>();
+            if (d != null) d.debugKeys = false;
+            Debug.Log($"[Boss] 最终 Boss 刀剑「首席」已放置 x={ArenaW * 0.74f:F1}");
+            return d;
+        }
+
+        static void BuildUI(Camera cam, PlayerController pc, BossPaper boss, BossDuelist duelist)
         {
             // EventSystem
             if (UnityEngine.Object.FindObjectOfType<UnityEngine.EventSystems.EventSystem>() == null)
@@ -333,32 +381,50 @@ namespace EmptyChair.EditorTools
             var hpFull = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/lamp_lit.png");
             var hpEmpty = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/lamp_off.png");
             var hurt = pc.GetComponent<PlayerHurt>();
-            int heartCount = hurt != null ? hurt.maxHp : 5;
+            if (hurt != null) { hurt.useRespawnPos = true; hurt.respawnPos = new Vector2(8f, GROUND_Y); }
 
-            var hearts = new Image[heartCount];
-            for (int i = 0; i < heartCount; i++)
-            {
-                var hGo = new GameObject("Heart" + i);
-                hGo.transform.SetParent(hpCanvasGo.transform, false);
-                var hRt = hGo.AddComponent<RectTransform>();
-                hRt.anchorMin = new Vector2(0f, 1f);
-                hRt.anchorMax = new Vector2(0f, 1f);
-                hRt.pivot = new Vector2(0f, 1f);
-                hRt.sizeDelta = new Vector2(44f, 53f);
-                hRt.anchoredPosition = new Vector2(24f + i * 50f, -22f);
-                var hImg = hGo.AddComponent<Image>();
-                hImg.sprite = hpFull;
-                hImg.color = Color.white;
-                hImg.raycastTarget = false;
-                hearts[i] = hImg;
-            }
+            // 血量 UI：血条（底 + Filled 填充 + 数值）
+            var whiteHpSp = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/white_px.png");
+            var barBgGo = new GameObject("HPBarBg");
+            barBgGo.transform.SetParent(hpCanvasGo.transform, false);
+            var bRt = barBgGo.AddComponent<RectTransform>();
+            bRt.anchorMin = new Vector2(0f, 1f); bRt.anchorMax = new Vector2(0f, 1f);
+            bRt.pivot = new Vector2(0f, 1f);
+            bRt.sizeDelta = new Vector2(320f, 26f);
+            bRt.anchoredPosition = new Vector2(24f, -22f);
+            var bImg = barBgGo.AddComponent<Image>();
+            bImg.sprite = whiteHpSp; bImg.color = new Color(0.10f, 0.09f, 0.09f, 0.88f);
+            bImg.raycastTarget = false;
+
+            var barFillGo = new GameObject("HPBarFill");
+            barFillGo.transform.SetParent(barBgGo.transform, false);
+            var fRt = barFillGo.AddComponent<RectTransform>();
+            fRt.anchorMin = Vector2.zero; fRt.anchorMax = Vector2.one;
+            fRt.offsetMin = new Vector2(2f, 2f); fRt.offsetMax = new Vector2(-2f, -2f);
+            var fImg = barFillGo.AddComponent<Image>();
+            fImg.sprite = whiteHpSp; fImg.color = new Color(0.82f, 0.30f, 0.26f, 1f);
+            fImg.type = Image.Type.Filled; fImg.fillMethod = Image.FillMethod.Horizontal; fImg.fillAmount = 1f;
+            fImg.raycastTarget = false;
+
+            var hpTxtGo = new GameObject("HPText");
+            hpTxtGo.transform.SetParent(barBgGo.transform, false);
+            var tRt = hpTxtGo.AddComponent<RectTransform>();
+            tRt.anchorMin = Vector2.zero; tRt.anchorMax = Vector2.one;
+            tRt.offsetMin = Vector2.zero; tRt.offsetMax = Vector2.zero;
+            var hpTxt = hpTxtGo.AddComponent<Text>();
+            hpTxt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            hpTxt.fontSize = 16; hpTxt.alignment = TextAnchor.MiddleCenter;
+            hpTxt.color = new Color(0.96f, 0.92f, 0.84f, 1f);
+            hpTxt.text = "5 / 5"; hpTxt.raycastTarget = false;
 
             var hui = hpCanvasGo.AddComponent<HealthUI>();
             hui.player = hurt;
-            hui.hearts = hearts;
+            hui.barBg = bImg;
+            hui.barFill = fImg;
+            hui.hpText = hpTxt;
             hui.fullSprite = hpFull;
             hui.emptySprite = hpEmpty;
-            Debug.Log($"[Boss] 玩家血量 UI：{heartCount} 颗心");
+            Debug.Log("[Boss] 血量 UI：血条");
 
             var canvasGo = new GameObject("BossCanvas");
             var canvas = canvasGo.AddComponent<Canvas>();
@@ -390,7 +456,7 @@ namespace EmptyChair.EditorTools
             icName.font = font; icName.fontSize = 76; icName.fontStyle = FontStyle.Bold;
             icName.alignment = TextAnchor.MiddleCenter;
             icName.color = new Color(0.96f, 0.92f, 0.84f);
-            icName.text = "纸侯爵";
+            icName.text = duelist != null ? "首 席" : "纸侯爵";
             icName.raycastTarget = false;
 
             var icSubGo = new GameObject("Sub");
@@ -401,7 +467,7 @@ namespace EmptyChair.EditorTools
             var icSub = icSubGo.AddComponent<Text>();
             icSub.font = font; icSub.fontSize = 26; icSub.alignment = TextAnchor.MiddleCenter;
             icSub.color = new Color(0.80f, 0.70f, 0.56f);
-            icSub.text = "The Paper Marquis";
+            icSub.text = duelist != null ? "The Concertmaster" : "The Paper Marquis";
             icSub.raycastTarget = false;
 
             introCard.SetActive(false);
@@ -433,7 +499,7 @@ namespace EmptyChair.EditorTools
             nameTxt.font = font; nameTxt.fontSize = 34; nameTxt.fontStyle = FontStyle.Bold;
             nameTxt.alignment = TextAnchor.MiddleCenter;
             nameTxt.color = new Color(0.96f, 0.90f, 0.78f);
-            nameTxt.text = "纸侯爵";
+            nameTxt.text = duelist != null ? "首 席" : "纸侯爵";
             nameTxt.raycastTarget = false;
             var nsh = nameGo.AddComponent<Shadow>();
             nsh.effectColor = new Color(0f, 0f, 0f, 0.9f); nsh.effectDistance = new Vector2(2f, -2f);
@@ -476,6 +542,7 @@ namespace EmptyChair.EditorTools
             ctrl.barFill = fillImg;
             ctrl.bossName = nameTxt;
             ctrl.boss = boss;
+            ctrl.duelist = duelist;
             ctrl.arenaLeft = 0f;
             ctrl.arenaRight = ArenaW;
             ctrl.cameraHalfWidth = HalfViewW;
@@ -523,6 +590,33 @@ namespace EmptyChair.EditorTools
             ctrl.introDirector = introDirector;
             ctrl.endBgm = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_end.wav");
             ctrl.endingScene = "EndingA";
+            if (_final)
+            {
+                // 最终 Boss：掉「缺琴头的小提琴」→ 有琴头自动合成小提琴 → 右端进 EndingA
+                ctrl.isFinalBoss = true;
+                ctrl.dropItemId = "violin_broken";
+                ctrl.dropItemName = "缺琴头的小提琴";
+                ctrl.requireItemId = "neck";
+                ctrl.synthItemId = "violin";
+                ctrl.synthName = "小提琴";
+                ctrl.dropLore = new[] {
+                    "一把上了些年头的小提琴，琴颈的上端已经折断，暗红色的漆面上留有几道细小的划痕。",
+                    "轻轻倾斜琴身，里面传来纸张摩擦的声音。",
+                    "透过音孔，可以看见一张折叠起来的歌剧票根，背面似乎还画着些什么。"
+                };
+                ctrl.synthLore = new[] {
+                    "琴头接上了......「塞西莉亚·霍洛韦」。",
+                    "小时候我在后台练琴，每拉错一个音，就从头再来一遍。",
+                    "引座的男孩说，他也想坐着听。",
+                    "我就在票根上给他画了把椅子。"
+                };
+                ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/item_violin_broken.png");
+                if (ctrl.dropSprite == null) ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/prop_string.png");
+                if (ctrl.dropSprite == null) ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/prop_crate.png");
+                ctrl.introCam = BuildBossIntroCam(duelist != null ? duelist.transform : boss.transform);
+            }
+            else
+            {
             ctrl.isFinalBoss = false;
             ctrl.nextScene = "Act2_Level";
             ctrl.dropItemId = "roster";
@@ -535,10 +629,11 @@ namespace EmptyChair.EditorTools
             "「塞西莉亚·霍洛韦，十四岁，歌剧院乐团见习小提琴手。」",
             "「塞西莉亚·霍洛韦」......是谁？"
         };
-            ctrl.introCam = BuildBossIntroCam(boss);
+            ctrl.introCam = BuildBossIntroCam(duelist != null ? duelist.transform : boss.transform);
             ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/item_roster.png");
             if (ctrl.dropSprite == null) ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/prop_string.png");
             if (ctrl.dropSprite == null) ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/prop_crate.png");
+            }
         }
 
 
@@ -548,19 +643,26 @@ namespace EmptyChair.EditorTools
             const string dir = "Assets/Timelines";
             const string path = "Assets/Timelines/BossIntro.playable";
             if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder("Assets", "Timelines");
-            AssetDatabase.DeleteAsset(path);
 
-            var timeline = ScriptableObject.CreateInstance<TimelineAsset>();
-            AssetDatabase.CreateAsset(timeline, path);
-
-            var track = timeline.CreateTrack<ActivationTrack>(null, "BossIntroCard");
-            var clip = track.CreateDefaultClip();
-            clip.start = 0f;
-            clip.duration = 2.6;
-            timeline.durationMode = TimelineAsset.DurationMode.FixedLength;
-            timeline.fixedDuration = 2.8;
-            EditorUtility.SetDirty(timeline);
-            AssetDatabase.SaveAssets();
+            var timeline = AssetDatabase.LoadAssetAtPath<TimelineAsset>(path);
+            TrackAsset track;
+            if (timeline == null)
+            {
+                timeline = ScriptableObject.CreateInstance<TimelineAsset>();
+                AssetDatabase.CreateAsset(timeline, path);
+                track = timeline.CreateTrack<ActivationTrack>(null, "BossIntroCard");
+                var clip = track.CreateDefaultClip();
+                clip.start = 0f;
+                clip.duration = 2.6;
+                timeline.durationMode = TimelineAsset.DurationMode.FixedLength;
+                timeline.fixedDuration = 2.8;
+                EditorUtility.SetDirty(timeline);
+                AssetDatabase.SaveAssets();
+            }
+            else
+            {
+                track = timeline.GetRootTrack(0);   // 复用，两个 Boss 场景绑同一份 Timeline
+            }
 
             var dgo = new GameObject("BossIntroDirector");
             pd = dgo.AddComponent<PlayableDirector>();
@@ -568,14 +670,14 @@ namespace EmptyChair.EditorTools
             pd.playOnAwake = false;
             pd.extrapolationMode = DirectorWrapMode.Hold;
             pd.SetGenericBinding(track, card);
-            Debug.Log("[Boss] Timeline 已创建：BossIntro.playable（ActivationTrack）");
+            Debug.Log("[Boss] Timeline 已绑定：BossIntro.playable（ActivationTrack）");
         }
 
-        static CinemachineVirtualCamera BuildBossIntroCam(BossPaper boss)
+        static CinemachineVirtualCamera BuildBossIntroCam(Transform follow)
         {
             var vGo = new GameObject("CM vcam Boss");
             var vcam = vGo.AddComponent<CinemachineVirtualCamera>();
-            vcam.Follow = boss.transform;
+            vcam.Follow = follow;
             vcam.Priority = 0;                      // 平时不生效，战斗开始临时切过去
             var body = vcam.AddCinemachineComponent<CinemachineTransposer>();
             body.m_BindingMode = CinemachineTransposer.BindingMode.WorldSpace;
@@ -681,9 +783,9 @@ namespace EmptyChair.EditorTools
 
         {
             var list = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-            if (!list.Exists(s => s.path == ScenePath))
+            if (!list.Exists(s => s.path == _scenePath))
             {
-                list.Add(new EditorBuildSettingsScene(ScenePath, true));
+                list.Add(new EditorBuildSettingsScene(_scenePath, true));
                 EditorBuildSettings.scenes = list.ToArray();
             }
         }

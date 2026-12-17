@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 //  BossStringPull.cs —— 二阶段「提线」把玩家拽过去
 //  提线出现后，玩家被慢慢拉向 Boss；
 //  按跳跃可以挣脱（会给一次向上弹开），否则会被拉到身前。
@@ -18,6 +18,8 @@ public class BossStringPull : MonoBehaviour
     PlayerController pc;      // 拉的时候先关掉玩家自己的控制，否则速度每帧被覆盖
     float timer;
     bool active;
+    bool jumpQueued;
+    bool heldControl;
 
     public void Play(Transform player)
     {
@@ -27,14 +29,33 @@ public class BossStringPull : MonoBehaviour
         pc = player.GetComponent<PlayerController>();
         timer = pullTime;
         active = rb != null;
-        if (active && pc != null) pc.enabled = false;    // 交出控制权
+        jumpQueued = false;
+        heldControl = false;
+        if (active && pc != null && pc.enabled)          // 只在我们真的关掉它时才记下
+        {
+            pc.enabled = false;
+            heldControl = true;
+        }
     }
 
     public void Stop()
     {
-        if (!active) return;
+        if (!active && !heldControl) return;
         active = false;
-        if (pc != null) pc.enabled = true;
+        jumpQueued = false;
+        if (heldControl && pc != null)
+        {
+            var hurt = pc.GetComponent<PlayerHurt>();
+            bool dying = hurt != null && hurt.IsDeadOrDying;
+            if (!dying) pc.enabled = true;                 // 死亡/过场中不抢着还控制权
+            heldControl = false;
+        }
+    }
+
+    void Update()
+    {
+        // 在 Update 缓存按键，FixedUpdate 只消费一次（避免短按落在两次物理更新之间被漏掉）
+        if (active && Input.GetKeyDown(KeyCode.Space)) jumpQueued = true;
     }
 
     void OnDisable() { Stop(); }   // Boss 死了/被销毁也要把控制权还回去
@@ -47,8 +68,9 @@ public class BossStringPull : MonoBehaviour
         if (timer <= 0f) { Stop(); return; }
 
         // 按跳跃 = 挣脱
-        if (Input.GetKeyDown(KeyCode.Space))
+        if (jumpQueued)
         {
+            jumpQueued = false;
             Vector2 away = (target.position - transform.position).normalized;
             rb.velocity = new Vector2(away.x * escapePush, escapeBoost);
             Stop();

@@ -74,7 +74,7 @@ public class PaperAudience : MonoBehaviour
     public float hitImpulse = 9f;  // 受击冲量
 
     [Header("调试")]
-    public bool debugKeys = true;       // J = 打一下，K = 绕到背后打
+    public bool debugKeys = false;      // 只在编辑器里手动打开（J/K）
     public bool debugLog = true;        // 找到玩家时打一条日志
 
     // ---- 运行时 ----
@@ -159,7 +159,9 @@ public class PaperAudience : MonoBehaviour
 
         Animate();
 
+#if UNITY_EDITOR
         if (debugKeys) DebugInput();
+#endif
 
         switch (state)
         {

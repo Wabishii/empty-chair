@@ -111,9 +111,9 @@ public class BossPhaseFX : MonoBehaviour
         float t0 = Time.realtimeSinceStartup;
         if (hitStopTime > 0f)
         {
-            Time.timeScale = hitStopScale;
+            TimeScaleHub.PushSlow(hitStopScale);
             while (Time.realtimeSinceStartup - t0 < hitStopTime) yield return null;
-            Time.timeScale = 1f;
+            TimeScaleHub.PopSlow(hitStopScale);
         }
 
         // 2) 红闪 + 镜头震动 + 灯变色，同时进行

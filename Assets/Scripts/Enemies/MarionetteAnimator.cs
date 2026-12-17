@@ -48,7 +48,7 @@ public class MarionetteAnimator : MonoBehaviour
     public float sagAngle = 30f;      // 瘫下来的角度
 
     [Header("调试")]
-    public bool debugKeys = true;     // J = 三连挥，K = 断线瘫倒，L = 复位
+    public bool debugKeys = false;    // 只在编辑器里手动打开（J/K/L）
 
     [Header("移动")]
     public float walkSpeed01;       // 0 = 站住，1 = 全速（AI 每帧写）
@@ -104,12 +104,14 @@ public class MarionetteAnimator : MonoBehaviour
 
     void Update()
     {
+#if UNITY_EDITOR
         if (debugKeys)
         {
             if (Input.GetKeyDown(KeyCode.J)) PlayAttack();
             if (Input.GetKeyDown(KeyCode.K)) Collapse();
             if (Input.GetKeyDown(KeyCode.L)) ResetPose();
         }
+#endif
 
         t += Time.deltaTime;
 

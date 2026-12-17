@@ -148,7 +148,10 @@ public class MainMenu : MonoBehaviour
 
     void RefreshContinue()
     {
-        bool hasSave = GameState.ItemCount > 0;
+        bool hasSave = GameState.HasProgress
+                    || GameState.ItemCount > 0
+                    || Upgrades.Total() > 0
+                    || PlayerPrefs.GetInt("ec_boss_cleared", 0) == 1;
         if (continueButton != null) continueButton.gameObject.SetActive(hasSave);
         if (continueLabel != null)
             continueLabel.text = hasSave ? $"继续（已拾取 {GameState.ItemCount} 件）" : "继续";
@@ -162,12 +165,26 @@ public class MainMenu : MonoBehaviour
     {
         if (busy) return;
         GameState.ClearAll();
+        GameState.PendingRoom = -1;
+        levelScene = "Act1_Level";
         StartCoroutine(EnterLevel());
     }
 
     public void OnContinue()
     {
         if (busy) return;
+        // 读取存档：回到上次所在的场景与房间
+        string scene; int room;
+        if (GameState.GetProgress(out scene, out room))
+        {
+            levelScene = scene;
+            GameState.PendingRoom = room;
+        }
+        else
+        {
+            levelScene = "Act1_Level";
+            GameState.PendingRoom = -1;
+        }
         StartCoroutine(EnterLevel());
     }
 

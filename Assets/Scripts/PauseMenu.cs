@@ -16,7 +16,7 @@ public class PauseMenu : MonoBehaviour
 
     void Start()
     {
-        Time.timeScale = 1f;
+        TimeScaleHub.ResetAll();
         SetVisible(false);
         if (panel != null) VolumePanel.Build(panel.transform);
         BuildSettingsButton();
@@ -28,7 +28,11 @@ public class PauseMenu : MonoBehaviour
     void Update()
     {
         if (SettingsPanel.IsOpen) return;      // 设置面板打开时 Esc 归设置面板（先关设置，再按才继续）
-        if (Input.GetKeyDown(KeyCode.Escape)) Toggle();
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            if (!paused && (RewardUI.IsOpen || ChoiceUI.IsOpen)) return;   // 选择界面开着时不响应暂停
+            Toggle();
+        }
     }
 
     /// <summary>暂停菜单右上角的「设置」按钮（运行时建，不用改场景）</summary>
@@ -68,7 +72,7 @@ public class PauseMenu : MonoBehaviour
     {
         if (paused) return;
         paused = true;
-        Time.timeScale = 0f;
+        TimeScaleHub.PushModal();
         SetVisible(true);
         Cursor.visible = true;
     }
@@ -77,20 +81,19 @@ public class PauseMenu : MonoBehaviour
     {
         if (!paused) return;
         paused = false;
-        Time.timeScale = 1f;
+        TimeScaleHub.PopModal();
         SetVisible(false);
-        if (panel != null) VolumePanel.Build(panel.transform);
     }
 
     public void Restart()
     {
-        Time.timeScale = 1f;
+        TimeScaleHub.ResetAll();
         SceneManager.LoadScene(levelScene);
     }
 
     public void ToMainMenu()
     {
-        Time.timeScale = 1f;
+        TimeScaleHub.ResetAll();
         SceneManager.LoadScene(mainMenuScene);
     }
 
@@ -104,6 +107,6 @@ public class PauseMenu : MonoBehaviour
 
     void OnDestroy()
     {
-        Time.timeScale = 1f;
+        TimeScaleHub.ResetAll();
     }
 }

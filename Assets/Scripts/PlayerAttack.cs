@@ -12,7 +12,7 @@ public class PlayerAttack : MonoBehaviour
     public PlayerController pc;
 
     [Header("近战（断弦鞭）")]
-    public int meleeDamage = 2;
+    public int meleeDamage = 3;
     public float meleeRange = 1.20f;   // 判定圆心距角色（原 0.95，加长一个手臂）
     public float meleeRadius = 1.20f;  // 判定圆半径（原 0.95）
     public float meleeCooldown = 0.34f;
@@ -20,7 +20,7 @@ public class PlayerAttack : MonoBehaviour
     public float meleeRecover = 0.10f;
 
     [Header("远程（音符弹）")]
-    public int rangedDamage = 1;
+    public int rangedDamage = 2;
     public float rangedCooldown = 0.62f;
     public float rangedSpeed = 14f;
     public float rangedLife = 1.6f;
@@ -42,6 +42,7 @@ public class PlayerAttack : MonoBehaviour
 
     void Update()
     {
+        if (TimeScaleHub.IsModal) return;      // 暂停/选择界面时不响应攻击输入
         meleeCd -= Time.deltaTime;
         rangedCd -= Time.deltaTime;
 
@@ -191,8 +192,8 @@ public class PlayerAttack : MonoBehaviour
 
     IEnumerator HitStopRoutine()
     {
-        Time.timeScale = 0.05f;
+        TimeScaleHub.PushSlow(0.05f);
         yield return new WaitForSecondsRealtime(0.045f);
-        Time.timeScale = 1f;
+        TimeScaleHub.PopSlow(0.05f);
     }
 }

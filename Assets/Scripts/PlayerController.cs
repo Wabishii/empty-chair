@@ -104,7 +104,7 @@ public class PlayerController : MonoBehaviour
     void Update()
     {
         if (SettingsPanel.IsOpen) return;      // 设置面板打开时不响应游戏操作
-
+        if (TimeScaleHub.IsModal) return;      // 暂停/模态界面时玩家不动
         inputH = 0f;
         if (KeyBinds.Held(GameAction.Left) || Input.GetKey(KeyCode.LeftArrow)) inputH -= 1f;
         if (KeyBinds.Held(GameAction.Right) || Input.GetKey(KeyCode.RightArrow)) inputH += 1f;

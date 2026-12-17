@@ -13,6 +13,9 @@ public class PlayerHurt : MonoBehaviour, IDamageable
     public int maxHp = 5;
     public int hp = 5;
     public FallRespawn respawn;
+    public bool useRespawnPos;          // 没有 FallRespawn 的场景（Boss 场）用固定复活点
+    public Vector2 respawnPos = new Vector2(8f, 2.7f);
+    public float respawnInvuln = 1.2f;  // 复活后短暂无敌
     public float knockback = 6f;
     public float flashTime = 0.12f;
 
@@ -30,6 +33,10 @@ public class PlayerHurt : MonoBehaviour, IDamageable
     bool blinkOn;       // 当前是否处于「半透明」的那一拍
 
     bool dead;
+    float invulnT;
+
+    /// <summary>死亡流程中（供 BossStringPull 判控制权）。</summary>
+    public bool IsDeadOrDying => dead;
 
     void Awake()
     {
@@ -40,6 +47,7 @@ public class PlayerHurt : MonoBehaviour, IDamageable
     public void TakeDamage(int amount, Vector2 fromPosition)
     {
         if (dead) return;
+        if (invulnT > 0f) return;      // 复活无敌
 
         // 受伤后的无敌帧：这段时间内再被打也不掉血、不击退
         if (invuln > 0f) return;
@@ -85,12 +93,18 @@ public class PlayerHurt : MonoBehaviour, IDamageable
     {
         dead = true;
         hp = 0;
+        invulnT = 0f;
+        var pull = FindObjectOfType<BossStringPull>();
+        if (pull != null) pull.Stop();          // 死亡时解除提线，别再拽尸体
         var pc = GetComponent<PlayerController>();
         var vsD = GetComponent<VisualSwitcher>();
         if (vsD != null) vsD.SetDeath(true, pc != null && pc.facing >= 0 ? 1f : -1f);
         if (pc != null) pc.enabled = false;
         var rb = GetComponent<Rigidbody2D>();
         if (rb != null) rb.velocity = Vector2.zero;
+
+        // 先让死亡动画（倒下）播完大半再黑屏
+        yield return new WaitForSeconds(0.9f);
 
         if (ScreenFader.Instance != null)
             yield return ScreenFader.Instance.FadeOut(0.45f);
@@ -108,12 +122,13 @@ public class PlayerHurt : MonoBehaviour, IDamageable
             yield break;
         }
 
-        // 简单：显示「又一遍……」，回当前房间起点
+        // 简单：显示「又一遍……」，重载当前场景，从当前房间起点重新开始（关卡进度重置）
         yield return ShowDeathText(0.7f);
-
-        if (vsD != null) vsD.SetDeath(false);
-        if (respawn != null) respawn.TeleportToAreaStart();
-        hp = maxHp;
+        var atD = FindObjectOfType<AreaTransition>();
+        GameState.PendingRoom = atD != null ? atD.CurrentArea : -1;
+        TimeScaleHub.ResetAll();
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        yield break;
         if (rb != null) rb.velocity = Vector2.zero;
         invuln = 0f;
         blinkOn = false;
@@ -165,6 +180,7 @@ public class PlayerHurt : MonoBehaviour, IDamageable
 
     void Update()
     {
+        if (invulnT > 0f) invulnT -= Time.deltaTime;
         if (rends == null || rends.Length == 0) return;
 
         // 无敌帧计时 + 闪烁（on/off 交替）

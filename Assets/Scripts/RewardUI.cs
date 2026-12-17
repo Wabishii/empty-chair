@@ -12,17 +12,31 @@ using UnityEngine.UI;
 public class RewardUI : MonoBehaviour
 {
     static RewardUI instance;
+    static readonly Queue<(string title, Action done)> pending = new Queue<(string, Action)>();
 
     Action onDone;
     bool chosen;
     Upgrades.Def[] picks;
 
+    public static bool IsOpen => instance != null;
+
     public static void Show(string title, Action done)
     {
-        if (instance != null) return;         // 防止重复弹
+        if (instance != null)                 // 已有一个在显示：排队，回调不会丢
+        {
+            pending.Enqueue((title, done));
+            return;
+        }
         var go = new GameObject("RewardCanvas");
         instance = go.AddComponent<RewardUI>();
         instance.Build(string.IsNullOrEmpty(title) ? "选择一项奖励" : title, done);
+    }
+
+    static void ShowNextIfAny()
+    {
+        if (instance != null || pending.Count == 0) return;
+        var n = pending.Dequeue();
+        Show(n.title, n.done);
     }
 
     void OnDestroy()
@@ -33,7 +47,7 @@ public class RewardUI : MonoBehaviour
     void Build(string title, Action done)
     {
         onDone = done;
-        Time.timeScale = 0f;
+        TimeScaleHub.PushModal();
 
         if (FindObjectOfType<EventSystem>() == null)
         {
@@ -150,10 +164,12 @@ public class RewardUI : MonoBehaviour
         var pu = FindObjectOfType<PlayerUpgrades>();
         if (pu != null) pu.ApplyAll();          // 立刻生效（不等下次过场）
         Debug.Log("[Reward] 选择：" + picks[i].name + "（" + picks[i].desc + "）");
-        Time.timeScale = 1f;
         var cb = onDone;
         onDone = null;
+        instance = null;
         Destroy(gameObject);
+        TimeScaleHub.PopModal();
         cb?.Invoke();
+        ShowNextIfAny();
     }
 }

@@ -66,7 +66,7 @@ public static class VolumePanel
         bgRt.offsetMin = new Vector2(0f, 7f); bgRt.offsetMax = new Vector2(0f, -7f);
         var bgImg = bgGo.AddComponent<Image>();
         bgImg.color = new Color(0.25f, 0.24f, 0.22f, 0.95f);
-        bgImg.raycastTarget = false;
+        bgImg.raycastTarget = true;   // 让点击/拖动滑条也能被 Slider 收到
 
         var haGo = new GameObject("Handle Slide Area");
         haGo.transform.SetParent(sgo.transform, false);

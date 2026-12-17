@@ -22,6 +22,13 @@ public static class GameState
         if (!string.IsNullOrEmpty(raw))
             foreach (var s in raw.Split(','))
                 if (!string.IsNullOrEmpty(s)) items.Add(s);
+        // 老存档：两件材料齐了但还没合成 → 静默补上成品
+        if (items.Contains("neck") && items.Contains("violin_broken") && !items.Contains("violin"))
+        {
+            items.Add("violin");
+            PlayerPrefs.SetString(KeyItems, string.Join(",", items));
+            PlayerPrefs.Save();
+        }
     }
 
     public static bool HasItem(string id)
@@ -49,6 +56,7 @@ public static class GameState
         PlayerPrefs.DeleteKey(KeyItems);
         Upgrades.ClearAll();
         PlayerPrefs.DeleteKey("ec_boss_cleared");
+        ClearProgress();
         PlayerPrefs.Save();
         OnChanged?.Invoke();
     }
@@ -57,6 +65,37 @@ public static class GameState
     {
         Load();
         return new System.Collections.Generic.List<string>(items);
+    }
+
+    // ---------------- 进度存档（继续演出用） ----------------
+    const string KeyProgScene = "ec_prog_scene";
+    const string KeyProgRoom = "ec_prog_room";
+
+    /// <summary>死亡重开/继续演出时，下一次场景加载要落到的房间；-1 = 场景默认出生点。</summary>
+    public static int PendingRoom = -1;
+
+    public static bool HasProgress => !string.IsNullOrEmpty(PlayerPrefs.GetString(KeyProgScene, ""));
+
+    public static void SaveProgress(string scene, int room)
+    {
+        PlayerPrefs.SetString(KeyProgScene, scene ?? "");
+        PlayerPrefs.SetInt(KeyProgRoom, room);
+        PlayerPrefs.Save();
+    }
+
+    public static bool GetProgress(out string scene, out int room)
+    {
+        scene = PlayerPrefs.GetString(KeyProgScene, "");
+        room = PlayerPrefs.GetInt(KeyProgRoom, -1);
+        return !string.IsNullOrEmpty(scene);
+    }
+
+    public static void ClearProgress()
+    {
+        PlayerPrefs.DeleteKey(KeyProgScene);
+        PlayerPrefs.DeleteKey(KeyProgRoom);
+        PlayerPrefs.Save();
+        PendingRoom = -1;
     }
 
     /// <summary>调试用：列出已拾取</summary>
