@@ -23,6 +23,8 @@ namespace EmptyChair.EditorTools
         static Vector3 _firstPos;
         static bool _hooked;
         static int _contactHpBefore = -1;
+        static int _dashHpBefore = -1;
+        static float _dashStartX;
 
         static PlaySmokeTest()
         {
@@ -107,6 +109,28 @@ namespace EmptyChair.EditorTools
                     Debug.Log($"[Smoke] 无敌帧测试：hp {hpNow} → {hurt5.hp}（应不变）");
                 }
             }
+            if (_ticks == 6 && duelist != null && pc != null)
+            {
+                var at = Object.FindObjectOfType<AreaTransition>();
+                if (at != null) at.enabled = false;      // 防止瞬移测试被区域切换打断
+                duelist.enabled = false;                 // 只测冲刺穿身，先停掉 Boss 的招式判定
+                var rb6 = pc.GetComponent<Rigidbody2D>();
+                if (rb6 != null) rb6.velocity = Vector2.zero;
+                pc.transform.position = new Vector3(duelist.transform.position.x - 1.6f, duelist.transform.position.y, 0f);
+                pc.facing = 1;
+                var hurt6 = pc.GetComponent<PlayerHurt>();
+                _dashHpBefore = hurt6 != null ? hurt6.hp : -1;
+                _dashStartX = pc.transform.position.x;
+                bool dashing = pc.TryDash();
+                Debug.Log($"[Smoke] 冲刺穿 Boss：起点 x={_dashStartX:F2} TryDash={dashing} hp={_dashHpBefore}");
+            }
+            if (_ticks == 7 && pc != null)
+            {
+                var hurt7 = pc.GetComponent<PlayerHurt>();
+                float moved = pc.transform.position.x - _dashStartX;
+                Debug.Log($"[Smoke] 冲刺穿 Boss 结果：x={pc.transform.position.x:F2}（+{moved:F2}）hp {_dashHpBefore} → {(hurt7 != null ? hurt7.hp : -1)}（应不变）");
+                if (duelist != null) duelist.enabled = true;
+            }
             if (_ticks == 8 && duelist != null) { duelist.TakeDamage(100, duelist.transform.position); Debug.Log("[Smoke] 击杀刀剑 Boss（验证死亡动画）"); }
             if (_ticks == 2 && duelist != null && pc != null)
             {
@@ -135,7 +159,5 @@ namespace EmptyChair.EditorTools
     }
 }
 #endif
-
-
 
 

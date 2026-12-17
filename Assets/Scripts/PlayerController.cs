@@ -32,9 +32,10 @@ public class PlayerController : MonoBehaviour
     [HideInInspector] public bool jumpedAir;   // 本次滞空是否用过二段跳
 
     [Header("冲刺")]
-    public float dashSpeed = 12f;
-    public float dashTime = 0.18f;
+    public float dashSpeed = 14f;
+    public float dashTime = 0.20f;
     public float dashCooldown = 0.55f;
+    public float dashExitGrace = 0.15f;   // 冲刺结束后的短暂无敌（从敌人身体里穿出来）
 
     [Header("攀爬")]
     public float climbSpeed = 2.4f;
@@ -52,6 +53,7 @@ public class PlayerController : MonoBehaviour
 
     Rigidbody2D rb;
     float coyote, buffer, dashTimer, dashCd;
+    float dashGraceT;
     float hurtLock;   // 受击硬直：这段时间不接管水平速度
     float landTimer;  // 落地缓冲剩余时间
     float airTime;    // 本次滞空累计
@@ -63,6 +65,9 @@ public class PlayerController : MonoBehaviour
     public void HurtLock(float t) { hurtLock = Mathf.Max(hurtLock, t); }
 
     public bool IsDashing => dashTimer > 0f;
+
+    /// <summary>冲刺无敌：冲刺中 + 结束后的一小段穿身宽限</summary>
+    public bool IsDashInvulnerable => dashTimer > 0f || dashGraceT > 0f;
 
     public bool Grounded =>
         groundCheck != null && rb != null && rb.velocity.y <= 0.1f &&
@@ -76,6 +81,17 @@ public class PlayerController : MonoBehaviour
                                         Vector2.right * facing, wallCheckDist, wallMask);
             return hit.collider != null;
         }
+    }
+
+    /// <summary>开始一次冲刺（Shift 触发）。立刻给满冲刺速度，冲刺距离稳定 = dashSpeed * dashTime。</summary>
+    public bool TryDash()
+    {
+        if (dashCd > 0f || state == State.Climb) return false;
+        dashTimer = dashTime;
+        dashCd = dashCooldown;
+        dashGraceT = 0f;
+        if (rb != null) rb.velocity = new Vector2(facing * dashSpeed, rb.velocity.y);
+        return true;
     }
 
     void Awake()
@@ -112,12 +128,8 @@ public class PlayerController : MonoBehaviour
         }
 
         dashCd -= Time.deltaTime;
-        if ((Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift))
-            && dashCd <= 0f && state != State.Climb)
-        {
-            dashTimer = dashTime;
-            dashCd = dashCooldown;
-        }
+        if (Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift))
+            TryDash();
 
         // ---------- 攀爬 ----------
         if (state == State.Climb)
@@ -218,7 +230,10 @@ public class PlayerController : MonoBehaviour
             rb.velocity += Vector2.up * Physics2D.gravity.y * (fallMultiplier - 1f) * Time.deltaTime;
 
         // ---------- 状态机 ----------
+        bool wasDashing = dashTimer > 0f;
         dashTimer -= Time.deltaTime;
+        if (wasDashing && dashTimer <= 0f) dashGraceT = dashExitGrace;   // 冲刺结束：给一小段无敌宽限
+        if (dashGraceT > 0f) dashGraceT -= Time.deltaTime;
         if (dashTimer > 0f) state = State.Dash;
         else if (landTimer > 0f && g) state = State.Land;
         else if (!g) state = rb.velocity.y > 0.1f ? State.Jump : State.Fall;

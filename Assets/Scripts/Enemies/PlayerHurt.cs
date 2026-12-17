@@ -46,7 +46,7 @@ public class PlayerHurt : MonoBehaviour, IDamageable
 
         // 闪避无敌帧：Dash 期间不受伤、不击退
         var pcInv = GetComponent<PlayerController>();
-        if (pcInv != null && pcInv.IsDashing)
+        if (pcInv != null && pcInv.IsDashInvulnerable)
         {
             Debug.Log("[PlayerHurt] 闪避无敌，伤害被闪掉");
             return;
