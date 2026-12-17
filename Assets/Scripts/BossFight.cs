@@ -177,7 +177,7 @@ public class BossFight : MonoBehaviour
         };
         ip.synthLore = (synthLore != null && synthLore.Length > 0) ? synthLore : new[] {
             "把琴头接回去，严丝合缝，像是它从来没有断过。",
-            "她忽然想起来了。她叫塞西莉亚，小时候就坐在这后台的角落里，抱着这把琴，一遍一遍地拉给幕布那边的人听。",
+            "她忽然想起来了。她叫塞西莉亚·霍洛韦，小时候就坐在这后台的角落里，抱着这把琴，一遍一遍地拉给幕布那边的人听。",
             "那时候台下还坐满了人，灯光很亮，曲子拉完了会有人鼓掌。"
         };
         Debug.Log("[Boss] 掉落：" + dropItemName);
