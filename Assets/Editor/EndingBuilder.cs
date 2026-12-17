@@ -104,7 +104,7 @@ namespace EmptyChair.EditorTools
                 bg.transform.localScale = new Vector3(k, k, 1f);
                 // 让背景的地面线落在 GROUND_Y 上（floorFrac 0.20 估）
                 float h = bgSp.bounds.size.y * k;
-                float bottom = GROUND_Y - h * 0.20f;
+                float bottom = GROUND_Y - h * 0.24f;
                 bg.transform.position = new Vector3(0f, bottom + h * 0.5f, 0f);
             }
             else
@@ -116,7 +116,7 @@ namespace EmptyChair.EditorTools
             var player = Act1LevelBuilder.BuildPlayer(new Vector3(-6f, GROUND_Y, 0f));
 
             // 老人 NPC
-            var npc = AddSprite("NPC_Keeper", null, new Vector3(6f, GROUND_Y, 0f),
+            var npc = AddSprite("NPC_Keeper", null, new Vector3(-1.5f, GROUND_Y, 0f),
                                 "Assets/Art/Characters/NPC/npc_keeper.png", 2.0f, 6);
             if (npc != null)
             {
@@ -136,11 +136,11 @@ namespace EmptyChair.EditorTools
 
             // 摄影机
             string camPropPath = "Assets/Art/Ending/prop_camera.png";
-            var camGo = AddSprite("Camera_Prop", null, new Vector3(12f, GROUND_Y, 0f), camPropPath, 1.6f, 5);
+            var camGo = AddSprite("Camera_Prop", null, new Vector3(4.5f, GROUND_Y, 0f), camPropPath, 1.6f, 5);
             if (camGo == null)
             {
                 // 没有贴图就先用木箱占位
-                camGo = AddSprite("Camera_Prop", null, new Vector3(12f, GROUND_Y, 0f),
+                camGo = AddSprite("Camera_Prop", null, new Vector3(4.5f, GROUND_Y, 0f),
                                   "Assets/Art/Props/prop_crate.png", 1.2f, 5);
             }
             if (camGo != null)
