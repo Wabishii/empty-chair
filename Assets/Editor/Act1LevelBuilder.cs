@@ -180,6 +180,7 @@ namespace EmptyChair.EditorTools
                 foreach (var e in data.enemies)
                 {
                     float ex = e.x / PPU;
+                    if (ex < RoomW) continue;     // 第一间房（开场房）不放怪
                     // 平台已删除：地面怪一律贴地（布局里的高位是当年站在平台上的）
                     float ey = GROUND_Y;
 
@@ -215,6 +216,7 @@ namespace EmptyChair.EditorTools
             };
             foreach (var xe in extraEnemies)
             {
+                if (xe.x < RoomW) continue;   // 第一间房不放怪
                 if (xe.type == "paper_audience") BuildEnemy(enemyRoot, xe.x, GROUND_Y, -1);
                 else if (xe.type == "flyer") BuildFlyer(enemyRoot, xe.x, GROUND_Y + 2.8f);
                 enemyCount++;
@@ -788,7 +790,7 @@ namespace EmptyChair.EditorTools
 
             var fe = go.AddComponent<FlyerEnemy>();
             fe.bulletSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/fx_note.png");
-            fe.hp = 2;
+            fe.hp = 4;
         }
 
         static void BuildMarionette(Transform parent, float x, float y)

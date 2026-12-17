@@ -140,7 +140,8 @@ public class WaveDirector : MonoBehaviour
                 {
                     started[i] = true;
                     waveIdx[i] = 0;
-                    Activate(i, 0);
+                    if (r.waves != null && r.waves.Length > 0) Activate(i, 0);
+                    else done[i] = true;     // 没有怪的房间（开场第一间）直接算清完
                 }
                 continue;
             }
