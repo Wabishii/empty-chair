@@ -72,8 +72,10 @@ public class BossDuelist : MonoBehaviour, IDamageable
     public Sprite[] blockFrames;      // 8 帧：举剑 → 架剑
     public Sprite[] comboFrames;      // 三连刺：突刺帧 ×3
     public Sprite[] spinFrames;       // 旋风斩：18 帧
+    public Sprite[] slamFrames;       // 插剑冲击波：16 帧
     public float atkFps = 16f;
     public float spinFps = 12f;
+    public float slamFps = 11f;
     public int comboRepLen = 14;
     public int comboHitIdx = 10;
 
@@ -111,6 +113,8 @@ public class BossDuelist : MonoBehaviour, IDamageable
     int comboHitDone;
     bool spinAnim;
     float spinT;
+    bool slamAnim;
+    float slamT;
     Transform vt;
     Vector2 lockedDir;
 
@@ -522,12 +526,29 @@ public class BossDuelist : MonoBehaviour, IDamageable
     {
         state = State.SlamWindup;
         timer = slamWindup;
+        slamT = 0f;
+        slamAnim = slamFrames != null && slamFrames.Length > 1;
+        atkAnim = false;
+        if (slamAnim)
+        {
+            if (visual != null) visual.sprite = slamFrames[0];
+            if (vt != null) vt.localRotation = Quaternion.identity;
+        }
+    }
+
+    void AdvanceSlamFrames()
+    {
+        if (!slamAnim) return;
+        slamT += Time.deltaTime;
+        int idx = Mathf.Min(slamFrames.Length - 1, (int)(slamT * Mathf.Max(1f, slamFps)));
+        if (visual != null) visual.sprite = slamFrames[idx];
     }
 
     void TickSlamWindup()
     {
         timer -= Time.deltaTime;
-        if (visual != null) vt.localRotation = Quaternion.Euler(0f, 0f, -6f);
+        if (slamAnim) AdvanceSlamFrames();
+        else if (vt != null) vt.localRotation = Quaternion.Euler(0f, 0f, -6f);
         if (timer <= 0f)
         {
             BossShockwave.Spawn(transform.position + Vector3.up * 0.3f, new Color(0.92f, 0.85f, 0.7f, 0.9f), slamRadius * 2.2f);
@@ -541,9 +562,10 @@ public class BossDuelist : MonoBehaviour, IDamageable
     void TickSlam()
     {
         timer -= Time.deltaTime;
+        AdvanceSlamFrames();
         if (timer <= 0f)
         {
-            if (visual != null) vt.localRotation = Quaternion.identity;
+            if (!slamAnim && vt != null) vt.localRotation = Quaternion.identity;
             state = State.Recover;
             timer = 0.7f;
         }
@@ -553,6 +575,7 @@ public class BossDuelist : MonoBehaviour, IDamageable
     {
         timer -= Time.deltaTime;
         if (spinAnim) AdvanceSpinFrames();
+        if (slamAnim) AdvanceSlamFrames();
         if (atkAnim && HasLungeFrames)
         {
             float k = 1f - Mathf.Clamp01(timer / stateTotal);
@@ -564,6 +587,7 @@ public class BossDuelist : MonoBehaviour, IDamageable
         {
             atkAnim = false;
             spinAnim = false;
+            slamAnim = false;
             state = State.Idle;
             attackCd = 0.4f;
             ApplySprite();
@@ -629,6 +653,7 @@ public class BossDuelist : MonoBehaviour, IDamageable
         state = State.Idle;
         atkAnim = false;
         spinAnim = false;
+        slamAnim = false;
         atkCount = 0;
         if (visual != null) { vt.localRotation = Quaternion.identity; vt.localPosition = Vector3.zero; }
         ApplySprite();

@@ -262,8 +262,26 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 168d4b99c638a5c4186d22980ab4db60, type: 3}
   - {fileID: 21300000, guid: 098c8a46d6f51ff4dad83b39391c1a75, type: 3}
   - {fileID: 21300000, guid: ecc9c86a51c9fde429ed9a9e0c777de8, type: 3}
+  slamFrames:
+  - {fileID: 21300000, guid: e594e54501c2f1f45be46ae0576af18a, type: 3}
+  - {fileID: 21300000, guid: 43b654ce37b8a3c4cb25105e163fff5e, type: 3}
+  - {fileID: 21300000, guid: 68378ee8467731c48837516d8c55f264, type: 3}
+  - {fileID: 21300000, guid: 4d6ee6cb7aa49654abfc4f66164a5546, type: 3}
+  - {fileID: 21300000, guid: d9c51b5b238f4a24abd64efeb7729e57, type: 3}
+  - {fileID: 21300000, guid: 190db0a7e4233394f8f0895a0836b478, type: 3}
+  - {fileID: 21300000, guid: 42748665a3e50904080aa42659a6f5af, type: 3}
+  - {fileID: 21300000, guid: 0139a2c31f724ff41827c72a8ca72aa3, type: 3}
+  - {fileID: 21300000, guid: e50ee54e64cf6a04993433c2fd8f2ed0, type: 3}
+  - {fileID: 21300000, guid: d0f18698313dc2a4895f60e0f8e06c3a, type: 3}
+  - {fileID: 21300000, guid: e066a470d0fd2ff4f8aff24442b2da60, type: 3}
+  - {fileID: 21300000, guid: 863f91a2c8c711648b9258628d62b722, type: 3}
+  - {fileID: 21300000, guid: ffd774e0a01c4ba4d97989c880b062cb, type: 3}
+  - {fileID: 21300000, guid: 03a3b7ceba0523e4b91d3730f265a497, type: 3}
+  - {fileID: 21300000, guid: 8cd44d30dce9e1b4d81f5cbc821f5515, type: 3}
+  - {fileID: 21300000, guid: da4563a35f1709e4988f062a76e01db3, type: 3}
   atkFps: 16
   spinFps: 12
+  slamFps: 11
   comboRepLen: 14
   comboHitIdx: 10
   phaseShiftTime: 1.8
