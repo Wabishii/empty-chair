@@ -192,6 +192,8 @@ namespace EmptyChair.EditorTools
                         BuildMarionette(enemyRoot, ex, ey);
                     else if (e.type == "paper_audience")
                         BuildEnemy(enemyRoot, ex, ey, -1);
+                    else if (e.type == "duelist")
+                        BuildDuelist(enemyRoot, ex, ey);
                     else continue;
                     enemyCount++;
                 }
@@ -632,6 +634,15 @@ namespace EmptyChair.EditorTools
             var ai = go.AddComponent<PaperAudience>();
             ai.facing = facing;
             ai.debugKeys = false;
+        }
+
+        static void BuildDuelist(Transform parent, float x, float y)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/BossDuelist.prefab");
+            if (prefab == null) { Debug.LogWarning("[Level] BossDuelist 预制体缺失"); return; }
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+            go.name = "BossDuelist";
+            go.transform.position = new Vector3(x, y, 0f);
         }
 
         static void BuildMarionette(Transform parent, float x, float y)

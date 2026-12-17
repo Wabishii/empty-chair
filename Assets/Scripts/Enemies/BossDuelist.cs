@@ -1,0 +1,520 @@
+// ============================================================
+//  BossDuelist.cs —— 刀剑 Boss「首席」（两阶段）
+//  阶段：HP 100→50（决斗，墨绿燕尾服）→ 50→0（破面，面具碎裂）
+//
+//  一阶段招式：突刺 / 三连斩 / 架剑格挡（挡下后反击突刺）
+//  二阶段招式：双连突刺 / 旋风斩（低扫）/ 插剑冲击波
+//
+//  挂载：根节点 BoxCollider2D(Trigger) + Rigidbody2D(Kinematic)
+//        SpriteRenderer 放在子物体 Visual 上。
+// ============================================================
+using UnityEngine;
+
+public class BossDuelist : MonoBehaviour, IDamageable
+{
+    enum State { Idle, LungeWindup, Lunge, Combo, Block, SpinWindup, Spin, SlamWindup, Slam, Recover }
+
+    [Header("引用")]
+    public SpriteRenderer visual;
+    public Transform player;
+    public Sprite spriteP1;
+    public Sprite spriteP2;
+
+    [Header("数值")]
+    public int maxHp = 100;
+    public int phase2At = 50;
+
+    [Header("移动 / 感知")]
+    public float moveSpeed = 1.9f;
+    public float detectRange = 18f;
+    public float lungeRange = 8.0f;
+    public float meleeRange = 2.6f;
+
+    [Header("突刺")]
+    public float lungeWindup = 0.55f;
+    public float lungeSpeed = 16f;
+    public float lungeTime = 0.26f;
+    public float lungeRecover = 0.75f;
+    public int lungeDamage = 2;
+    public float lungeHitRadius = 1.15f;
+
+    [Header("三连斩")]
+    public int comboHits = 3;
+    public float comboInterval = 0.25f;
+    public int comboDamage = 1;
+    public float comboRadius = 2.1f;
+    public float comboForward = 1.5f;
+    public float comboRecover = 0.65f;
+
+    [Header("格挡")]
+    public float blockTime = 1.2f;
+    public float blockCooldown = 4.0f;
+
+    [Header("二阶段")]
+    public float p2SpeedMul = 1.2f;
+    public float p2LungeWindup = 0.4f;
+    public float p2LungeRecover = 0.45f;
+    public float spinWindup = 0.45f;
+    public float spinTime = 0.55f;
+    public float spinRadius = 3.0f;
+    public int spinDamage = 2;
+    public float slamWindup = 0.55f;
+    public float slamRadius = 3.6f;
+    public int slamDamage = 2;
+
+    [Header("演出")]
+    public float phaseShiftTime = 1.8f;
+    public float hitFlashTime = 0.12f;
+
+    [Header("调试")]
+    public bool debugKeys = false;
+
+    int hp;
+    int phase = 1;
+    int facing = 1;
+    State state = State.Idle;
+    float timer;
+    float flash;
+    float phaseLock;
+    float attackCd;
+    float blockCd;
+    int atkCount;
+    int comboDone;
+    bool comboHitPending;
+    bool spinHit;
+    bool counterLunge;
+    bool dead;
+    Vector3 baseScale;
+    SpriteRenderer[] rends;
+    Transform vt;
+    Vector2 lockedDir;
+
+    void Awake()
+    {
+        if (visual == null) visual = GetComponentInChildren<SpriteRenderer>();
+        if (visual != null) vt = visual.transform;
+        if (maxHp <= 0) maxHp = 100;
+        if (lungeWindup <= 0f) lungeWindup = 0.55f;
+        if (lungeSpeed <= 0f) lungeSpeed = 16f;
+        if (lungeTime <= 0f) lungeTime = 0.26f;
+        if (lungeRecover <= 0f) lungeRecover = 0.75f;
+        if (comboInterval <= 0f) comboInterval = 0.25f;
+        if (spinWindup <= 0f) spinWindup = 0.45f;
+        if (spinTime <= 0f) spinTime = 0.55f;
+        if (slamWindup <= 0f) slamWindup = 0.55f;
+        hp = maxHp;
+        baseScale = transform.localScale;
+        rends = GetComponentsInChildren<SpriteRenderer>(true);
+        ApplySprite();
+    }
+
+    void Update()
+    {
+        if (dead) return;
+
+        if (debugKeys)
+        {
+            if (Input.GetKeyDown(KeyCode.H)) TakeDamage(20, transform.position);
+            if (Input.GetKeyDown(KeyCode.J)) { hp = Mathf.Min(hp, phase == 1 ? phase2At : 1); TakeDamage(1, transform.position); }
+        }
+
+        if (flash > 0f) { flash -= Time.deltaTime; if (flash <= 0f) SetTint(Color.white); }
+
+        if (phaseLock > 0f)
+        {
+            phaseLock -= Time.deltaTime;
+            float k = Mathf.Clamp01(1f - phaseLock / Mathf.Max(0.01f, phaseShiftTime));
+            if (visual != null) vt.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(k * 36f) * 2.5f);
+            if (phaseLock <= 0f) { if (visual != null) vt.localRotation = Quaternion.identity; state = State.Idle; }
+            return;
+        }
+
+        if (attackCd > 0f) attackCd -= Time.deltaTime;
+        if (blockCd > 0f) blockCd -= Time.deltaTime;
+
+        if (player == null) { player = FindPlayer(); if (player == null) return; }
+
+        float dx = player.position.x - transform.position.x;
+        float dist = Mathf.Abs(dx);
+        float spd = moveSpeed * (phase == 2 ? p2SpeedMul : 1f);
+
+        switch (state)
+        {
+            case State.Idle: TickIdle(dx, dist, spd); break;
+            case State.LungeWindup: TickLungeWindup(); break;
+            case State.Lunge: TickLunge(dist); break;
+            case State.Combo: TickCombo(); break;
+            case State.Block: TickBlock(); break;
+            case State.SpinWindup: TickSpinWindup(); break;
+            case State.Spin: TickSpin(); break;
+            case State.SlamWindup: TickSlamWindup(); break;
+            case State.Slam: TickSlam(); break;
+            case State.Recover: TickRecover(); break;
+        }
+    }
+
+    // ---------------- 待机 / 选招 ----------------
+    void TickIdle(float dx, float dist, float speed)
+    {
+        Face(dx >= 0f ? 1 : -1);
+        if (visual != null) vt.localRotation = Quaternion.identity;
+
+        if (dist > detectRange) return;
+
+        if (attackCd > 0f)
+        {
+            if (dist > meleeRange) MoveToward(dx, speed);
+            return;
+        }
+
+        if (dist < meleeRange)
+        {
+            StartAttack(dist);
+            return;
+        }
+        if (dist <= lungeRange)
+        {
+            StartAttack(dist);
+            return;
+        }
+        MoveToward(dx, speed);
+    }
+
+    void StartAttack(float dist)
+    {
+        atkCount++;
+        counterLunge = false;
+        if (phase == 1)
+        {
+            int m = atkCount % 3;
+            if (m == 2 && blockCd <= 0f) { StartBlock(); return; }
+            if (m == 1 && dist < meleeRange) { StartCombo(); return; }
+            StartLunge(lungeWindup);
+        }
+        else
+        {
+            int m = atkCount % 3;
+            if (m == 0) StartLunge(p2LungeWindup);
+            else if (m == 1 && dist < 5.5f) StartSpin();
+            else if (m == 2 && dist < 9f) StartSlam();
+            else StartLunge(p2LungeWindup);
+        }
+    }
+
+    void MoveToward(float dx, float speed)
+    {
+        transform.position += Vector3.right * Mathf.Sign(dx) * speed * Time.deltaTime;
+        // 走动轻微上下起伏
+        if (visual != null)
+        {
+            var p = vt.localPosition;
+            p.y = Mathf.Abs(Mathf.Sin(Time.time * 6f)) * 0.06f;
+            vt.localPosition = p;
+        }
+    }
+
+    // ---------------- 突刺 ----------------
+    void StartLunge(float windup)
+    {
+        state = State.LungeWindup;
+        timer = windup;
+        lockedDir = new Vector2(facing, 0f);
+        if (visual != null) vt.localRotation = Quaternion.Euler(0f, 0f, -9f);
+    }
+
+    void TickLungeWindup()
+    {
+        timer -= Time.deltaTime;
+        if (timer <= 0f)
+        {
+            state = State.Lunge;
+            timer = lungeTime;
+            if (visual != null) vt.localRotation = Quaternion.Euler(0f, 0f, 10f);
+        }
+    }
+
+    void TickLunge(float dist)
+    {
+        timer -= Time.deltaTime;
+        transform.position += (Vector3)(lockedDir * lungeSpeed * Time.deltaTime);
+
+        if (HitPlayer(transform.position + (Vector3)(lockedDir * 1.2f) + Vector3.up * 1.8f, lungeHitRadius, lungeDamage))
+        {
+            state = State.Recover;
+            timer = phase == 2 ? p2LungeRecover : lungeRecover;
+            return;
+        }
+        if (timer <= 0f)
+        {
+            // 二阶段：双连突刺
+            if (phase == 2 && counterLunge == false && atkCount % 3 == 0)
+            {
+                counterLunge = true;   // 借用标记：已经补了第二下
+                state = State.LungeWindup;
+                timer = 0.18f;
+                lockedDir = new Vector2(facing, 0f);
+                return;
+            }
+            state = State.Recover;
+            timer = phase == 2 ? p2LungeRecover : lungeRecover;
+        }
+    }
+
+    // ---------------- 三连斩 ----------------
+    void StartCombo()
+    {
+        state = State.Combo;
+        comboDone = 0;
+        timer = 0.15f;
+        comboHitPending = false;
+    }
+
+    void TickCombo()
+    {
+        timer -= Time.deltaTime;
+        if (comboHitPending && timer <= 0f)
+        {
+            // 砍出去
+            Vector2 c = (Vector2)transform.position + new Vector2(facing * comboForward, 1.6f);
+            HitPlayer(c, comboRadius, comboDamage);
+            comboDone++;
+            comboHitPending = false;
+            if (comboDone >= comboHits)
+            {
+                state = State.Recover;
+                timer = comboRecover;
+                return;
+            }
+            timer = comboInterval;
+            if (visual != null) vt.localRotation = Quaternion.Euler(0f, 0f, comboDone % 2 == 1 ? 8f : -8f);
+            return;
+        }
+        if (!comboHitPending && timer <= 0f)
+        {
+            comboHitPending = true;
+            timer = 0.06f;
+        }
+    }
+
+    // ---------------- 格挡 ----------------
+    void StartBlock()
+    {
+        state = State.Block;
+        timer = blockTime;
+        blockCd = blockCooldown;
+        if (visual != null) vt.localRotation = Quaternion.Euler(0f, 0f, -3f);
+    }
+
+    void TickBlock()
+    {
+        timer -= Time.deltaTime;
+        if (timer <= 0f)
+        {
+            // 挡完反击
+            StartLunge(0.25f);
+        }
+    }
+
+    void OnBlock(Vector2 fromPosition)
+    {
+        // 弹开玩家，不扣血
+        var hurt = FindObjectOfType<PlayerHurt>();
+        if (hurt != null)
+        {
+            var rb = hurt.GetComponent<Rigidbody2D>();
+            var pc = hurt.GetComponent<PlayerController>();
+            float dir = Mathf.Sign(hurt.transform.position.x - transform.position.x);
+            if (dir == 0f) dir = facing;
+            if (rb != null) rb.velocity = new Vector2(dir * 7f, 3.2f);
+            if (pc != null) pc.HurtLock(0.2f);
+            if (CameraShake.Instance != null) CameraShake.Instance.Shake(0.12f, 0.12f);
+        }
+        if (visual != null) vt.localRotation = Quaternion.Euler(0f, 0f, 6f);
+        state = State.LungeWindup;
+        timer = 0.2f;
+        lockedDir = new Vector2(facing, 0f);
+    }
+
+    // ---------------- 旋风斩（二阶段） ----------------
+    void StartSpin()
+    {
+        state = State.SpinWindup;
+        timer = spinWindup;
+        spinHit = false;
+    }
+
+    void TickSpinWindup()
+    {
+        timer -= Time.deltaTime;
+        if (visual != null) vt.localRotation = Quaternion.Euler(0f, 0f, -12f);
+        if (timer <= 0f)
+        {
+            state = State.Spin;
+            timer = spinTime;
+            spinHit = false;
+        }
+    }
+
+    void TickSpin()
+    {
+        timer -= Time.deltaTime;
+        float k = 1f - Mathf.Clamp01(timer / Mathf.Max(0.01f, spinTime));
+        if (visual != null) vt.localRotation = Quaternion.Euler(0f, 0f, -360f * k * facing);
+        if (!spinHit)
+        {
+            if (HitPlayer((Vector2)transform.position + new Vector2(0f, 1.6f), spinRadius, spinDamage))
+                spinHit = true;
+        }
+        if (timer <= 0f)
+        {
+            if (visual != null) vt.localRotation = Quaternion.identity;
+            state = State.Recover;
+            timer = 0.6f;
+        }
+    }
+
+    // ---------------- 插剑冲击波（二阶段） ----------------
+    void StartSlam()
+    {
+        state = State.SlamWindup;
+        timer = slamWindup;
+    }
+
+    void TickSlamWindup()
+    {
+        timer -= Time.deltaTime;
+        if (visual != null) vt.localRotation = Quaternion.Euler(0f, 0f, -6f);
+        if (timer <= 0f)
+        {
+            BossShockwave.Spawn(transform.position + Vector3.up * 0.3f, new Color(0.92f, 0.85f, 0.7f, 0.9f), slamRadius * 2.2f);
+            HitPlayer((Vector2)transform.position + new Vector2(0f, 0.6f), slamRadius, slamDamage);
+            if (CameraShake.Instance != null) CameraShake.Instance.Shake(0.2f, 0.25f);
+            state = State.Slam;
+            timer = 0.25f;
+        }
+    }
+
+    void TickSlam()
+    {
+        timer -= Time.deltaTime;
+        if (timer <= 0f)
+        {
+            if (visual != null) vt.localRotation = Quaternion.identity;
+            state = State.Recover;
+            timer = 0.7f;
+        }
+    }
+
+    void TickRecover()
+    {
+        timer -= Time.deltaTime;
+        if (visual != null) vt.localRotation = Quaternion.identity;
+        if (timer <= 0f)
+        {
+            state = State.Idle;
+            attackCd = 0.4f;
+        }
+    }
+
+    // ---------------- 判定 / 工具 ----------------
+    bool HitPlayer(Vector2 center, float radius, int dmg)
+    {
+        var hits = Physics2D.OverlapCircleAll(center, radius);
+        foreach (var h in hits)
+        {
+            if (h == null || h.isTrigger) continue;
+            if (h.transform == transform || h.transform.IsChildOf(transform)) continue;
+            var d = h.GetComponentInParent<IDamageable>();
+            if (d is PlayerHurt)
+            {
+                d.TakeDamage(dmg, transform.position);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    void Face(int dir)
+    {
+        facing = dir >= 0 ? 1 : -1;
+        var s = baseScale;
+        s.x = Mathf.Abs(baseScale.x) * facing;
+        transform.localScale = s;
+    }
+
+    void ApplySprite()
+    {
+        if (visual == null) return;
+        visual.sprite = phase == 1 ? spriteP1 : spriteP2;
+    }
+
+    // ---------------- 受伤 / 阶段 ----------------
+    public void TakeDamage(int amount, Vector2 fromPosition)
+    {
+        if (dead || phaseLock > 0f) return;
+
+        if (state == State.Block)
+        {
+            OnBlock(fromPosition);
+            return;
+        }
+
+        hp -= amount;
+        flash = hitFlashTime;
+        SetTint(new Color(1f, 0.5f, 0.5f));
+
+        if (hp <= 0) { hp = 0; Die(); return; }
+        if (phase == 1 && hp <= phase2At) EnterPhase(2);
+    }
+
+    void EnterPhase(int p)
+    {
+        phase = p;
+        if (p == 2) hp = Mathf.Max(hp, 1);
+        phaseLock = phaseShiftTime;
+        state = State.Idle;
+        atkCount = 0;
+        if (visual != null) { vt.localRotation = Quaternion.identity; vt.localPosition = Vector3.zero; }
+        ApplySprite();
+        SetTint(Color.white);
+
+        var fx = GetComponent<BossPhaseFX>();
+        if (fx == null) fx = gameObject.AddComponent<BossPhaseFX>();
+        fx.Play(p);
+        Debug.Log($"[BossDuelist] 进入第 {p} 阶段（HP {hp}）");
+    }
+
+    void Die()
+    {
+        dead = true;
+        var col = GetComponent<Collider2D>();
+        if (col != null) col.enabled = false;
+        SetTint(new Color(0.6f, 0.6f, 0.6f));
+        if (visual != null) vt.localRotation = Quaternion.Euler(0f, 0f, -70f);
+        Debug.Log("[BossDuelist] 被击败");
+        Destroy(gameObject, 3f);
+    }
+
+    void SetTint(Color c)
+    {
+        if (rends == null) return;
+        for (int i = 0; i < rends.Length; i++)
+            if (rends[i] != null) rends[i].color = c;
+    }
+
+    Transform FindPlayer()
+    {
+        var byTag = GameObject.FindWithTag("Player");
+        if (byTag != null) return byTag.transform;
+        var pc = FindObjectOfType<PlayerController>();
+        return pc != null ? pc.transform : null;
+    }
+
+    void OnDrawGizmosSelected()
+    {
+        Gizmos.color = new Color(1f, 0.85f, 0.2f, 0.6f);
+        Gizmos.DrawWireSphere(transform.position, lungeRange);
+        Gizmos.color = new Color(1f, 0.3f, 0.2f, 0.6f);
+        Gizmos.DrawWireSphere(transform.position + new Vector3(facing * comboForward, 1.6f, 0f), comboRadius);
+    }
+}

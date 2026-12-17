@@ -31,7 +31,18 @@ namespace EmptyChair.EditorTools
         [MenuItem("Theater/15. Play Smoke Test", false, 15)]
         public static void Run()
         {
-            EditorSceneManager.OpenScene("Assets/Scenes/Act1_EmptyChair.unity", OpenSceneMode.Single);
+            RunScene("Assets/Scenes/Act1_EmptyChair.unity");
+        }
+
+        [MenuItem("Theater/16. Play Smoke Test (Act1_Level)", false, 16)]
+        public static void RunLevel()
+        {
+            RunScene("Assets/Scenes/Act1_Level.unity");
+        }
+
+        public static void RunScene(string scenePath)
+        {
+            EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
             SessionState.SetBool(PendingKey, true);
             _t0 = 0; _errors = 0; _ticks = 0; _hooked = false;
             _errLog.Clear();
@@ -70,12 +81,20 @@ namespace EmptyChair.EditorTools
             var pc = Object.FindObjectOfType<PlayerController>();
             var foe = Object.FindObjectOfType<MarionetteAI>();
             var boss = Object.FindObjectOfType<BossPaper>();
+            var duelist = Object.FindObjectOfType<BossDuelist>();
             var cam = Camera.main;
             string pos = pc != null ? pc.transform.position.ToString() : "无";
             if (_ticks == 1 && pc != null) _firstPos = pc.transform.position;
             if (_ticks == 3 && boss != null) { boss.TakeDamage(70, boss.transform.position); Debug.Log("[Smoke] 强制把 Boss 打到二阶段"); }
             if (_ticks == 6 && boss != null) { var pp = boss.transform.position; boss.transform.position = new Vector3(pp.x - 8f, pp.y, 0f); Debug.Log("[Smoke] 把 Boss 挪近，逼它出招"); }
-            Debug.Log($"[Smoke] {_ticks * 0.5f:F1}s pos={pos} 木偶={(foe != null ? foe.transform.position.ToString() : "无")} Boss={(boss != null ? boss.transform.position.x.ToString("F1") : "无")} cam={(cam != null ? cam.transform.position.ToString() : "无")} 报错={_errors}");
+            if (_ticks == 2 && duelist != null && pc != null)
+            {
+                pc.transform.position = new Vector3(duelist.transform.position.x - 4f, pc.transform.position.y, 0f);
+                Debug.Log("[Smoke] 把玩家挪到刀剑 Boss 附近");
+                duelist.TakeDamage(55, duelist.transform.position);
+                Debug.Log("[Smoke] 把刀剑 Boss 打到二阶段");
+            }
+            Debug.Log($"[Smoke] {_ticks * 0.5f:F1}s Duelist={(duelist != null ? duelist.transform.position.ToString() : "无")} pos={pos} 木偶={(foe != null ? foe.transform.position.ToString() : "无")} Boss={(boss != null ? boss.transform.position.x.ToString("F1") : "无")} cam={(cam != null ? cam.transform.position.ToString() : "无")} 报错={_errors}");
 
             if (_ticks < 8) return;
 

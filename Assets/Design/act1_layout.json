@@ -437,6 +437,11 @@
       "x": 11500,
       "y": 320,
       "type": "paper_audience"
+    },
+    {
+      "x": 14000,
+      "y": 270,
+      "type": "duelist"
     }
   ],
   "items": [
