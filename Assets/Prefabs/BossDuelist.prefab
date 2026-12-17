@@ -279,9 +279,23 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 03a3b7ceba0523e4b91d3730f265a497, type: 3}
   - {fileID: 21300000, guid: 8cd44d30dce9e1b4d81f5cbc821f5515, type: 3}
   - {fileID: 21300000, guid: da4563a35f1709e4988f062a76e01db3, type: 3}
+  phaseFrames:
+  - {fileID: 21300000, guid: f8499eb6fc2ed584487a2123dcbf78fd, type: 3}
+  - {fileID: 21300000, guid: fe475169b3106be4a90acc6882816dc4, type: 3}
+  - {fileID: 21300000, guid: a0f7d169aabf2fc4cb27bd2aa452d79e, type: 3}
+  - {fileID: 21300000, guid: 7a108bf41fbcc3345ac14d8deb660008, type: 3}
+  - {fileID: 21300000, guid: 9051fade85dfd814f99094e91724ec05, type: 3}
+  - {fileID: 21300000, guid: d2ca738428e56a34f89c9067e5b40a06, type: 3}
+  - {fileID: 21300000, guid: fd79b209b57dff048bf01fa225919d06, type: 3}
+  - {fileID: 21300000, guid: 655b65c5013ca7d48ab861b3053baf8d, type: 3}
+  - {fileID: 21300000, guid: f8381d7f330295842962aaafae127e88, type: 3}
+  - {fileID: 21300000, guid: a33d043c5d497684c8dd6f6e456bb565, type: 3}
+  - {fileID: 21300000, guid: 53aa92407ccc7424f9039d10ad00234d, type: 3}
   atkFps: 16
   spinFps: 12
   slamFps: 11
+  phaseFps: 12
+  phaseBlendTime: 0.3
   comboRepLen: 14
   comboHitIdx: 10
   phaseShiftTime: 1.8

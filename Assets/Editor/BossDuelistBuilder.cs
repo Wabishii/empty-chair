@@ -78,6 +78,7 @@ namespace EmptyChair.EditorTools
             var blockList = LoadFrames("Attack/Block");
             var spinList = LoadFrames("Attack/Spin");
             var slamList = LoadFrames("Attack/Slam");
+            var phaseList = LoadFrames("Attack/PhaseTransition");
 
             var boss = root.AddComponent<BossDuelist>();
             boss.visual = sr;
@@ -94,6 +95,9 @@ namespace EmptyChair.EditorTools
             boss.spinFps = 12f;
             boss.slamFrames = slamList.ToArray();
             boss.slamFps = 11f;
+            boss.phaseFrames = phaseList.ToArray();
+            boss.phaseFps = 12f;
+            boss.phaseBlendTime = 0.3f;
             if (lungeList.Count > 1)
             {
                 var combo = new System.Collections.Generic.List<Sprite>();
@@ -103,7 +107,7 @@ namespace EmptyChair.EditorTools
                 boss.comboHitIdx = Mathf.Min(lungeList.Count - 1, 10);
             }
             boss.atkFps = 16f;
-            Debug.Log($"[Duelist] 走路帧 {walkList.Count}/{walk2List.Count}，突刺 {lungeList.Count}，格挡 {blockList.Count}，三连刺 {boss.comboFrames?.Length ?? 0}，旋风斩 {spinList.Count}，插剑 {slamList.Count}");
+            Debug.Log($"[Duelist] 走路帧 {walkList.Count}/{walk2List.Count}，突刺 {lungeList.Count}，格挡 {blockList.Count}，三连刺 {boss.comboFrames?.Length ?? 0}，旋风斩 {spinList.Count}，插剑 {slamList.Count}，转阶段 {phaseList.Count}");
 
             PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             Object.DestroyImmediate(root);

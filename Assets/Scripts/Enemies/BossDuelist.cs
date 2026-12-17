@@ -73,9 +73,12 @@ public class BossDuelist : MonoBehaviour, IDamageable
     public Sprite[] comboFrames;      // 三连刺：突刺帧 ×3
     public Sprite[] spinFrames;       // 旋风斩：18 帧
     public Sprite[] slamFrames;       // 插剑冲击波：16 帧
+    public Sprite[] phaseFrames;      // 转阶段：0-112 段 11 帧，播完交叉溶解到 P2
     public float atkFps = 16f;
     public float spinFps = 12f;
     public float slamFps = 11f;
+    public float phaseFps = 12f;
+    public float phaseBlendTime = 0.3f;
     public int comboRepLen = 14;
     public int comboHitIdx = 10;
 
@@ -115,6 +118,9 @@ public class BossDuelist : MonoBehaviour, IDamageable
     float spinT;
     bool slamAnim;
     float slamT;
+    bool phaseAnim;
+    float phaseT;
+    bool phaseSwapped;
     Transform vt;
     Vector2 lockedDir;
 
@@ -153,8 +159,18 @@ public class BossDuelist : MonoBehaviour, IDamageable
         {
             phaseLock -= Time.deltaTime;
             float k = Mathf.Clamp01(1f - phaseLock / Mathf.Max(0.01f, phaseShiftTime));
-            if (visual != null) vt.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(k * 36f) * 2.5f);
-            if (phaseLock <= 0f) { if (visual != null) vt.localRotation = Quaternion.identity; state = State.Idle; }
+            if (phaseAnim) TickPhaseAnim();
+            else if (visual != null) vt.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(k * 36f) * 2.5f);
+            if (phaseLock <= 0f)
+            {
+                if (visual != null)
+                {
+                    vt.localRotation = Quaternion.identity;
+                    if (phaseAnim) { var c = visual.color; c.a = 1f; visual.color = c; }
+                }
+                phaseAnim = false;
+                state = State.Idle;
+            }
             return;
         }
 
@@ -645,6 +661,35 @@ public class BossDuelist : MonoBehaviour, IDamageable
         if (phase == 1 && hp <= phase2At) EnterPhase(2);
     }
 
+    void TickPhaseAnim()
+    {
+        if (!phaseAnim || visual == null || phaseFrames == null || phaseFrames.Length == 0) return;
+        float total = phaseFrames.Length / Mathf.Max(1f, phaseFps);
+        phaseT += Time.deltaTime;
+        if (phaseT < total)
+        {
+            int idx = Mathf.Min(phaseFrames.Length - 1, (int)(phaseT * Mathf.Max(1f, phaseFps)));
+            visual.sprite = phaseFrames[idx];
+            return;
+        }
+        float bt = phaseT - total;
+        float half = Mathf.Max(0.01f, phaseBlendTime * 0.5f);
+        if (bt < half)
+        {
+            var c = visual.color; c.a = 1f - bt / half; visual.color = c;
+        }
+        else
+        {
+            if (!phaseSwapped) { visual.sprite = spriteP2; phaseSwapped = true; }
+            var c = visual.color; c.a = Mathf.Clamp01((bt - half) / half); visual.color = c;
+            if (bt >= phaseBlendTime)
+            {
+                c.a = 1f; visual.color = c;
+                phaseAnim = false;
+            }
+        }
+    }
+
     void EnterPhase(int p)
     {
         phase = p;
@@ -658,6 +703,11 @@ public class BossDuelist : MonoBehaviour, IDamageable
         if (visual != null) { vt.localRotation = Quaternion.identity; vt.localPosition = Vector3.zero; }
         ApplySprite();
         SetTint(Color.white);
+        if (p == 2 && phaseFrames != null && phaseFrames.Length > 1)
+        {
+            phaseAnim = true; phaseT = 0f; phaseSwapped = false;
+            if (visual != null) visual.sprite = phaseFrames[0];
+        }
 
         var fx = GetComponent<BossPhaseFX>();
         if (fx == null) fx = gameObject.AddComponent<BossPhaseFX>();
