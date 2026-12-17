@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.Timeline;
+using UnityEngine.Video;
 
 namespace EmptyChair.EditorTools
 {
@@ -124,12 +125,12 @@ namespace EmptyChair.EditorTools
                 nd.title = "剧场看守";
                 nd.triggerRadius = 2.6f;
                 nd.pages = new[] {
-                    "我小时候就在这剧场里当童工，端茶、搬道具，什么都干过。",
-                    "那天晚上正演到一半，炸弹落了下来，整个剧场一下子就没了声音。",
-                    "后来我才明白，那天我也没走出去。我一直守在这里，只是自己不愿意承认罢了。",
-                    "这地方是一个轮回，没有谁的灵魂能从这里逃脱，也从来没有人真的离开过。",
-                    "这台摄影机就是开关，按一下，所有的事情就会重新来一遍。",
-                    "塞西莉亚，你要不要试试？"
+                    "塞西莉亚，我小时候在这儿引座，常站在幕边听你练琴。",
+                    "空袭那晚，我侥幸活了下来。",
+                    "......我九岁就在这了，说起来，我说不定还得感谢那该死的空袭。",
+                    "如果我没留下来看门......",
+                    "按一下这台摄影机的开关，就能从头再来。我一次比一次开门早，可到头来，谁也没走出这个轮回。",
+                    "塞西莉亚，你会按下去吗？"
                 };
                 nd.pagesAfter = nd.pages;
             }
@@ -187,6 +188,7 @@ namespace EmptyChair.EditorTools
             var ci = chair.AddComponent<EndingChairInteract>();
             ci.player = player.transform;
             ci.menuScene = "MainMenu";
+            ci.endingClip = AssetDatabase.LoadAssetAtPath<VideoClip>("Assets/Art/Ending/ending_sit.mp4");
 
             SaveAdd(EndingB);
             Debug.Log("[Ending] EndingB 已生成：" + EndingB);

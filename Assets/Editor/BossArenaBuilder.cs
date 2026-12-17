@@ -303,6 +303,11 @@ namespace EmptyChair.EditorTools
             var bp = go.GetComponent<BossPaper>();
             if (bp == null) bp = go.AddComponent<BossPaper>();
 
+            // Boss 的碰撞体改成 Trigger：玩家可以穿过 Boss（不再像一堵墙），
+            // 玩家的近战/音符弹用的是 OverlapCircleAll（默认会命中 Trigger），照样能打中。
+            foreach (var c in go.GetComponentsInChildren<Collider2D>(true))
+                c.isTrigger = true;
+
             Debug.Log($"[Boss] BossPaper 已放置 x={ArenaW * 0.74f:F1}（高 8 单位，占屏 55%）");
             return bp;
         }
@@ -385,7 +390,7 @@ namespace EmptyChair.EditorTools
             icName.font = font; icName.fontSize = 76; icName.fontStyle = FontStyle.Bold;
             icName.alignment = TextAnchor.MiddleCenter;
             icName.color = new Color(0.96f, 0.92f, 0.84f);
-            icName.text = "纸  偶";
+            icName.text = "纸侯爵";
             icName.raycastTarget = false;
 
             var icSubGo = new GameObject("Sub");
@@ -396,7 +401,7 @@ namespace EmptyChair.EditorTools
             var icSub = icSubGo.AddComponent<Text>();
             icSub.font = font; icSub.fontSize = 26; icSub.alignment = TextAnchor.MiddleCenter;
             icSub.color = new Color(0.80f, 0.70f, 0.56f);
-            icSub.text = "P A P E R   P U P P E T";
+            icSub.text = "The Paper Marquis";
             icSub.raycastTarget = false;
 
             introCard.SetActive(false);
@@ -428,7 +433,7 @@ namespace EmptyChair.EditorTools
             nameTxt.font = font; nameTxt.fontSize = 34; nameTxt.fontStyle = FontStyle.Bold;
             nameTxt.alignment = TextAnchor.MiddleCenter;
             nameTxt.color = new Color(0.96f, 0.90f, 0.78f);
-            nameTxt.text = "巨 偶";
+            nameTxt.text = "纸侯爵";
             nameTxt.raycastTarget = false;
             var nsh = nameGo.AddComponent<Shadow>();
             nsh.effectColor = new Color(0f, 0f, 0f, 0.9f); nsh.effectDistance = new Vector2(2f, -2f);
@@ -521,15 +526,15 @@ namespace EmptyChair.EditorTools
             ctrl.isFinalBoss = false;
             ctrl.nextScene = "Act2_Level";
             ctrl.dropItemId = "roster";
-            ctrl.dropItemName = "名册";
+            ctrl.dropItemName = "空袭遇难者名册";
             ctrl.requireItemId = "";
             ctrl.synthItemId = "";
             ctrl.synthName = "";
             ctrl.dropLore = new[] {
-                "一本翻旧了的演出名册，封皮磨得发白，还绑着一根细绳。",
-                "翻到有折角的那一页，上面记着最后一场演出的名单。",
-                "最上面那个名字被水渍晕开了，但还是能认出来——那是她自己的名字，塞西莉亚·霍洛韦。"
-            };
+            "纸页已经泛黄，第七页的边角尤其破旧。",
+            "「塞西莉亚·霍洛韦，十四岁，歌剧院乐团见习小提琴手。」",
+            "「塞西莉亚·霍洛韦」......是谁？"
+        };
             ctrl.introCam = BuildBossIntroCam(boss);
             ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/item_roster.png");
             if (ctrl.dropSprite == null) ctrl.dropSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/prop_string.png");

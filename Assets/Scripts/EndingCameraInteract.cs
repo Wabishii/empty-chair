@@ -58,7 +58,7 @@ public class EndingCameraInteract : MonoBehaviour
         yield return EndingFx.Fade(black, 0f, 1f, 0.6f);
 
         CanvasGroup txtCg;
-        var t = EndingFx.CreateCenterText("轮回，仍将继续……", 40, 1101, out txtCg);
+        var t = EndingFx.CreateCenterText("我又在这里醒来，手里还攥着那截断弦。", 40, 1101, out txtCg);
         yield return EndingFx.Fade(txtCg, 0f, 1f, 0.5f);
         yield return new WaitForSecondsRealtime(1.8f);
         yield return EndingFx.Fade(txtCg, 1f, 0f, 0.5f);

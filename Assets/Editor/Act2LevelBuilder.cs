@@ -288,20 +288,19 @@ namespace EmptyChair.EditorTools
                 var nd = npcGo.AddComponent<NpcDialogue>();
                 nd.title = "剧场看守";
                 nd.pages = new[] {
-                    "……灯还亮着啊。我还以为，那场灾难过后，这里再也不会亮灯了。",
-                    "我是在这个剧场里长大的，那时候一拉开幕布，台下总是坐得满满的。",
-                    "从前这儿有个学拉琴的小姑娘，叫塞西莉亚，每天傍晚都在后台练琴，拉完了台下就有人鼓掌。",
-                    "后来炸弹落了下来，演员、观众，还有那些没来得及演完的戏，全都没了。",
-                    "这么些年我一个人守着后台，假人会自己走动，纸人会自己说话，我都见惯了。",
-                    "要是有人想知道自己是谁，就沿着这条路一直往前走吧，走到头就什么都明白了。",
-                    "这地方没有别的路，往前走，别回头。"
+                    "这只箱子倒结实，坐了这么些年，也没塌。",
+                    "从前可不许坐，哪怕只剩一位太太没找到座位。等我把她领过去，连乐池里调弦的声音都听不见了。",
+                    "满场的人都在跺脚，催着开幕呢。",
+                    "......空袭那晚我趴在地上，还以为是他们在跺脚。",
+                    "刚才好像有些动静......",
+                    "「从这儿往右，穿过红幕，就能上台了」我之前总这么说。"
                 };
                 nd.pagesAfter = new[] {
-                    "……这机器又转起来了。",
-                    "那年以后，这里就再没安静过。",
-                    "……又回来了吗。",
-                    "也没关系。到了这里的，没有谁的灵魂能真的离开。",
-                    "按下那台机器，一切就又会重新来一遍。"
+                    "琴弦抽在木头上，就是这么个响声。",
+                    "能把琴弦使成鞭子的，我只见过一个......",
+                    "她又回来了，每一次翻到第七页，她的名字都还在倒数第二行。",
+                    "那台摄影机还在，按一下，一切就能从头再来。",
+                    "这回早点开门，兴许能多跑出去几个。"
                 };
                 nd.pagesAfter = new[] {
                     "……你把它拆了？",
@@ -375,8 +374,8 @@ namespace EmptyChair.EditorTools
                 return t2;
             }
 
-            var endAct  = MakeEndText("EndAct",  "A C T   I I", 0.60f, 40, false, new Color(0.86f,0.76f,0.60f));
-            var endName = MakeEndText("EndName", "更 深 处", 0.48f, 68, true, new Color(0.97f,0.93f,0.85f));
+            var endAct  = MakeEndText("EndAct",  "第二幕　提线之下", 0.60f, 40, false, new Color(0.86f,0.76f,0.60f));
+            var endName = MakeEndText("EndName", "Puppet Strings", 0.48f, 68, true, new Color(0.97f,0.93f,0.85f));
             var endHint = MakeEndText("EndHint", "按任意键继续", 0.30f, 26, false, new Color(0.75f,0.72f,0.66f));
 
             // 触发器
@@ -506,7 +505,7 @@ namespace EmptyChair.EditorTools
             actTxt.font = ctFont; actTxt.fontSize = 34;
             actTxt.alignment = TextAnchor.MiddleCenter;
             actTxt.color = new Color(0.86f, 0.76f, 0.60f, 0f);
-            actTxt.text = "A C T   I I";
+            actTxt.text = "第二幕　提线之下";
             actTxt.raycastTarget = false;
 
             var nmGo = new GameObject("CtName");
@@ -518,7 +517,7 @@ namespace EmptyChair.EditorTools
             nmTxt.font = ctFont; nmTxt.fontSize = 62; nmTxt.fontStyle = FontStyle.Bold;
             nmTxt.alignment = TextAnchor.MiddleCenter;
             nmTxt.color = new Color(0.97f, 0.93f, 0.85f, 0f);
-            nmTxt.text = "THE CHANGING SCENES";
+            nmTxt.text = "Puppet Strings";
             nmTxt.raycastTarget = false;
             var nmSh = nmGo.AddComponent<Shadow>();
             nmSh.effectColor = new Color(0f,0f,0f,0.9f); nmSh.effectDistance = new Vector2(2f,-2f);
@@ -659,11 +658,11 @@ namespace EmptyChair.EditorTools
             pickup.itemName = "琴头";
             pickup.popup = lore;
             pickup.visual = itemVis.transform;
-            pickup.lore = new string[] {
-                "一截木制的琴头，涡卷的，还缠着半截断弦。",
-                "琴头上有细细的刻痕，像是有人小时候刻上去的名字——已经磨得看不清了。",
-                "断面很新，像是被谁硬生生掰下来的。"
-            };
+            pickup.lore = new[] {
+                    "枫木雕成的琴头上，一截断弦仍紧紧地绕在乌木弦轴上。",
+                    "背面依稀刻着一个名字，其中几个字母已经被磨得难以辨认。",
+                    "与略微发暗的漆面相比，断口处的木色浅得出奇，仿佛不久前才从琴上折断。"
+                };
             Debug.Log("[Level] 隐藏区物品已放置 x=" + (HiddenX + 9.0f));
 
             // ---------- 掉坑判定 ----------
