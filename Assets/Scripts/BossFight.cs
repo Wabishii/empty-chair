@@ -31,8 +31,19 @@ public class BossFight : MonoBehaviour
     public AudioClip endBgm;                    // 剧终音乐
 
     [Header("最终掉落 / 结局")]
-    public Sprite dropSprite;               // 缺琴头的小提琴
+    public Sprite dropSprite;               // 掉落物贴图
     public string endingScene = "EndingA";
+
+    [Header("Boss 定位 / 掉落配置")]
+    public bool isFinalBoss = true;
+    public string nextScene = "Act2_Level";         // 非最终 Boss：拾取后走向的场景
+    public string dropItemId = "violin_broken";
+    public string dropItemName = "缺琴头的小提琴";
+    [TextArea] public string[] dropLore;
+    public string requireItemId = "neck";
+    public string synthItemId = "violin";
+    public string synthName = "小提琴";
+    [TextArea] public string[] synthLore;
 
     [Header("结算")]
     public CanvasGroup endGroup;
@@ -75,12 +86,14 @@ public class BossFight : MonoBehaviour
             }
         }
 
-        // 打完最终 Boss + 拾取过掉落物，走到场地右端 → 结局 A
+        // 打完 Boss + 拾取过掉落物，走到场地右端 → 最终 Boss 进结局 A / 中 Boss 进下一关
         if (cleared && dropSpawned && !goingEnding && player != null
             && player.transform.position.x > arenaRight - 2.5f)
         {
             goingEnding = true;
-            UnityEngine.SceneManagement.SceneManager.LoadScene(endingScene);
+            string target = isFinalBoss ? endingScene : nextScene;
+            Debug.Log($"[Boss] 离开场地 → {target}（isFinalBoss={isFinalBoss}）");
+            UnityEngine.SceneManagement.SceneManager.LoadScene(target);
         }
     }
 
@@ -152,22 +165,22 @@ public class BossFight : MonoBehaviour
         vis.transform.localScale = Vector3.one * 0.82f;
 
         var ip = go.AddComponent<ItemPickup>();
-        ip.itemId = "violin_broken";
-        ip.itemName = "缺琴头的小提琴";
+        ip.itemId = dropItemId;
+        ip.itemName = dropItemName;
         ip.visual = vis.transform;
-        ip.requireItemId = "neck";
-        ip.synthItemId = "violin";
-        ip.synthName = "小提琴";
-        ip.lore = new[] {
+        ip.requireItemId = requireItemId;
+        ip.synthItemId = synthItemId;
+        ip.synthName = synthName;
+        ip.lore = (dropLore != null && dropLore.Length > 0) ? dropLore : new[] {
             "一把旧的小提琴，琴头断了，只剩下光秃秃的琴颈。",
             "琴身里塞着一张发黄的票根，背面用铅笔画着一把歪歪扭扭的小琴。"
         };
-        ip.synthLore = new[] {
+        ip.synthLore = (synthLore != null && synthLore.Length > 0) ? synthLore : new[] {
             "把琴头接回去，严丝合缝，像是它从来没有断过。",
             "她忽然想起来了。小时候，她就坐在这后台的角落里，抱着这把琴，一遍一遍地拉给幕布那边的人听。",
             "那时候台下还坐满了人，灯光很亮，曲子拉完了会有人鼓掌。"
         };
-        Debug.Log("[Boss] 掉落：缺琴头的小提琴");
+        Debug.Log("[Boss] 掉落：" + dropItemName);
     }
 
     void ApplyCameraBounds()
