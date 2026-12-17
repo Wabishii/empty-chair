@@ -124,6 +124,7 @@ MonoBehaviour:
   spriteP1: {fileID: 21300000, guid: dabd2fe0a170ce44e9d3af30d02df93e, type: 3}
   spriteP2: {fileID: 21300000, guid: 81041cb5c52abf64e80184fc50e7226d, type: 3}
   maxHp: 110
+  healSprite: {fileID: 21300000, guid: 6906c5c76f1b6924d8c1c4a57e8b0c69, type: 3}
   phase2At: 50
   moveSpeed: 1.9
   detectRange: 18

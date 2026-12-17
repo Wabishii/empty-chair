@@ -10,6 +10,20 @@ public class HealPickup : MonoBehaviour
 
     Vector3 basePos;
 
+    /// <summary>生成一个回血道具（Boss 转阶段时用）。</summary>
+    public static HealPickup Spawn(Vector3 pos, Sprite spr, int amount)
+    {
+        var go = new GameObject("HealPickup");
+        go.transform.position = pos;
+        var col = go.AddComponent<BoxCollider2D>();
+        col.isTrigger = true;
+        col.size = new Vector2(1.2f, 1.6f);
+        var hp = go.AddComponent<HealPickup>();
+        hp.sprite = spr;
+        hp.heal = amount;
+        return hp;
+    }
+
     void Start()
     {
         basePos = transform.position;

@@ -27,6 +27,8 @@ public class BossDuelist : MonoBehaviour, IDamageable
 
     [Header("数值")]
     public int maxHp = 110;
+    [Header("转阶段掉落的血包")]
+    public Sprite healSprite;
     public int phase2At = 50;
 
     [Header("移动 / 感知")]
@@ -780,6 +782,7 @@ public class BossDuelist : MonoBehaviour, IDamageable
         var fx = GetComponent<BossPhaseFX>();
         if (fx == null) fx = gameObject.AddComponent<BossPhaseFX>();
         fx.Play(p);
+        if (p == 2) HealPickup.Spawn(transform.position + Vector3.up * 1.2f, healSprite, 3);   // 转阶段掉个血包（回 3）
         Debug.Log($"[BossDuelist] 进入第 {p} 阶段（HP {hp}）");
     }
 
