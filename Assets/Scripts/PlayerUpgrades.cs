@@ -49,7 +49,7 @@ public class PlayerUpgrades : MonoBehaviour
         if (atk != null)
         {
             atk.meleeDamage = baseMelee + Upgrades.Count("blade") / 2;      // 2 层 +1（奖励降低）
-            atk.rangedDamage = baseRanged + Upgrades.Count("string") / 2;
+            atk.rangedDamage = baseRanged + 0.2f * Upgrades.Count("string");   // 强音：每层只 +0.2（原 +1/2层）
             float cd = Mathf.Clamp(1f - 0.05f * Upgrades.Count("haste"), 0.5f, 1f);
             atk.meleeCooldown = baseMeleeCd * cd;
             atk.rangedCooldown = baseRangedCd * cd;

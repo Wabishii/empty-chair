@@ -12,7 +12,7 @@ public static class Upgrades
     public static readonly Def[] Pool =
     {
         new Def("blade",  "绷弦", "近战伤害 +1（叠 2 层生效）。"),
-        new Def("string", "强音", "远程伤害 +1（叠 2 层生效）。"),
+        new Def("string", "强音", "远程伤害 +0.2（每层）。"),
         new Def("lamp",   "返场", "生命上限 +1（叠 2 层生效）。"),
         new Def("boot",   "快步", "移动速度提高 6%。"),
         new Def("haste",  "急板", "攻击冷却缩短 5%。"),
