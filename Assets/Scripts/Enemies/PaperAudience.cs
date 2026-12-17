@@ -26,7 +26,7 @@ public class PaperAudience : MonoBehaviour
     public float noteGravity = 18f;
     [Header("弹幕（扇形）")]
     public int fanCount = 3;            // 一次扔几发
-    public float fanSpread = 24f;       // 扇形张角（度）
+    public float fanSpread = 42f;       // 扇形张角（度）
 
     [Header("贴脸鼓掌")]
     public float clapRange = 1.6f;

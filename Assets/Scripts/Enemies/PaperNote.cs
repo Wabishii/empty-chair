@@ -90,10 +90,11 @@ public class PaperNote : MonoBehaviour
                 if (h == null) continue;
 
                 if (owner != null && h.transform.IsChildOf(owner)) continue;   // 不砸自己
-                var dmg = h.GetComponentInParent<IDamageable>();
-                if (dmg == null) continue;
+                // 只伤玩家：怪物之间不互相伤害
+                var hurt = h.GetComponentInParent<PlayerHurt>();
+                if (hurt == null) continue;
 
-                dmg.TakeDamage(damage, transform.position);
+                hurt.TakeDamage(damage, transform.position);
                 Destroy(gameObject);
                 return;
             }

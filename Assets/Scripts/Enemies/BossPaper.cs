@@ -474,8 +474,8 @@ public class BossPaper : MonoBehaviour, IDamageable
         {
             if (h == null || h.isTrigger) continue;
             if (h.transform.IsChildOf(transform)) continue;
-            var dmg = h.GetComponentInParent<IDamageable>();
-            if (dmg != null && !done) { dmg.TakeDamage(swingDamage, transform.position); done = true; }
+            var hurt = h.GetComponentInParent<PlayerHurt>();
+            if (hurt != null && !done) { hurt.TakeDamage(swingDamage, transform.position); done = true; }
         }
     }
 
@@ -513,7 +513,7 @@ public class BossPaper : MonoBehaviour, IDamageable
         int n = Mathf.Max(1, lampBolts);
         for (int i = 0; i < n; i++)
         {
-            float a = n == 1 ? 0f : Mathf.Lerp(-12f, 12f, i / (float)(n - 1));
+            float a = n == 1 ? 0f : Mathf.Lerp(-20f, 20f, i / (float)(n - 1));
             BossBolt.Spawn(origin, Quaternion.Euler(0f, 0f, a) * new Vector3(aim.x, aim.y, 0f), boltDamage, transform);
         }
     }
@@ -566,8 +566,8 @@ public class BossPaper : MonoBehaviour, IDamageable
         {
             if (h == null || h.isTrigger) continue;
             if (h.transform.IsChildOf(transform)) continue;
-            var dmg = h.GetComponentInParent<IDamageable>();
-            if (dmg != null && !done) { dmg.TakeDamage(stompDamage, transform.position); done = true; }
+            var hurt = h.GetComponentInParent<PlayerHurt>();
+            if (hurt != null && !done) { hurt.TakeDamage(stompDamage, transform.position); done = true; }
         BossShockwave.Spawn(transform.position, new Color(0.9f, 0.8f, 0.62f, 0.9f), stompRadius * (phase == 3 ? 3.2f : 2.2f));
         }
     }

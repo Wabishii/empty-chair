@@ -53,8 +53,9 @@ public class BossBolt : MonoBehaviour
             if (h == null || h.isTrigger) continue;
             if (owner != null && h.transform.IsChildOf(owner)) continue;
             if (h.transform.IsChildOf(transform)) continue;
-            var dmg = h.GetComponentInParent<IDamageable>();
-            if (dmg != null) dmg.TakeDamage(damage, transform.position);
+            // 只伤玩家：怪物之间不互相伤害
+            var hurt = h.GetComponentInParent<PlayerHurt>();
+            if (hurt != null) hurt.TakeDamage(damage, transform.position);
             hit = true;                     // 打中玩家或任何实体都立刻消失
             break;
         }

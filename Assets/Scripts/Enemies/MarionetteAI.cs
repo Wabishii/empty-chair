@@ -132,10 +132,11 @@ public class MarionetteAI : MonoBehaviour, IDamageable
         {
             if (h == null || h.isTrigger) continue;
             if (h.transform == transform || h.transform.IsChildOf(transform)) continue;
-            var dmg = h.GetComponentInParent<IDamageable>();
-            if (dmg != null && !hitAny)
+            // 只伤玩家：木偶的刀只打玩家，不误伤别的怪
+            var hurt = h.GetComponentInParent<PlayerHurt>();
+            if (hurt != null && !hitAny)
             {
-                dmg.TakeDamage(damage, transform.position);
+                hurt.TakeDamage(damage, transform.position);
                 hitAny = true;
             }
         }
