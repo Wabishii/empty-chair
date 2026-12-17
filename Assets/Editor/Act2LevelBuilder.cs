@@ -47,7 +47,7 @@ namespace EmptyChair.EditorTools
             "Assets/Art/Act1/Backdrop/room6_proproom.png",
         };
         // 每张图的地面交界距底比例（画参考线实测）
-        static readonly float[] RoomFloorFrac = { 0.145f, 0.148f, 0.150f, 0.200f, 0.160f, 0.150f };
+        static readonly float[] RoomFloorFrac = { 0.150f, 0.150f, 0.150f, 0.150f, 0.150f, 0.150f };
 
         // 两张背幕各自的光斑距底比例（实测）
         const float Bg1FloorFrac = 0.1906f;
