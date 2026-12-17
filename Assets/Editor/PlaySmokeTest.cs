@@ -149,6 +149,28 @@ namespace EmptyChair.EditorTools
                 Debug.Log("[Smoke] 关闭设置面板 IsOpen=" + SettingsPanel.IsOpen);
             }
             if (_ticks == 11) Debug.Log("[Smoke] 设置面板关闭后 IsOpen=" + SettingsPanel.IsOpen);
+            if (_ticks == 12 && pc != null)
+            {
+                var pu = pc.GetComponent<PlayerUpgrades>();
+                var pa = pc.GetComponent<PlayerAttack>();
+                var ph = pc.GetComponent<PlayerHurt>();
+                if (pu != null && pa != null && ph != null)
+                {
+                    int blade0 = Upgrades.Count("blade");
+                    int d0 = pa.meleeDamage;
+                    Upgrades.Apply("blade"); pu.ApplyAll(); int d1 = pa.meleeDamage;
+                    Upgrades.Apply("blade"); pu.ApplyAll(); int d2 = pa.meleeDamage;
+                    int lamp0 = Upgrades.Count("lamp");
+                    int h0 = ph.maxHp;
+                    Upgrades.Apply("lamp"); pu.ApplyAll(); int h1 = ph.maxHp;
+                    Upgrades.Apply("lamp"); pu.ApplyAll(); int h2 = ph.maxHp;
+                    Debug.Log($"[Smoke] 奖励生效：blade {blade0}→{blade0 + 2}，melee {d0}→{d1}→{d2}；lamp {lamp0}→{lamp0 + 2}，maxHp {h0}→{h1}→{h2}");
+                    PlayerPrefs.SetInt("ec_upg_blade", blade0);
+                    PlayerPrefs.SetInt("ec_upg_lamp", lamp0);
+                    PlayerPrefs.Save();
+                    pu.ApplyAll();
+                }
+            }
             if (_ticks == 2 && duelist != null && pc != null)
             {
                 pc.transform.position = new Vector3(duelist.transform.position.x - 4f, pc.transform.position.y, 0f);
@@ -176,5 +198,4 @@ namespace EmptyChair.EditorTools
     }
 }
 #endif
-
 
