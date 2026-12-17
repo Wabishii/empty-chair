@@ -644,7 +644,8 @@ namespace EmptyChair.EditorTools
             var itemVis = new GameObject("Visual");
             itemVis.transform.SetParent(itemGo.transform, false);
             var itemSr = itemVis.AddComponent<SpriteRenderer>();
-            var itemSp = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/prop_string.png");
+            var itemSp = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/item_neck.png");
+            if (itemSp == null) itemSp = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/prop_string.png");
             if (itemSp != null) itemSr.sprite = itemSp;
             itemSr.color = Color.white;
             itemSr.sortingOrder = 8;
