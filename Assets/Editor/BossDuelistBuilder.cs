@@ -73,6 +73,10 @@ namespace EmptyChair.EditorTools
             }
             walk2List.Sort((a, b2) => string.Compare(a.name, b2.name));
 
+            // 招式帧：突刺 14 帧、格挡 8 帧
+            var lungeList = LoadFrames("Attack/Lunge");
+            var blockList = LoadFrames("Attack/Block");
+
             var boss = root.AddComponent<BossDuelist>();
             boss.visual = sr;
             boss.spriteP1 = p1;
@@ -82,11 +86,40 @@ namespace EmptyChair.EditorTools
             boss.walkFramesP1 = walkList.ToArray();
             boss.walkFramesP2 = walk2List.ToArray();
             boss.walkFps = 12f;
-            Debug.Log($"[Duelist] 一阶段走路帧：{walkList.Count} 张，二阶段：{walk2List.Count} 张");
+            boss.lungeFrames = lungeList.ToArray();
+            boss.blockFrames = blockList.ToArray();
+            if (lungeList.Count > 1)
+            {
+                var combo = new System.Collections.Generic.List<Sprite>();
+                for (int r = 0; r < 3; r++) combo.AddRange(lungeList);
+                boss.comboFrames = combo.ToArray();
+                boss.comboRepLen = lungeList.Count;
+                boss.comboHitIdx = Mathf.Min(lungeList.Count - 1, 10);
+            }
+            boss.atkFps = 16f;
+            Debug.Log($"[Duelist] 走路帧 {walkList.Count}/{walk2List.Count}，突刺 {lungeList.Count}，格挡 {blockList.Count}，三连刺 {boss.comboFrames?.Length ?? 0}");
 
             PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             Object.DestroyImmediate(root);
             Debug.Log("[Duelist] 预制体已保存：" + PrefabPath);
+        }
+
+        static System.Collections.Generic.List<Sprite> LoadFrames(string relDir)
+        {
+            var dir = Dir + "/" + relDir;
+            var assets = AssetDatabase.FindAssets("t:Texture2D", new[] { dir });
+            var list = new System.Collections.Generic.List<Sprite>();
+            foreach (var g in assets)
+            {
+                var path = AssetDatabase.GUIDToAssetPath(g);
+                var rel = path.Substring(Dir.Length + 1);
+                if (rel.EndsWith(".png")) rel = rel.Substring(0, rel.Length - 4);
+                Prepare(rel);
+                var sp = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                if (sp != null) list.Add(sp);
+            }
+            list.Sort((a, b) => string.Compare(a.name, b.name));
+            return list;
         }
 
         static void Prepare(string name)

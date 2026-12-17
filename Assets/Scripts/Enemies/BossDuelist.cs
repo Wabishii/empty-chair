@@ -67,6 +67,14 @@ public class BossDuelist : MonoBehaviour, IDamageable
     public Sprite[] walkFramesP2;
     public float walkFps = 12f;
 
+    [Header("招式帧（留空则程序化）")]
+    public Sprite[] lungeFrames;      // 14 帧：0-6 蓄力 / 7-11 突刺 / 12-13 收招
+    public Sprite[] blockFrames;      // 8 帧：举剑 → 架剑
+    public Sprite[] comboFrames;      // 三连刺：突刺帧 ×3
+    public float atkFps = 16f;
+    public int comboRepLen = 14;
+    public int comboHitIdx = 10;
+
     [Header("演出")]
     public float phaseShiftTime = 1.8f;
     public float hitFlashTime = 0.12f;
@@ -94,6 +102,11 @@ public class BossDuelist : MonoBehaviour, IDamageable
     int walkIdx;
     float walkT;
     bool walkingFrames;
+    bool atkAnim;
+    float stateTotal;
+    int comboIdx;
+    float comboT;
+    int comboHitDone;
     Transform vt;
     Vector2 lockedDir;
 
@@ -248,22 +261,39 @@ public class BossDuelist : MonoBehaviour, IDamageable
     }
 
     // ---------------- 突刺 ----------------
+    bool HasLungeFrames => lungeFrames != null && lungeFrames.Length >= 14;
+
     void StartLunge(float windup)
     {
         state = State.LungeWindup;
         timer = windup;
+        stateTotal = Mathf.Max(0.01f, windup);
         lockedDir = new Vector2(facing, 0f);
-        if (visual != null) vt.localRotation = Quaternion.Euler(0f, 0f, -9f);
+        atkAnim = HasLungeFrames;
+        if (atkAnim)
+        {
+            if (visual != null) visual.sprite = lungeFrames[0];
+            if (vt != null) vt.localRotation = Quaternion.identity;
+        }
+        else if (vt != null) vt.localRotation = Quaternion.Euler(0f, 0f, -9f);
     }
 
     void TickLungeWindup()
     {
         timer -= Time.deltaTime;
+        if (atkAnim)
+        {
+            float k = 1f - Mathf.Clamp01(timer / stateTotal);
+            int idx = Mathf.Min(6, (int)(k * 7f));
+            if (visual != null) visual.sprite = lungeFrames[idx];
+        }
         if (timer <= 0f)
         {
             state = State.Lunge;
             timer = lungeTime;
-            if (visual != null) vt.localRotation = Quaternion.Euler(0f, 0f, 10f);
+            stateTotal = Mathf.Max(0.01f, lungeTime);
+            if (atkAnim) { if (visual != null) visual.sprite = lungeFrames[7]; }
+            else if (vt != null) vt.localRotation = Quaternion.Euler(0f, 0f, 10f);
         }
     }
 
@@ -271,11 +301,16 @@ public class BossDuelist : MonoBehaviour, IDamageable
     {
         timer -= Time.deltaTime;
         transform.position += (Vector3)(lockedDir * lungeSpeed * Time.deltaTime);
+        if (atkAnim)
+        {
+            float k = 1f - Mathf.Clamp01(timer / stateTotal);
+            int idx = 7 + Mathf.Min(4, (int)(k * 5f));
+            if (visual != null) visual.sprite = lungeFrames[idx];
+        }
 
         if (HitPlayer(transform.position + (Vector3)(lockedDir * 1.2f) + Vector3.up * 1.8f, lungeHitRadius, lungeDamage))
         {
-            state = State.Recover;
-            timer = phase == 2 ? p2LungeRecover : lungeRecover;
+            EnterRecoverFromLunge();
             return;
         }
         if (timer <= 0f)
@@ -286,12 +321,21 @@ public class BossDuelist : MonoBehaviour, IDamageable
                 counterLunge = true;   // 借用标记：已经补了第二下
                 state = State.LungeWindup;
                 timer = 0.18f;
+                stateTotal = 0.18f;
                 lockedDir = new Vector2(facing, 0f);
+                if (atkAnim && visual != null) visual.sprite = lungeFrames[0];
                 return;
             }
-            state = State.Recover;
-            timer = phase == 2 ? p2LungeRecover : lungeRecover;
+            EnterRecoverFromLunge();
         }
+    }
+
+    void EnterRecoverFromLunge()
+    {
+        state = State.Recover;
+        timer = phase == 2 ? p2LungeRecover : lungeRecover;
+        stateTotal = Mathf.Max(0.01f, timer);
+        if (atkAnim && HasLungeFrames && visual != null) visual.sprite = lungeFrames[12];
     }
 
     // ---------------- 三连斩 ----------------
@@ -301,10 +345,41 @@ public class BossDuelist : MonoBehaviour, IDamageable
         comboDone = 0;
         timer = 0.15f;
         comboHitPending = false;
+        comboIdx = 0; comboT = 0f; comboHitDone = 0;
+        atkAnim = comboFrames != null && comboFrames.Length > 1;
+        if (atkAnim && visual != null) visual.sprite = comboFrames[0];
+        if (atkAnim && vt != null) vt.localRotation = Quaternion.identity;
     }
 
     void TickCombo()
     {
+        if (comboFrames != null && comboFrames.Length > 1)
+        {
+            comboT += Time.deltaTime * Mathf.Max(1f, atkFps);
+            int idx = (int)comboT;
+            if (idx >= comboFrames.Length)
+            {
+                atkAnim = false;
+                state = State.Recover;
+                timer = comboRecover;
+                stateTotal = Mathf.Max(0.01f, comboRecover);
+                ApplySprite();
+                return;
+            }
+            if (idx != comboIdx)
+            {
+                comboIdx = idx;
+                if (visual != null) visual.sprite = comboFrames[idx];
+                int repLen = Mathf.Max(1, comboRepLen);
+                if (idx % repLen == comboHitIdx && comboHitDone < comboHits)
+                {
+                    comboHitDone++;
+                    Vector2 cc = (Vector2)transform.position + new Vector2(facing * comboForward, 1.6f);
+                    HitPlayer(cc, comboRadius, comboDamage);
+                }
+            }
+            return;
+        }
         timer -= Time.deltaTime;
         if (comboHitPending && timer <= 0f)
         {
@@ -335,13 +410,26 @@ public class BossDuelist : MonoBehaviour, IDamageable
     {
         state = State.Block;
         timer = blockTime;
+        stateTotal = Mathf.Max(0.01f, blockTime);
         blockCd = blockCooldown;
-        if (visual != null) vt.localRotation = Quaternion.Euler(0f, 0f, -3f);
+        atkAnim = blockFrames != null && blockFrames.Length > 1;
+        if (atkAnim)
+        {
+            if (visual != null) visual.sprite = blockFrames[0];
+            if (vt != null) vt.localRotation = Quaternion.identity;
+        }
+        else if (vt != null) vt.localRotation = Quaternion.Euler(0f, 0f, -3f);
     }
 
     void TickBlock()
     {
         timer -= Time.deltaTime;
+        if (atkAnim && blockFrames != null && blockFrames.Length > 1)
+        {
+            float k = 1f - Mathf.Clamp01(timer / stateTotal);
+            int idx = Mathf.Min(blockFrames.Length - 1, (int)(k * blockFrames.Length));
+            if (visual != null) visual.sprite = blockFrames[idx];
+        }
         if (timer <= 0f)
         {
             // 挡完反击
@@ -442,11 +530,19 @@ public class BossDuelist : MonoBehaviour, IDamageable
     void TickRecover()
     {
         timer -= Time.deltaTime;
-        if (visual != null) vt.localRotation = Quaternion.identity;
+        if (atkAnim && HasLungeFrames)
+        {
+            float k = 1f - Mathf.Clamp01(timer / stateTotal);
+            int idx = Mathf.Min(13, 12 + (int)(k * 2f));
+            if (visual != null) visual.sprite = lungeFrames[idx];
+        }
+        if (vt != null) vt.localRotation = Quaternion.identity;
         if (timer <= 0f)
         {
+            atkAnim = false;
             state = State.Idle;
             attackCd = 0.4f;
+            ApplySprite();
         }
     }
 
@@ -507,6 +603,7 @@ public class BossDuelist : MonoBehaviour, IDamageable
         if (p == 2) hp = Mathf.Max(hp, 1);
         phaseLock = phaseShiftTime;
         state = State.Idle;
+        atkAnim = false;
         atkCount = 0;
         if (visual != null) { vt.localRotation = Quaternion.identity; vt.localPosition = Vector3.zero; }
         ApplySprite();
