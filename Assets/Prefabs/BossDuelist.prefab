@@ -164,7 +164,17 @@ MonoBehaviour:
   - {fileID: 21300000, guid: a80c9edbf3e2a0f49bf36a96b6cb01d8, type: 3}
   - {fileID: 21300000, guid: 43e6b55b91d63e14884e1863e19a2615, type: 3}
   - {fileID: 21300000, guid: 99459ac4629924f46a4a26abfb31d8f0, type: 3}
-  walkFramesP2: []
+  walkFramesP2:
+  - {fileID: 21300000, guid: 993d95ffbfd9ea141b68c2031729cfb0, type: 3}
+  - {fileID: 21300000, guid: f186b77b768bb8b4a90bc408b10c656a, type: 3}
+  - {fileID: 21300000, guid: 160d6739348bc104e9e17c9807293d96, type: 3}
+  - {fileID: 21300000, guid: 55c9a940bbfe5b448a1e51c7778d86ab, type: 3}
+  - {fileID: 21300000, guid: a5e391201d6df2a41ac04ff41d9472c9, type: 3}
+  - {fileID: 21300000, guid: d83c2a28858054646a36a4e3ee0f70c5, type: 3}
+  - {fileID: 21300000, guid: 36b68a4d649654f4c9201ee5ca7adead, type: 3}
+  - {fileID: 21300000, guid: 2c63cf544fb12c9409fae3821b6da854, type: 3}
+  - {fileID: 21300000, guid: 3b1832aabdb573245804f11a4a4800f6, type: 3}
+  - {fileID: 21300000, guid: c6a22b5bffc2cbe4486cf60a31c2a274, type: 3}
   walkFps: 12
   phaseShiftTime: 1.8
   hitFlashTime: 0.12

@@ -58,6 +58,21 @@ namespace EmptyChair.EditorTools
             }
             walkList.Sort((a, b2) => string.Compare(a.name, b2.name));
 
+            // 二阶段走路帧
+            var walk2Dir = Dir + "/WalkP2";
+            var walk2Assets = AssetDatabase.FindAssets("t:Texture2D", new[] { walk2Dir });
+            var walk2List = new System.Collections.Generic.List<Sprite>();
+            foreach (var g in walk2Assets)
+            {
+                var path = AssetDatabase.GUIDToAssetPath(g);
+                var rel = path.Substring(Dir.Length + 1);
+                if (rel.EndsWith(".png")) rel = rel.Substring(0, rel.Length - 4);
+                Prepare(rel);
+                var sp = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                if (sp != null) walk2List.Add(sp);
+            }
+            walk2List.Sort((a, b2) => string.Compare(a.name, b2.name));
+
             var boss = root.AddComponent<BossDuelist>();
             boss.visual = sr;
             boss.spriteP1 = p1;
@@ -65,8 +80,9 @@ namespace EmptyChair.EditorTools
             boss.maxHp = 100;
             boss.phase2At = 50;
             boss.walkFramesP1 = walkList.ToArray();
+            boss.walkFramesP2 = walk2List.ToArray();
             boss.walkFps = 12f;
-            Debug.Log($"[Duelist] 一阶段走路帧：{walkList.Count} 张");
+            Debug.Log($"[Duelist] 一阶段走路帧：{walkList.Count} 张，二阶段：{walk2List.Count} 张");
 
             PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             Object.DestroyImmediate(root);
