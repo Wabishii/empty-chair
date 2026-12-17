@@ -103,6 +103,9 @@ public class PlayerHurt : MonoBehaviour, IDamageable
         var rb = GetComponent<Rigidbody2D>();
         if (rb != null) rb.velocity = Vector2.zero;
 
+        // 先让死亡动画（倒下）播完大半再黑屏
+        yield return new WaitForSeconds(0.9f);
+
         if (ScreenFader.Instance != null)
             yield return ScreenFader.Instance.FadeOut(0.45f);
         else
