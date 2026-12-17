@@ -25,6 +25,10 @@ public class VisualSwitcher : MonoBehaviour
     bool deadVisual;
     float deathDir = 1f;
 
+    [Header("开场苏醒序列帧")]
+    public SpriteFrameAnimator wakeAnim;
+    public bool wakeMode;          // true 时只显示 wakeAnim
+
     [Header("开场苏醒（IntroWake 驱动）")]
     public bool introLying;
     [Range(0f, 90f)] public float introAngle;
@@ -181,16 +185,18 @@ public class VisualSwitcher : MonoBehaviour
         }
         bool attacking = attackT > 0f && attackAnim != null;
 
+        bool wakeShow = wakeMode && wakeAnim != null;
         bool deadShow = deadVisual && deathAnim != null;
-        SetActive(idleVisual, !deadShow && !attacking && idle);
-        SetActive(walkAnim != null ? walkAnim.gameObject : null, !deadShow && !attacking && walk);
-        SetActive(runAnim  != null ? runAnim.gameObject  : null, !deadShow && !attacking && runLike);
-        SetActive(jumpAnim != null ? jumpAnim.gameObject : null, !deadShow && !attacking && jump);
-        SetActive(fallAnim != null ? fallAnim.gameObject : null, !deadShow && !attacking && fall);
-        SetActive(landAnim != null ? landAnim.gameObject : null, !deadShow && !attacking && land);
-        SetActive(dashAnim != null ? dashAnim.gameObject : null, !deadShow && !attacking && dashShow);
-        SetActive(attackAnim != null ? attackAnim.gameObject : null, !deadShow && attacking);
-        SetActive(deathAnim != null ? deathAnim.gameObject : null, deadShow);
+        SetActive(idleVisual, !wakeShow && !deadShow && !attacking && idle);
+        SetActive(walkAnim != null ? walkAnim.gameObject : null, !wakeShow && !deadShow && !attacking && walk);
+        SetActive(runAnim  != null ? runAnim.gameObject  : null, !wakeShow && !deadShow && !attacking && runLike);
+        SetActive(jumpAnim != null ? jumpAnim.gameObject : null, !wakeShow && !deadShow && !attacking && jump);
+        SetActive(fallAnim != null ? fallAnim.gameObject : null, !wakeShow && !deadShow && !attacking && fall);
+        SetActive(landAnim != null ? landAnim.gameObject : null, !wakeShow && !deadShow && !attacking && land);
+        SetActive(dashAnim != null ? dashAnim.gameObject : null, !wakeShow && !deadShow && !attacking && dashShow);
+        SetActive(attackAnim != null ? attackAnim.gameObject : null, !wakeShow && !deadShow && attacking);
+        SetActive(deathAnim != null ? deathAnim.gameObject : null, !wakeShow && deadShow);
+        SetActive(wakeAnim != null ? wakeAnim.gameObject : null, wakeShow);
 
         if (walkAnim != null) walkAnim.fps = walkFps;
         if (jumpAnim != null) jumpAnim.fps = jumpFps;

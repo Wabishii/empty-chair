@@ -34,12 +34,17 @@ public class IntroWake : MonoBehaviour
         if (atk != null) atk.enabled = false;
         if (hurt != null) hurt.enabled = false;
 
-        // 躺下（头朝左、脸朝上）
+        // 优先用苏醒序列帧（WakeFrames）；没有素材再退回程序化躺/起
         if (sw != null)
         {
-            sw.introLying = true;
-            sw.introAngle = 90f;
-            sw.introLift = 0.30f;
+            sw.wakeMode = sw.wakeAnim != null;
+            if (sw.wakeAnim != null) sw.wakeAnim.paused = true;   // 先停在躺地第一帧
+            if (!sw.wakeMode)
+            {
+                sw.introLying = true;
+                sw.introAngle = 90f;
+                sw.introLift = 0.30f;
+            }
         }
 
         StartCoroutine(Run());
@@ -51,31 +56,44 @@ public class IntroWake : MonoBehaviour
 
         yield return new WaitForSeconds(lieDelay);
 
-        // 躺 → 撑起一半 → 站直（两段缓动）
-        float t = 0f;
-        while (t < wakeDur)
+        if (sw != null && sw.wakeMode && sw.wakeAnim != null)
         {
-            t += Time.deltaTime;
-            float k = Mathf.Clamp01(t / wakeDur);
-            float a;
-            if (k < 0.5f)
-                a = 90f - 90f * 0.55f * Mathf.SmoothStep(0f, 1f, k / 0.5f);
-            else
-                a = 90f - 90f * (0.55f + 0.45f * Mathf.SmoothStep(0f, 1f, (k - 0.5f) / 0.5f));
+            // 播放苏醒序列帧（10fps，播完停在最后一帧）
+            var wa = sw.wakeAnim;
+            wa.paused = false;
+            int n = (wa.frames != null ? wa.frames.Length : 1);
+            float dur = Mathf.Max(0.2f, (n - 1) / Mathf.Max(1f, wa.fps));
+            yield return new WaitForSeconds(dur + 0.12f);
+            sw.wakeMode = false;      // 交回 Idle
+        }
+        else
+        {
+            // 程序化兜底：躺 → 撑起一半 → 站直（两段缓动）
+            float t = 0f;
+            while (t < wakeDur)
+            {
+                t += Time.deltaTime;
+                float k = Mathf.Clamp01(t / wakeDur);
+                float a;
+                if (k < 0.5f)
+                    a = 90f - 90f * 0.55f * Mathf.SmoothStep(0f, 1f, k / 0.5f);
+                else
+                    a = 90f - 90f * (0.55f + 0.45f * Mathf.SmoothStep(0f, 1f, (k - 0.5f) / 0.5f));
+
+                if (sw != null)
+                {
+                    sw.introAngle = Mathf.Max(0f, a);
+                    sw.introLift = 0.30f * Mathf.Sin(sw.introAngle * Mathf.Deg2Rad);
+                }
+                yield return null;
+            }
 
             if (sw != null)
             {
-                sw.introAngle = Mathf.Max(0f, a);
-                sw.introLift = 0.30f * Mathf.Sin(sw.introAngle * Mathf.Deg2Rad);
+                sw.introAngle = 0f;
+                sw.introLift = 0f;
+                sw.introLying = false;
             }
-            yield return null;
-        }
-
-        if (sw != null)
-        {
-            sw.introAngle = 0f;
-            sw.introLift = 0f;
-            sw.introLying = false;
         }
 
         yield return new WaitForSeconds(0.35f);

@@ -52,6 +52,7 @@ namespace EmptyChair.EditorTools
                          || path.StartsWith("Assets/Art/Characters/AttackFrames") ||
                     path.StartsWith("Assets/Art/Characters/DashFrames")
                          || path.StartsWith("Assets/Art/Characters/DeathFrames")
+                         || path.StartsWith("Assets/Art/Characters/WakeFrames")
                          || path.StartsWith("Assets/Art/Characters/_")
                          || path.StartsWith("Assets/Art/Characters/NPC")
                          || path.StartsWith("Assets/Art/Characters/Flyer")
@@ -72,7 +73,8 @@ namespace EmptyChair.EditorTools
                     path.StartsWith("Assets/Art/Characters/LandFrames") ||
                     path.StartsWith("Assets/Art/Characters/AttackFrames") ||
                     path.StartsWith("Assets/Art/Characters/DashFrames")
-                         || path.StartsWith("Assets/Art/Characters/DeathFrames")) ti.spritePixelsPerUnit = 200f;
+                         || path.StartsWith("Assets/Art/Characters/DeathFrames")
+                         || path.StartsWith("Assets/Art/Characters/WakeFrames")) ti.spritePixelsPerUnit = 200f;
                 else if (path.StartsWith("Assets/Art/Characters/SideParts")) ti.spritePixelsPerUnit = ppuSide;
                 else if (path.StartsWith("Assets/Art/Characters/Parts")) ti.spritePixelsPerUnit = ppuFront;
                 else ti.spritePixelsPerUnit = 100f;
