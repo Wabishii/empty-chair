@@ -22,7 +22,7 @@ public class FlyerEnemy : MonoBehaviour, IDamageable
     public Sprite bulletSprite;
 
     [Header("受击")]
-    public int hp = 3;
+    public int hp = 4;
     public float flashTime = 0.1f;
     public float knockback = 2f;
 

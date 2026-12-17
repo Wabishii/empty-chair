@@ -27,6 +27,7 @@ public class WaveDirector : MonoBehaviour
     public float waveDelay = 0.7f;
     public float popInTime = 0.25f;
     public bool rewardOnNextRoom = true;   // 房间清完 → 进下一个房间时弹三选一
+    public int rewardEveryRooms = 2;       // 每清完几间房给一次三选一（2 = 两间一次，放慢角色成长）
     public float groundY = 2.70f;
     public Sprite healSprite;
     public bool lockDoors = true;
@@ -122,7 +123,9 @@ public class WaveDirector : MonoBehaviour
             && lastRoom < rewarded.Length && done[lastRoom] && !rewarded[lastRoom])
         {
             rewarded[lastRoom] = true;
-            RewardUI.Show("残  响 · 选择一项", null);
+            // 成长节奏：每 rewardEveryRooms 间房才给一次三选一（1 = 原来的每间房都给）
+            if (rewardEveryRooms <= 1 || (lastRoom + 1) % rewardEveryRooms == 0)
+                RewardUI.Show("残  响 · 选择一项", null);
         }
         if (curRoom >= 0) lastRoom = curRoom;
 

@@ -38,7 +38,7 @@ public class BossPaper : MonoBehaviour, IDamageable
     public Sprite spriteP3;
 
     [Header("数值")]
-    public int maxHp = 100;
+    public int maxHp = 140;
     public int phase2At = 66;
     public int phase3At = 33;
 

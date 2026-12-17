@@ -35,7 +35,7 @@ public class PaperAudience : MonoBehaviour
     public float clapCooldown = 3f;
 
     [Header("受击")]
-    public int hp = 3;
+    public int hp = 5;
     public float hitStun = 0.22f;
     public float backstabMultiplier = 2f;   // 从背后打的伤害倍率
     public float knockback = 3.5f;

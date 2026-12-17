@@ -299,7 +299,7 @@ MonoBehaviour:
   clapDamage: 1
   clapKnockback: 7
   clapCooldown: 3
-  hp: 3
+  hp: 5
   hitStun: 0.22
   backstabMultiplier: 2
   knockback: 3.5
@@ -1201,7 +1201,7 @@ MonoBehaviour:
   clapDamage: 1
   clapKnockback: 7
   clapCooldown: 3
-  hp: 3
+  hp: 5
   hitStun: 0.22
   backstabMultiplier: 2
   knockback: 3.5
@@ -1425,7 +1425,7 @@ MonoBehaviour:
   clapDamage: 1
   clapKnockback: 7
   clapCooldown: 3
-  hp: 3
+  hp: 5
   hitStun: 0.22
   backstabMultiplier: 2
   knockback: 3.5
@@ -2159,7 +2159,7 @@ MonoBehaviour:
   clapDamage: 1
   clapKnockback: 7
   clapCooldown: 3
-  hp: 3
+  hp: 5
   hitStun: 0.22
   backstabMultiplier: 2
   knockback: 3.5
@@ -3585,7 +3585,7 @@ MonoBehaviour:
   clapDamage: 1
   clapKnockback: 7
   clapCooldown: 3
-  hp: 3
+  hp: 5
   hitStun: 0.22
   backstabMultiplier: 2
   knockback: 3.5
@@ -4055,7 +4055,7 @@ MonoBehaviour:
   clapDamage: 1
   clapKnockback: 7
   clapCooldown: 3
-  hp: 3
+  hp: 5
   hitStun: 0.22
   backstabMultiplier: 2
   knockback: 3.5
@@ -4869,7 +4869,7 @@ MonoBehaviour:
   clapDamage: 1
   clapKnockback: 7
   clapCooldown: 3
-  hp: 3
+  hp: 5
   hitStun: 0.22
   backstabMultiplier: 2
   knockback: 3.5
@@ -5383,7 +5383,7 @@ MonoBehaviour:
   bulletSpeed: 6.2
   bulletDamage: 1
   bulletSprite: {fileID: 21300000, guid: 43382bc2e25aea641b708c69438204e2, type: 3}
-  hp: 2
+  hp: 4
   flashTime: 0.1
   knockback: 2
 --- !u!50 &1086368716
@@ -5521,7 +5521,7 @@ MonoBehaviour:
   clapDamage: 1
   clapKnockback: 7
   clapCooldown: 3
-  hp: 3
+  hp: 5
   hitStun: 0.22
   backstabMultiplier: 2
   knockback: 3.5
@@ -6297,7 +6297,7 @@ MonoBehaviour:
   clapDamage: 1
   clapKnockback: 7
   clapCooldown: 3
-  hp: 3
+  hp: 5
   hitStun: 0.22
   backstabMultiplier: 2
   knockback: 3.5
@@ -7037,7 +7037,7 @@ MonoBehaviour:
   clapDamage: 1
   clapKnockback: 7
   clapCooldown: 3
-  hp: 3
+  hp: 5
   hitStun: 0.22
   backstabMultiplier: 2
   knockback: 3.5
@@ -7200,7 +7200,7 @@ MonoBehaviour:
   bulletSpeed: 6.2
   bulletDamage: 1
   bulletSprite: {fileID: 21300000, guid: 43382bc2e25aea641b708c69438204e2, type: 3}
-  hp: 2
+  hp: 4
   flashTime: 0.1
   knockback: 2
 --- !u!50 &1388299511
@@ -7338,7 +7338,7 @@ MonoBehaviour:
   clapDamage: 1
   clapKnockback: 7
   clapCooldown: 3
-  hp: 3
+  hp: 5
   hitStun: 0.22
   backstabMultiplier: 2
   knockback: 3.5
@@ -7979,7 +7979,7 @@ MonoBehaviour:
   clapDamage: 1
   clapKnockback: 7
   clapCooldown: 3
-  hp: 3
+  hp: 5
   hitStun: 0.22
   backstabMultiplier: 2
   knockback: 3.5
@@ -8245,7 +8245,7 @@ MonoBehaviour:
   clapDamage: 1
   clapKnockback: 7
   clapCooldown: 3
-  hp: 3
+  hp: 5
   hitStun: 0.22
   backstabMultiplier: 2
   knockback: 3.5
@@ -8604,7 +8604,7 @@ MonoBehaviour:
   bulletSpeed: 6.2
   bulletDamage: 1
   bulletSprite: {fileID: 21300000, guid: 43382bc2e25aea641b708c69438204e2, type: 3}
-  hp: 2
+  hp: 4
   flashTime: 0.1
   knockback: 2
 --- !u!50 &1571079475
@@ -9244,7 +9244,7 @@ MonoBehaviour:
   bulletSpeed: 6.2
   bulletDamage: 1
   bulletSprite: {fileID: 21300000, guid: 43382bc2e25aea641b708c69438204e2, type: 3}
-  hp: 2
+  hp: 4
   flashTime: 0.1
   knockback: 2
 --- !u!50 &1620821876
@@ -10038,7 +10038,7 @@ MonoBehaviour:
   clapDamage: 1
   clapKnockback: 7
   clapCooldown: 3
-  hp: 3
+  hp: 5
   hitStun: 0.22
   backstabMultiplier: 2
   knockback: 3.5
@@ -11449,7 +11449,7 @@ MonoBehaviour:
   clapDamage: 1
   clapKnockback: 7
   clapCooldown: 3
-  hp: 3
+  hp: 5
   hitStun: 0.22
   backstabMultiplier: 2
   knockback: 3.5

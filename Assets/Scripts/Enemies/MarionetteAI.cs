@@ -29,7 +29,7 @@ public class MarionetteAI : MonoBehaviour, IDamageable
     public float hitForward = 1.0f;     // 判定圆心在身前多远
 
     [Header("受击")]
-    public int hp = 4;
+    public int hp = 7;
     public float stunTime = 0.3f;
     public float knockback = 5f;
     public float flashTime = 0.12f;

@@ -97,7 +97,7 @@ MonoBehaviour:
   damage: 1
   hitRadius: 1
   hitForward: 1
-  hp: 4
+  hp: 7
   stunTime: 0.3
   knockback: 5
   flashTime: 0.12
