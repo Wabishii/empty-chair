@@ -579,6 +579,17 @@ namespace EmptyChair.EditorTools
             sfx.step   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_step.wav");
             sfx.eshot  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_eshot.wav");
             sfx.edie   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_edie.wav");
+            sfx.clap       = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_clap.wav");
+            sfx.eswing     = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_eswing.wav");
+            sfx.epaper     = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_epaper.wav");
+            sfx.estomp     = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_estomp.wav");
+            sfx.ebolt      = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_ebolt.wav");
+            sfx.bossphase  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_bossphase.wav");
+            sfx.duelslash  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_duelslash.wav");
+            sfx.duellunge  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_duellunge.wav");
+            sfx.duelspin   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_duelspin.wav");
+            sfx.duelslam   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_duelslam.wav");
+            sfx.duelblock  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_duelblock.wav");
             Debug.Log($"[Level] 音效已挂载");
 
             // ---------- 血量 UI ----------

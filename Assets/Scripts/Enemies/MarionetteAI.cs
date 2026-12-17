@@ -118,6 +118,7 @@ public class MarionetteAI : MonoBehaviour, IDamageable
     void StartAttack()
     {
         cd = cooldown;
+        Sfx.PlayESwing();
         anim.PlayAttack();
         // 命中时刻 = 抬手 + 停顿（和 MarionetteAnimator 的节奏一致）
         hitAt = Time.time + anim.windup + anim.hold;
