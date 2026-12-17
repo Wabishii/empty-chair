@@ -187,7 +187,7 @@ MonoBehaviour:
   spriteP1: {fileID: 21300000, guid: e2ef5c1966455ce4b94a2f199341d953, type: 3}
   spriteP2: {fileID: 21300000, guid: 24d5ac9a71d538649be5f5290140e5a1, type: 3}
   spriteP3: {fileID: 21300000, guid: 56f66003bf033694e9b92c0fb71fcf9d, type: 3}
-  maxHp: 140
+  maxHp: 110
   phase2At: 66
   phase3At: 33
   detectRange: 14

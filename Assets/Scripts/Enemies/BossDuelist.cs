@@ -26,7 +26,7 @@ public class BossDuelist : MonoBehaviour, IDamageable
     public Sprite spriteP2;
 
     [Header("数值")]
-    public int maxHp = 140;
+    public int maxHp = 110;
     public int phase2At = 50;
 
     [Header("移动 / 感知")]
