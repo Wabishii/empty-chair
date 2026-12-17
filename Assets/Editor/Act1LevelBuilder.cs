@@ -101,8 +101,38 @@ namespace EmptyChair.EditorTools
             MakeGround(groundRoot, PitEnd, levelW);
             Debug.Log($"[Level] 地面缺口 x {PitStart}~{PitEnd}（宽 {PitEnd - PitStart}）");
 
-            // ---------- 平台：按要求全部移除（不生成 Platforms） ----------
+            // ---------- 钢丝平台（按手绘标注的位置，世界坐标）----------
+            var proots = new GameObject("Platforms").transform;
             int n = 0;
+            var wires = new (float x1, float x2, float y)[]
+            {
+                // 房间0
+                (2.53f, 7.86f, 5.17f), (10.52f, 17.59f, 7.61f),
+                // 房间1
+                (28.94f, 34.35f, 5.65f), (36.98f, 43.05f, 8.12f),
+                // 房间2
+                (55.22f, 59.44f, 5.15f), (62.32f, 68.17f, 7.08f), (66.56f, 70.73f, 5.29f),
+                // 房间3
+                (79.34f, 83.91f, 5.15f), (86.94f, 92.92f, 6.55f), (93.37f, 99.80f, 7.59f),
+                // 房间6
+                (155.20f, 159.36f, 5.26f), (161.42f, 164.21f, 7.35f), (166.96f, 169.05f, 5.98f),
+                // 房间7
+                (184.55f, 186.55f, 5.69f), (190.64f, 192.90f, 7.25f), (194.77f, 197.21f, 6.52f),
+            };
+            foreach (var w in wires)
+            {
+                var wp = new Plat
+                {
+                    x = Mathf.RoundToInt(w.x1 * PPU),
+                    y = Mathf.RoundToInt(w.y * PPU),
+                    w = Mathf.RoundToInt((w.x2 - w.x1) * PPU),
+                    h = 24,
+                    type = "wire"
+                };
+                BuildPlatform(proots, wp);
+                n++;
+            }
+            Debug.Log($"[Level] 钢丝平台 {n} 条");
 
             // ---------- 玩家 ----------
             var player = BuildPlayer(new Vector3(9.6f, GROUND_Y, 0f));

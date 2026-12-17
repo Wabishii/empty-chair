@@ -61,7 +61,7 @@ namespace EmptyChair.EditorTools
 
             float bgCenterY = BuildBackdrops();
             BuildGround();
-            // BuildWirePlatforms();   // 平台：按要求全部移除
+            BuildWirePlatforms();
             if (!UseFull) BuildSeamPillars();
             BuildWalls();
             var player = BuildPlayer();
@@ -191,15 +191,14 @@ namespace EmptyChair.EditorTools
             var rope = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/wire_rope.png");
             if (cable == null || rope == null) { Debug.LogWarning("[Boss] 钢丝素材缺失，跳过"); return; }
 
-            // (中心 x, 顶面 y, 宽度)    地面 2.7，跳跃最高约 +2（单跳）/ +3.5（二段跳）
+            // (中心 x, 顶面 y, 宽度)：5 条，中间最高、向两边递减；中间那条高于 Boss 头顶（Boss 顶 ≈ 10.7）
             float[,] specs =
             {
-                {  8.0f, 5.2f, 3.6f },
-                { 16.0f, 5.4f, 4.0f },
-                { 24.0f, 6.6f, 3.6f },
-                { 33.0f, 5.4f, 4.0f },
-                { 42.0f, 6.8f, 3.8f },
-                { 50.0f, 5.3f, 3.4f },
+                { 12.3f,  5.8f, 4.0f },
+                { 20.3f,  8.8f, 4.0f },
+                { 28.35f, 11.6f, 4.4f },
+                { 36.3f,  8.8f, 4.0f },
+                { 44.3f,  5.8f, 4.0f },
             };
 
             const float wireThick = 0.10f;
