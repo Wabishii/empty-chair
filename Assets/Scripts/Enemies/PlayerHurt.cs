@@ -29,6 +29,15 @@ public class PlayerHurt : MonoBehaviour, IDamageable
     public void TakeDamage(int amount, Vector2 fromPosition)
     {
         if (dead) return;
+
+        // 闪避无敌帧：Dash 期间不受伤、不击退
+        var pcInv = GetComponent<PlayerController>();
+        if (pcInv != null && pcInv.IsDashing)
+        {
+            Debug.Log("[PlayerHurt] 闪避无敌，伤害被闪掉");
+            return;
+        }
+
         hp -= amount;
         flash = flashTime;
 

@@ -45,6 +45,7 @@ public static class GameState
         items = new HashSet<string>();
         PlayerPrefs.DeleteKey(KeyItems);
         Upgrades.ClearAll();
+        PlayerPrefs.DeleteKey("ec_boss_cleared");
         PlayerPrefs.Save();
     }
 

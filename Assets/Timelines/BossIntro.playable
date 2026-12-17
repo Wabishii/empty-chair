@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!114 &-5982041092254283156
+--- !u!114 &-1938444630410687621
 MonoBehaviour:
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
@@ -26,14 +26,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Version: 0
   m_Tracks:
-  - {fileID: 8441061151547985368}
+  - {fileID: 7191970416259039132}
   m_FixedDuration: 2.8
   m_EditorSettings:
     m_Framerate: 60
     m_ScenePreview: 1
   m_DurationMode: 1
   m_MarkerTrack: {fileID: 0}
---- !u!114 &8441061151547985368
+--- !u!114 &7191970416259039132
 MonoBehaviour:
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
@@ -57,10 +57,10 @@ MonoBehaviour:
   - m_Version: 1
     m_Start: 0
     m_ClipIn: 0
-    m_Asset: {fileID: -5982041092254283156}
+    m_Asset: {fileID: -1938444630410687621}
     m_Duration: 2.6
     m_TimeScale: 1
-    m_ParentTrack: {fileID: 8441061151547985368}
+    m_ParentTrack: {fileID: 7191970416259039132}
     m_EaseInDuration: 0
     m_EaseOutDuration: 0
     m_BlendInDuration: -1

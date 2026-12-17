@@ -12,6 +12,10 @@ public class NpcDialogue : MonoBehaviour
     public float triggerRadius = 2.4f;
     public float showHold = 4.0f;
 
+    [Header("通关后（Boss 已击败）")]
+    public string[] pagesAfter;
+    public string clearedKey = "ec_boss_cleared";
+
     int page;
     bool wasInside;
     Transform player;
@@ -38,11 +42,13 @@ public class NpcDialogue : MonoBehaviour
 
         if (inside && !wasInside)
         {
+            bool cleared = PlayerPrefs.GetInt(clearedKey, 0) == 1;
+            var usePages = (cleared && pagesAfter != null && pagesAfter.Length > 0) ? pagesAfter : pages;
             // 一次翻一页
-            string text = pages[Mathf.Min(page, pages.Length - 1)];
+            string text = usePages[Mathf.Min(page, usePages.Length - 1)];
             if (LorePopup.Instance != null)
                 LorePopup.Instance.Show(title, new[] { text });
-            page = (page + 1) % pages.Length;
+            page = (page + 1) % usePages.Length;
         }
         wasInside = inside;
     }

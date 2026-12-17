@@ -111,6 +111,18 @@ namespace EmptyChair.EditorTools
                 n++;
             }
 
+            // ---------- 关卡扩容：房间 6~7 的钢丝平台 ----------
+            var extraPlats = new Plat[]
+            {
+                new Plat { type = "wire", x = 15320, y = 500, w = 320, h = 24 },
+                new Plat { type = "wire", x = 16100, y = 620, w = 280, h = 24 },
+                new Plat { type = "wire", x = 16900, y = 500, w = 320, h = 24 },
+                new Plat { type = "wire", x = 18000, y = 520, w = 300, h = 24 },
+                new Plat { type = "wire", x = 18700, y = 640, w = 300, h = 24 },
+                new Plat { type = "wire", x = 19400, y = 520, w = 320, h = 24 },
+            };
+            foreach (var ep in extraPlats) { BuildPlatform(proots, ep); n++; }
+
             // ---------- 玩家 ----------
             var player = BuildPlayer(new Vector3(9.6f, GROUND_Y, 0f));
 
@@ -209,10 +221,20 @@ namespace EmptyChair.EditorTools
                 ("paper_audience", 44f),
                 ("paper_audience", 68f),
                 ("paper_audience", 148f),
+                // 新旧房间里的纸蛾（飞行弹幕）
+                ("flyer", 95f),
+                ("flyer", 112f),
+                // 新房间 6 / 7
+                ("paper_audience", 156f),
+                ("flyer", 163f),
+                ("paper_audience", 172f),
+                ("flyer", 188f),
+                ("paper_audience", 196f),
             };
             foreach (var xe in extraEnemies)
             {
                 if (xe.type == "paper_audience") BuildEnemy(enemyRoot, xe.x, GROUND_Y, -1);
+                else if (xe.type == "flyer") BuildFlyer(enemyRoot, xe.x, GROUND_Y + 2.8f);
                 enemyCount++;
             }
             Debug.Log($"[Level] 敌人共 {enemyCount} 个（含额外补充）");
@@ -278,17 +300,28 @@ namespace EmptyChair.EditorTools
                 var nd = npcGo.AddComponent<NpcDialogue>();
                 nd.title = "剧场看守";
                 nd.pages = new[] {
-                    "……唔？还有人在走这条路？",
-                    "这剧场的门，早就不开了。",
-                    "你要往下走？……那地方，我不太想提。",
+                    "……唔？还有人在这后台走动？",
+                    "这剧场的门，早就开不了了。",
+                    "你是从上面掉下来的？……那我劝你别再往深处走。",
+                    "这面墙上挂过的角色，都是「纸」和「木」做的。",
+                    "只有她不是。",
+                    "……你手里那根弦，是从哪儿来的？",
                     "第八十七场之后，就没人再开场了。"
+                };
+                nd.pagesAfter = new[] {
+                    "……你把它拆了？",
+                    "线断了，它就只是纸了。",
+                    "我？我只是个看门的。",
+                    "……那些线，是我放的。",
+                    "别用这种眼神。这剧场的规矩——总得有人拉线。",
+                    "下一场，我还在这儿。"
                 };
                 Debug.Log("[Level] 剧情 NPC 已放置 x=30.5");
             }
             else Debug.Log("[Level] NPC 贴图缺失，跳过：Assets/Art/Characters/NPC/npc_keeper.png");
 
-            // ---------- 隐藏区域：舞台下方（独立一屏，x=200） ----------
-            const float HiddenX = 200f;
+            // ---------- 隐藏区域：舞台下方（独立一屏，x=260） ----------
+            const float HiddenX = 260f;
             var hiddenRoot = new GameObject("HiddenArea").transform;
             MakeGround(hiddenRoot, HiddenX, HiddenX + 19.2f);
             BuildBackdrop(hiddenRoot, HiddenX + 9.6f,
@@ -699,6 +732,36 @@ namespace EmptyChair.EditorTools
             ai.debugKeys = false;
         }
 
+        static void BuildFlyer(Transform parent, float x, float y)
+        {
+            var sp = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Characters/Flyer/flyer_moth.png");
+            if (sp == null) { Debug.LogWarning("[Level] 纸蛾贴图缺失"); return; }
+
+            var go = new GameObject($"Flyer_{x:F0}");
+            go.transform.SetParent(parent, false);
+            go.transform.position = new Vector3(x, y, 0f);
+
+            var vis = new GameObject("Visual");
+            vis.transform.SetParent(go.transform, false);
+            var sr = vis.AddComponent<SpriteRenderer>();
+            sr.sprite = sp;
+            sr.sortingOrder = 7;
+            float k = 1.1f / Mathf.Max(0.01f, sp.bounds.size.x);
+            vis.transform.localScale = new Vector3(k, k, 1f);
+
+            var col = go.AddComponent<BoxCollider2D>();
+            col.isTrigger = true;
+            col.size = new Vector2(0.9f, 0.55f);
+
+            var rb = go.AddComponent<Rigidbody2D>();
+            rb.bodyType = RigidbodyType2D.Kinematic;
+            rb.gravityScale = 0f;
+
+            var fe = go.AddComponent<FlyerEnemy>();
+            fe.bulletSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Props/fx_note.png");
+            fe.hp = 2;
+        }
+
         static void BuildMarionette(Transform parent, float x, float y)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Marionette.prefab");
@@ -884,6 +947,8 @@ namespace EmptyChair.EditorTools
                 player.AddComponent<PlayerHurt>();
             if (player.GetComponent<PlayerUpgrades>() == null)
                 player.AddComponent<PlayerUpgrades>();
+            if (player.GetComponent<DashAfterimage>() == null)
+                player.AddComponent<DashAfterimage>();
 
             var atk = player.AddComponent<PlayerAttack>();
             atk.pc = pc;

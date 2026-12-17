@@ -86,6 +86,8 @@ public class BossFight : MonoBehaviour
         if (barGroup != null) StartCoroutine(FadeBarOut());
         // 每一关打完三选一：Boss 击败后先选奖励，再放剧终
         if (endGroup != null) RewardUI.Show("终  幕 · 选择一项", () => StartCoroutine(ShowEnding()));
+        PlayerPrefs.SetInt("ec_boss_cleared", 1);
+        PlayerPrefs.Save();
         Debug.Log("[Boss] 已击败");
     }
 

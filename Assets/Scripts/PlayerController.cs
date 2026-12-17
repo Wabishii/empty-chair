@@ -62,6 +62,8 @@ public class PlayerController : MonoBehaviour
     /// <summary>受击硬直：期间不接管水平速度，让击退生效</summary>
     public void HurtLock(float t) { hurtLock = Mathf.Max(hurtLock, t); }
 
+    public bool IsDashing => dashTimer > 0f;
+
     public bool Grounded =>
         groundCheck != null && rb != null && rb.velocity.y <= 0.1f &&
         Physics2D.OverlapCircle(groundCheck.position, groundRadius, groundMask);
