@@ -10103,7 +10103,7 @@ MonoBehaviour:
   meleeCooldown: 0.34
   meleeWindup: 0.06
   meleeRecover: 0.1
-  rangedDamage: 0.1
+  rangedDamage: 0.15
   rangedCooldown: 0.62
   rangedSpeed: 14
   rangedLife: 1.6

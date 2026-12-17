@@ -1,10 +1,10 @@
 using UnityEngine;
 
-/// <summary>回血道具：碰到后恢复 1 点生命（满血时不消耗），飘起来方便看到。</summary>
+/// <summary>回血道具：碰到后恢复 heal（默认 2）点生命（满血时不消耗），飘起来方便看到。</summary>
 public class HealPickup : MonoBehaviour
 {
     public Sprite sprite;
-    public int heal = 1;
+    public int heal = 2;      // 房间清完掉的血包：1 → 2 点
     public float bob = 0.12f;
     public float bobSpeed = 2.4f;
 
