@@ -91,15 +91,10 @@ namespace EmptyChair.EditorTools
             }
             Debug.Log($"[Level] 房间 {roomCount} 个（每个 {RoomW} 单位宽）");
 
-            // ---------- 地面：分段，在第 5 屏塌陷区留缺口 ----------
-            // 第 5 屏 = x 76.8~96.0；画里左边 ~45% 是完整地板，右边是塌陷
-            const float PitStart = 91.0f;
-            const float PitEnd   = 97.5f;
-
+            // ---------- 地面：第二幕不需要隐藏关，地完整无坑 ----------
             var groundRoot = new GameObject("Ground").transform;
-            MakeGround(groundRoot, 0f, PitStart);
-            MakeGround(groundRoot, PitEnd, levelW);
-            Debug.Log($"[Level] 地面缺口 x {PitStart}~{PitEnd}（宽 {PitEnd - PitStart}）");
+            MakeGround(groundRoot, 0f, levelW);
+            Debug.Log("[Level] 第二幕地面完整（无坑/无隐藏区入口）");
 
             // ---------- 平台：按要求全部移除（不生成 Platforms） ----------
             int n = 0;
@@ -268,7 +263,7 @@ namespace EmptyChair.EditorTools
             if (npcSprite != null)
             {
                 var npcGo = new GameObject("NPC_Keeper");
-                npcGo.transform.position = new Vector3(30.5f, GROUND_Y, 0f);
+                npcGo.transform.position = new Vector3(30.5f, GROUND_Y + 1.0f, 0f);
                 var nsr = npcGo.AddComponent<SpriteRenderer>();
                 nsr.sprite = npcSprite;
                 nsr.sortingOrder = 6;
@@ -296,14 +291,7 @@ namespace EmptyChair.EditorTools
                     "后面那架老摄影机倒是给过我一些希望，只要按下开关，整个夜晚就能重新开始。",
                     "可是每一次翻到第七页，她的名字都还在倒数第二行。"
                 };
-                nd.pagesAfter = new[] {
-                    "……你把它拆了？",
-                    "线断了，它就只是纸了。",
-                    "我？我只是个看门的。",
-                    "……那些线，是我放的。",
-                    "别用这种眼神。这剧场的规矩——总得有人拉线。",
-                    "下一场，我还在这儿。"
-                };
+
                 Debug.Log("[Level] 剧情 NPC 已放置 x=30.5");
             }
             else Debug.Log("[Level] NPC 贴图缺失，跳过：Assets/Art/Characters/NPC/npc_keeper.png");
@@ -548,6 +536,18 @@ namespace EmptyChair.EditorTools
 
             // 血量 UI：血条（底 + Filled 填充 + 数值）
             var whiteHpSp = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/white_px.png");
+            // 血条金边
+            var barFrameGo = new GameObject("HPBarFrame");
+            barFrameGo.transform.SetParent(hpCanvasGo.transform, false);
+            var frRt = barFrameGo.AddComponent<RectTransform>();
+            frRt.anchorMin = new Vector2(0f, 1f); frRt.anchorMax = new Vector2(0f, 1f);
+            frRt.pivot = new Vector2(0f, 1f);
+            frRt.sizeDelta = new Vector2(328f, 34f);
+            frRt.anchoredPosition = new Vector2(20f, -18f);
+            var frImg = barFrameGo.AddComponent<Image>();
+            frImg.sprite = whiteHpSp; frImg.color = new Color(0.84f, 0.68f, 0.34f, 1f);
+            frImg.raycastTarget = false;
+
             var barBgGo = new GameObject("HPBarBg");
             barBgGo.transform.SetParent(hpCanvasGo.transform, false);
             var bRt = barBgGo.AddComponent<RectTransform>();
@@ -600,7 +600,7 @@ namespace EmptyChair.EditorTools
             panelGo.transform.SetParent(loreCanvasGo.transform, false);
             var panelRt = panelGo.AddComponent<RectTransform>();
             panelRt.anchorMin = new Vector2(0.08f, 0.10f);
-            panelRt.anchorMax = new Vector2(0.92f, 0.30f);
+            panelRt.anchorMax = new Vector2(0.92f, 0.38f);
             panelRt.offsetMin = Vector2.zero;
             panelRt.offsetMax = Vector2.zero;
             var panelImg = panelGo.AddComponent<Image>();
@@ -623,7 +623,7 @@ namespace EmptyChair.EditorTools
             titleRt.offsetMin = Vector2.zero; titleRt.offsetMax = Vector2.zero;
             var titleTxt = titleGo.AddComponent<Text>();
             titleTxt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            titleTxt.fontSize = 30;
+            titleTxt.fontSize = 36;
             titleTxt.fontStyle = FontStyle.Bold;
             titleTxt.color = new Color(1.00f, 0.90f, 0.66f);
             titleTxt.alignment = TextAnchor.MiddleLeft;
@@ -637,7 +637,7 @@ namespace EmptyChair.EditorTools
             bodyRt.offsetMin = Vector2.zero; bodyRt.offsetMax = Vector2.zero;
             var bodyTxt = bodyGo.AddComponent<Text>();
             bodyTxt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            bodyTxt.fontSize = 22;
+            bodyTxt.fontSize = 30;
             bodyTxt.color = new Color(0.98f, 0.95f, 0.90f);
             bodyTxt.alignment = TextAnchor.UpperLeft;
             bodyTxt.horizontalOverflow = HorizontalWrapMode.Wrap;

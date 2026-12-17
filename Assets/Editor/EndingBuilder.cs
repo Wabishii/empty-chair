@@ -72,7 +72,7 @@ namespace EmptyChair.EditorTools
             if (sp == null) { Debug.LogWarning("[Ending] 缺贴图：" + spritePath); return null; }
             var go = new GameObject(name);
             if (parent != null) go.transform.SetParent(parent, false);
-            go.transform.position = pos;
+            go.transform.position = new Vector3(pos.x, pos.y + targetHeight * 0.5f, pos.z);
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = sp;
             sr.sortingOrder = order;

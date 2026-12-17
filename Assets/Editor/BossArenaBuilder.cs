@@ -384,6 +384,18 @@ namespace EmptyChair.EditorTools
 
             // 血量 UI：血条（底 + Filled 填充 + 数值）
             var whiteHpSp = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/white_px.png");
+            // 血条金边
+            var barFrameGo = new GameObject("HPBarFrame");
+            barFrameGo.transform.SetParent(hpCanvasGo.transform, false);
+            var frRt = barFrameGo.AddComponent<RectTransform>();
+            frRt.anchorMin = new Vector2(0f, 1f); frRt.anchorMax = new Vector2(0f, 1f);
+            frRt.pivot = new Vector2(0f, 1f);
+            frRt.sizeDelta = new Vector2(328f, 34f);
+            frRt.anchoredPosition = new Vector2(20f, -18f);
+            var frImg = barFrameGo.AddComponent<Image>();
+            frImg.sprite = whiteHpSp; frImg.color = new Color(0.84f, 0.68f, 0.34f, 1f);
+            frImg.raycastTarget = false;
+
             var barBgGo = new GameObject("HPBarBg");
             barBgGo.transform.SetParent(hpCanvasGo.transform, false);
             var bRt = barBgGo.AddComponent<RectTransform>();
