@@ -11,7 +11,7 @@ public class PlayerController : MonoBehaviour
     public enum State { Idle, Walk, Run, Jump, Fall, Dash, Climb, Land }
 
     [Header("移动")]
-    public float moveSpeed = 5.2f;
+    public float moveSpeed = 4.2f;
     public float accel = 65f;
     public float airControl = 0.6f;
     public float walkThreshold = 3.5f;    // 低于此速度算走路
