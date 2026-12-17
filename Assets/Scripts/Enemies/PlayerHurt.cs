@@ -111,6 +111,38 @@ public class PlayerHurt : MonoBehaviour, IDamageable
         Debug.Log("[PlayerHurt] 已重生，血量回满");
     }
 
+    /// <summary>黑屏上淡入一行「又一遍……」，停留 hold 秒后销毁</summary>
+    System.Collections.IEnumerator ShowDeathText(float hold)
+    {
+        var go = new GameObject("DeathTextCanvas");
+        var canvas = go.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 3000;
+
+        var tgo = new GameObject("T");
+        tgo.transform.SetParent(go.transform, false);
+        var rt = tgo.AddComponent<RectTransform>();
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta = new Vector2(900f, 80f);
+        var t = tgo.AddComponent<Text>();
+        t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        t.fontSize = 40;
+        t.alignment = TextAnchor.MiddleCenter;
+        t.color = new Color(0.85f, 0.82f, 0.75f, 0f);
+        t.text = "又一遍……";
+        t.raycastTarget = false;
+
+        float k = 0f;
+        while (k < 0.35f)
+        {
+            k += Time.unscaledDeltaTime;
+            var c = t.color; c.a = Mathf.Clamp01(k / 0.35f); t.color = c;
+            yield return null;
+        }
+        yield return new WaitForSecondsRealtime(hold);
+        Destroy(go);
+    }
+
     void Update()
     {
         if (rends == null || rends.Length == 0) return;
