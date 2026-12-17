@@ -11,6 +11,7 @@ namespace EmptyChair.EditorTools
             "Assets/Scenes/MainMenu.unity",
             "Assets/Scenes/Act1_Level.unity",
             "Assets/Scenes/BossArena.unity",
+            "Assets/Scenes/Act2_Level.unity",
             "Assets/Scenes/EndingA.unity",
             "Assets/Scenes/EndingB.unity",
         };
