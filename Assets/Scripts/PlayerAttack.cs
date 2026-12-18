@@ -72,6 +72,7 @@ public class PlayerAttack : MonoBehaviour
                           && vsw.attackAnim.frames != null && vsw.attackAnim.frames.Length > 0;
         if (useCodeSlash) SpawnSlash(dir);
         else if (!hasAtkAnim) SpawnWhip(dir, center);
+        Sfx.PlayWhip();
         if (vsw != null) vsw.PlayAttack();
 
         // 判定
