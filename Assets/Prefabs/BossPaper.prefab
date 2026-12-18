@@ -239,9 +239,10 @@ MonoBehaviour:
   kickHitFrame: 5
   paperBurst: 1
   scrapSprite: {fileID: 21300000, guid: 604e0430c7dfbc140a433d3ba604ba8b, type: 3}
-  scrapCount: 6
+  scrapCount: 4
   scrapSpeed: 6
-  paperBurstChance: 0.5
+  scrapSpread: 52
+  paperBurstChance: 0.3
   ringBurst: 1
   ringCount: 8
   ringSpeed: 5.2

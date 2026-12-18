@@ -93,9 +93,10 @@ public class BossPaper : MonoBehaviour, IDamageable
     [Header("二阶段专属：纸屑喷射")]
     public bool paperBurst = true;
     public Sprite scrapSprite;          // 留空则用白方块
-    public int scrapCount = 6;
+    public int scrapCount = 4;          // 6 → 4：扇形纸屑数量减少，间隙变大
     public float scrapSpeed = 5.5f;
-    public float paperBurstChance = 0.5f;   // 二阶段每次挥臂触发纸屑喷射的概率（原来每次必喷）
+    public float scrapSpread = 52f;     // 扇面半角（46 → 52），纸屑间隙再大一点
+    public float paperBurstChance = 0.3f;   // 二阶段每次挥臂触发纸屑喷射的概率（1.0 → 0.5 → 0.3）
 
     [Header("弹幕：环形散射（二阶段起）")]
     public bool ringBurst = true;
@@ -561,7 +562,7 @@ public class BossPaper : MonoBehaviour, IDamageable
         Vector2 origin = (Vector2)transform.position + new Vector2(facing * 0.8f, 1.6f);
         for (int i = 0; i < scrapCount; i++)
         {
-            float ang = Mathf.Lerp(-46f, 46f, scrapCount == 1 ? 0.5f : i / (float)(scrapCount - 1));
+            float ang = Mathf.Lerp(-scrapSpread, scrapSpread, scrapCount == 1 ? 0.5f : i / (float)(scrapCount - 1));
             Vector3 d3 = Quaternion.Euler(0f, 0f, ang) * new Vector3(facing, 0.35f, 0f);
             Vector2 dir = new Vector2(d3.x, d3.y).normalized;
             PaperNote.Spawn(origin, dir * scrapSpeed, 16f, 1, scrapSprite, transform, 1.2f);
