@@ -166,7 +166,8 @@ public class SignPrompt : MonoBehaviour
         float d = Mathf.Abs(player.position.x - transform.position.x)
                 + Mathf.Abs(player.position.y - transform.position.y) * 0.5f;
         bool inside = d < triggerRadius;
-        if (hintCanvas != null && inside != hintCanvas.activeSelf) hintCanvas.SetActive(inside);
+        bool showHint = inside && !SimpleLore.IsShowing;
+        if (hintCanvas != null && showHint != hintCanvas.activeSelf) hintCanvas.SetActive(showHint);
 
         if (inside && KeyBinds.Down(GameAction.Interact))
             SimpleLore.Show(title, DetailLines, 7f);

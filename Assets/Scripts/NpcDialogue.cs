@@ -84,8 +84,11 @@ public class NpcDialogue : MonoBehaviour
 
         if (inside && hintText != null)
             hintText.text = "按 " + KeyBinds.Name(KeyBinds.Get(GameAction.Interact)) + " 对话";
-        if (hintCanvas != null && inside != wasInside) hintCanvas.SetActive(inside);
-        wasInside = inside;
+        bool popupVisible = SimpleLore.IsShowing
+                         || (LorePopup.Instance != null && LorePopup.Instance.group != null && LorePopup.Instance.group.alpha > 0.02f);
+        bool showHint = inside && !popupVisible;          // 对白面板显示时收起「按 X 对话」，别叠字
+        if (hintCanvas != null && showHint != wasInside) hintCanvas.SetActive(showHint);
+        wasInside = showHint;
 
         if (inside && KeyBinds.Down(GameAction.Interact))
         {
@@ -99,10 +102,11 @@ public class NpcDialogue : MonoBehaviour
             {
                 if (useAfter) completedAfter = true; else completedPages = true;   // 真正翻到末页才算听完
             }
+            float hold = Mathf.Clamp(3.5f + text.Length * 0.09f, 4.5f, 9f);
             if (LorePopup.Instance != null)
                 LorePopup.Instance.Show(title, new[] { text });
             else
-                SimpleLore.Show(title, new[] { text });
+                SimpleLore.Show(title, new[] { text }, hold);
             page = (page + 1) % usePages.Length;
         }
     }

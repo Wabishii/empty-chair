@@ -7,8 +7,12 @@ using UnityEngine.UI;
 /// </summary>
 public static class SimpleLore
 {
+    public static SimpleLoreRunner Current;
+    public static bool IsShowing => Current != null;
+
     public static void Show(string title, string[] lines, float hold = 4.5f)
     {
+        if (Current != null) { Object.Destroy(Current.gameObject); Current = null; }   // 旧面板立刻换掉，避免多页叠字
         var go = new GameObject("SimpleLoreCanvas");
         var canvas = go.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -64,6 +68,7 @@ public static class SimpleLore
         var runner = go.AddComponent<SimpleLoreRunner>();
         runner.cg = cg;
         runner.hold = hold;
+        Current = runner;
     }
 }
 
@@ -72,6 +77,8 @@ public class SimpleLoreRunner : MonoBehaviour
     public CanvasGroup cg;
     public float hold = 4.5f;
     float t;
+
+    void OnDestroy() { if (SimpleLore.Current == this) SimpleLore.Current = null; }
 
     void Update()
     {
