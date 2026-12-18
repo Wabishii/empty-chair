@@ -4,7 +4,7 @@ using UnityEngine;
 /// 飞行弹幕小怪「纸蛾」：飘在空中，朝玩家方向放扇形直线弹幕（无重力）。
 /// 实现 IDamageable，近战/音符弹都能打它。
 /// </summary>
-public class FlyerEnemy : MonoBehaviour, IDamageable
+public class FlyerEnemy : MonoBehaviour, IDamageable, IHitFeedback
 {
     [Header("移动")]
     public float moveSpeed = 1.3f;
@@ -98,6 +98,14 @@ public class FlyerEnemy : MonoBehaviour, IDamageable
             PaperNote.Spawn(origin, new Vector2(d3.x, d3.y).normalized * bulletSpeed, 0f, bulletDamage,
                             bulletSprite, transform, 1.15f);
         }
+    }
+
+    /// <summary>远程小数命中没扣血时：仍然闪红受击。</summary>
+    public void OnHitFeedback(Vector2 fromPosition)
+    {
+        if (dead) return;
+        flash = flashTime;
+        if (sr != null) sr.color = new Color(1f, 0.55f, 0.55f);
     }
 
     public void TakeDamage(int amount, Vector2 fromPosition)

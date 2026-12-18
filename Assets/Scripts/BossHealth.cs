@@ -5,7 +5,7 @@ using UnityEngine;
 /// Boss 血量。比 IDamageable 多一个最大血量和一个"已击败"事件，
 /// 方便 Boss 血条和场地逻辑挂钩。玩家的攻击会通过 IDamageable 打进来。
 /// </summary>
-public class BossHealth : MonoBehaviour, IDamageable
+public class BossHealth : MonoBehaviour, IDamageable, IHitFeedback
 {
     public string displayName = "巨 偶";
     public int maxHp = 60;
@@ -26,6 +26,12 @@ public class BossHealth : MonoBehaviour, IDamageable
     {
         rends = GetComponentsInChildren<SpriteRenderer>(true);
         if (hp <= 0) hp = maxHp;
+    }
+
+    public void OnHitFeedback(Vector2 fromPosition)
+    {
+        if (dead) return;
+        flash = flashTime;
     }
 
     public void TakeDamage(int amount, Vector2 fromPosition)

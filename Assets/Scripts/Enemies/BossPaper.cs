@@ -13,7 +13,7 @@
 // ============================================================
 using UnityEngine;
 
-public class BossPaper : MonoBehaviour, IDamageable
+public class BossPaper : MonoBehaviour, IDamageable, IHitFeedback
 {
     enum Atk { None, Windup, Strike, Impact, Recover, StompUp, StompDown, StompHold, KickPlay, SwingPlay }
 
@@ -612,6 +612,14 @@ public class BossPaper : MonoBehaviour, IDamageable
     public int MaxHp => maxHp;
     public bool IsDead => dead;
     public int Phase => phase;
+
+    /// <summary>远程小数命中没扣血时：仍然闪红受击。</summary>
+    public void OnHitFeedback(Vector2 fromPosition)
+    {
+        if (dead || phaseLock > 0f) return;
+        flash = hitFlashTime;
+        SetTint(new Color(1f, 0.5f, 0.5f));
+    }
 
     public void TakeDamage(int amount, Vector2 fromPosition)
     {

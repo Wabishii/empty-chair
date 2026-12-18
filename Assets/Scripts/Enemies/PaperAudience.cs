@@ -7,7 +7,7 @@ using UnityEngine;
 /// 挂载：根节点放 BoxCollider2D(isTrigger) + Rigidbody2D(Kinematic)；
 ///      SpriteRenderer 放子物体 Visual 上（脚本会自动找）。
 /// </summary>
-public class PaperAudience : MonoBehaviour
+public class PaperAudience : MonoBehaviour, IHitFeedback
 {
     enum State { Idle, Windup, Recover, Clap, Hit, Dead }
 
@@ -332,6 +332,18 @@ public class PaperAudience : MonoBehaviour
     }
 
     // ---------------- 受击 ----------------
+    /// <summary>远程小数命中没扣血时：也给一次受击(后仰)反馈。</summary>
+    public void OnHitFeedback(Vector2 fromPosition)
+    {
+        if (state == State.Dead) return;
+        hitLean = -Mathf.Sign(transform.position.x - fromPosition.x);
+        leanVel += hitLean * hitImpulse * facing;
+        syVel -= 2.5f;
+        flashT = 0.12f;
+        sr.color = Color.white;
+        Enter(State.Hit);
+    }
+
     public void TakeDamage(int amount, Vector2 fromPosition)
     {
         if (state == State.Dead) return;

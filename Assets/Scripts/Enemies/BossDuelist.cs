@@ -10,7 +10,7 @@
 // ============================================================
 using UnityEngine;
 
-public class BossDuelist : MonoBehaviour, IDamageable
+public class BossDuelist : MonoBehaviour, IDamageable, IHitFeedback
 {
     // 只读状态（BossFight / UI 用）
     public int Hp => hp;
@@ -720,6 +720,15 @@ public class BossDuelist : MonoBehaviour, IDamageable
     }
 
     // ---------------- 受伤 / 阶段 ----------------
+    /// <summary>远程小数命中没扣血时：仍然闪红受击（格挡另有反馈）。</summary>
+    public void OnHitFeedback(Vector2 fromPosition)
+    {
+        if (dead || phaseLock > 0f) return;
+        if (state == State.Block) return;
+        flash = hitFlashTime;
+        SetTint(new Color(1f, 0.5f, 0.5f));
+    }
+
     public void TakeDamage(int amount, Vector2 fromPosition)
     {
         if (dead || phaseLock > 0f) return;

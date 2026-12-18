@@ -12,7 +12,7 @@ using System.Collections;
 using UnityEngine;
 
 [RequireComponent(typeof(MarionetteAnimator))]
-public class MarionetteAI : MonoBehaviour, IDamageable
+public class MarionetteAI : MonoBehaviour, IDamageable, IHitFeedback
 {
     [Header("感知")]
     public float detectRange = 9f;      // 多近开始追
@@ -215,6 +215,14 @@ public class MarionetteAI : MonoBehaviour, IDamageable
     }
 
     // ---------------- 受伤 ----------------
+    /// <summary>远程小数命中没扣血时：仍然闪红受击。</summary>
+    public void OnHitFeedback(Vector2 fromPosition)
+    {
+        if (dead) return;
+        flash = flashTime;
+        SetTint(new Color(1f, 0.45f, 0.45f));
+    }
+
     public void TakeDamage(int amount, Vector2 fromPosition)
     {
         if (dead) return;
