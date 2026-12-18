@@ -24,7 +24,7 @@ public class SignPrompt : MonoBehaviour
                    "闪 避　" + K(GameAction.Dash) + "（期间无敌）\n" +
                    "近 战　" + K(GameAction.Melee) + "　　远 程　" + K(GameAction.Ranged) + "\n" +
                    "下穿钢丝　" + K(GameAction.Down) + " + " + K(GameAction.Jump) + "　　交 互　" + K(GameAction.Interact) + "\n" +
-                   "药 瓶　H（回 3 血，最多 3 个）\n" +
+                   "药 瓶　" + K(GameAction.Heal) + "（回 3 血，最多 3 个）\n" +
                    "暂 停　Esc";
         }
     }
@@ -41,7 +41,7 @@ public class SignPrompt : MonoBehaviour
                 "近战：" + K(GameAction.Melee) + "　　远程：" + K(GameAction.Ranged),
                 "下穿钢丝：" + K(GameAction.Down) + " / ↓ + " + K(GameAction.Jump) + "（同时按）",
                 "交互 / 对话：" + K(GameAction.Interact),
-                "药瓶：拾取后存起来（最多 3 个），按 H 喝一瓶回复 3 点血；满血时不会喝",
+                "药瓶：拾取后存起来（最多 3 个），按 " + K(GameAction.Heal) + " 喝一瓶回复 3 点血；满血时不会喝",
                 "暂停：Esc　　三选一：1 / 2 / 3",
                 "改键：暂停菜单 →「设 置」",
             };

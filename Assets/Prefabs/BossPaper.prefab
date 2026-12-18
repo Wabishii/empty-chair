@@ -350,7 +350,7 @@ MonoBehaviour:
   swingHitFrame: 5
   phaseShiftTime: 2
   hitFlashTime: 0.12
-  debugKeys: 1
+  debugKeys: 0
 --- !u!1 &4516528982681325989
 GameObject:
   m_ObjectHideFlags: 0

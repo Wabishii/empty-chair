@@ -180,11 +180,13 @@ public class BossDuelist : MonoBehaviour, IDamageable, IHitFeedback
             return;
         }
 
+#if UNITY_EDITOR
         if (debugKeys)
         {
             if (Input.GetKeyDown(KeyCode.H)) TakeDamage(20, transform.position);
             if (Input.GetKeyDown(KeyCode.J)) { hp = Mathf.Min(hp, phase == 1 ? phase2At : 1); TakeDamage(1, transform.position); }
         }
+#endif
 
         if (flash > 0f) { flash -= Time.deltaTime; if (flash <= 0f) SetTint(Color.white); }
 
