@@ -71,7 +71,7 @@ MonoBehaviour:
   bodyLean: 7
   collapseTime: 0.55
   sagAngle: 30
-  debugKeys: 1
+  debugKeys: 0
   walkSpeed01: 0
   walkFreq: 7
   stepAngle: 22

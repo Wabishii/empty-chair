@@ -138,7 +138,7 @@ namespace EmptyChair.EditorTools
             var anim = root.AddComponent<MarionetteAnimator>();
             var ai = root.AddComponent<MarionetteAI>();
             ai.anim = anim;
-            anim.debugKeys = true;
+            anim.debugKeys = false;   // 曾经是 true：编辑器里按 K(远程)/J(近战) 会把木偶打成瘫倒/挥臂
 
             EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), ScenePath);
             AssetDatabase.Refresh();
