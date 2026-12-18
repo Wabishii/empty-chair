@@ -3,7 +3,7 @@ using UnityEngine;
 /// <summary>可以改键的游戏动作（顺序 = 设置面板里的行顺序）。</summary>
 public enum GameAction
 {
-    Left = 0, Right, Up, Down, Jump, Dash, Melee, Ranged, Interact
+    Left = 0, Right, Up, Down, Jump, Dash, Melee, Ranged, Interact, Heal
 }
 
 /// <summary>
@@ -12,24 +12,24 @@ public enum GameAction
 /// </summary>
 public static class KeyBinds
 {
-    public const int Count = 9;
+    public const int Count = 10;
 
     public static readonly string[] Labels =
     {
         "向左移动", "向右移动", "攀爬向上", "下蹲 / 下穿", "跳跃",
-        "冲刺（闪避）", "近战攻击", "远程攻击", "交互 / 对话"
+        "冲刺（闪避）", "近战攻击", "远程攻击", "交互 / 对话", "喝药（药瓶）"
     };
 
     static readonly string[] Pref =
     {
         "key_left", "key_right", "key_up", "key_down", "key_jump",
-        "key_dash", "key_melee", "key_ranged", "key_interact"
+        "key_dash", "key_melee", "key_ranged", "key_interact", "key_heal"
     };
 
     public static readonly KeyCode[] Defaults =
     {
         KeyCode.A, KeyCode.D, KeyCode.W, KeyCode.S, KeyCode.Space,
-        KeyCode.LeftShift, KeyCode.J, KeyCode.K, KeyCode.Y
+        KeyCode.LeftShift, KeyCode.J, KeyCode.K, KeyCode.Y, KeyCode.H
     };
 
     public static KeyCode Get(GameAction a)

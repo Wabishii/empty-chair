@@ -498,6 +498,7 @@ public class BossPaper : MonoBehaviour, IDamageable, IHitFeedback
     void DoHit()
     {
         Vector2 center = (Vector2)transform.position + new Vector2(facing * swingForward, 1.2f);
+        BossAttackFx.Arc(center, swingRadius, facing, new Color(1f, 0.86f, 0.55f, 0.85f), 0.24f);
         var hits = Physics2D.OverlapCircleAll(center, swingRadius);
         bool done = false;
         foreach (var h in hits)
@@ -596,6 +597,7 @@ public class BossPaper : MonoBehaviour, IDamageable, IHitFeedback
     {
         Sfx.PlayEStomp();
         Vector2 center = (Vector2)transform.position + new Vector2(0f, 0.3f);
+        BossAttackFx.Ring(center, stompRadius, new Color(1f, 0.82f, 0.5f, 0.85f), 0.34f, 0.6f, 1.03f);
         var hits = Physics2D.OverlapCircleAll(center, stompRadius);
         bool done = false;
         foreach (var h in hits)

@@ -45,8 +45,7 @@ public class PotionHud : MonoBehaviour
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 996;
         var scaler = canvasGo.AddComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;   // 和血条 Canvas 一致，避免缩放不一致导致重叠
 
         var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         var sprite = Resources.Load<Sprite>("Items/item_potion");
@@ -59,8 +58,8 @@ public class PotionHud : MonoBehaviour
             var rt = go.AddComponent<RectTransform>();
             rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
             rt.pivot = new Vector2(0f, 1f);
-            rt.sizeDelta = new Vector2(44f, 44f);
-            rt.anchoredPosition = new Vector2(24f + i * 48f, -60f);
+            rt.sizeDelta = new Vector2(40f, 40f);
+            rt.anchoredPosition = new Vector2(24f + i * 44f, -66f);
             var img = go.AddComponent<Image>();
             img.sprite = sprite;
             img.color = sprite != null ? new Color(1f, 1f, 1f, 0.16f) : new Color(0.3f, 0.28f, 0.25f, 0.4f);
@@ -74,10 +73,10 @@ public class PotionHud : MonoBehaviour
         trt.anchorMin = trt.anchorMax = new Vector2(0f, 1f);
         trt.pivot = new Vector2(0f, 1f);
         trt.sizeDelta = new Vector2(320f, 30f);
-        trt.anchoredPosition = new Vector2(174f, -66f);
+        trt.anchoredPosition = new Vector2(164f, -73f);
         hintText = tgo.AddComponent<Text>();
         hintText.font = font;
-        hintText.fontSize = 18;
+        hintText.fontSize = 16;
         hintText.alignment = TextAnchor.MiddleLeft;
         hintText.color = new Color(0.86f, 0.80f, 0.66f, 0.9f);
         hintText.raycastTarget = false;
@@ -99,7 +98,7 @@ public class PotionHud : MonoBehaviour
         }
         SetVisible(true);
 
-        if (!TimeScaleHub.IsModal && DevModeSafe() && Input.GetKeyDown(KeyCode.H))
+        if (!TimeScaleHub.IsModal && DevModeSafe() && KeyBinds.Down(GameAction.Heal))
         {
             var hurt = FindObjectOfType<PlayerHurt>();
             if (hurt != null && Potions.Use(hurt))
@@ -137,6 +136,6 @@ public class PotionHud : MonoBehaviour
                 : (has ? new Color(0.95f, 0.55f, 0.45f, 0.95f) : new Color(0.3f, 0.28f, 0.25f, 0.35f));
         }
         if (hintText != null)
-            hintText.text = c > 0 ? "药瓶 " + c + " / " + Potions.Max + "　H 喝药" : "药瓶 0 / " + Potions.Max;
+            hintText.text = c > 0 ? "药瓶 " + c + " / " + Potions.Max + "　" + KeyBinds.Name(KeyBinds.Get(GameAction.Heal)) + " 喝药" : "药瓶 0 / " + Potions.Max;
     }
 }
