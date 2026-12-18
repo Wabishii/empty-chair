@@ -95,6 +95,7 @@ public class BossPaper : MonoBehaviour, IDamageable
     public Sprite scrapSprite;          // 留空则用白方块
     public int scrapCount = 6;
     public float scrapSpeed = 5.5f;
+    public float paperBurstChance = 0.5f;   // 二阶段每次挥臂触发纸屑喷射的概率（原来每次必喷）
 
     [Header("弹幕：环形散射（二阶段起）")]
     public bool ringBurst = true;
@@ -282,7 +283,7 @@ public class BossPaper : MonoBehaviour, IDamageable
                     }
                     activeFrames = sf;
                     // 二阶段：先喷一圈纸屑；三阶段：灯爆闪
-                    if (phase == 2 && paperBurst) PaperBurst();
+                    if (phase == 2 && paperBurst && UnityEngine.Random.value < paperBurstChance) PaperBurst();
                     if (useTether) StringsOn(sf.Length / Mathf.Max(1f, swingFps));
                     if (phase == 3)
                     {
