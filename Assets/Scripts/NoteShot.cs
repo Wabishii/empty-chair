@@ -58,8 +58,17 @@ public class NoteShot : MonoBehaviour
                 done = true;
                 var comp = d as Component;
                 int id = comp != null ? comp.GetInstanceID() : d.GetHashCode();
-                bool hurtNow = Deal(id, damage, n => d.TakeDamage(n, transform.position));
-                if (!hurtNow) { var fb = d as IHitFeedback; if (fb != null) fb.OnHitFeedback(transform.position); }   // 小数没凑满 1 点：只播受击表现
+                bool hurtNow;
+                if (DevMode.On)
+                {
+                    DevMode.Hit(d, Mathf.CeilToInt(damage), transform.position);
+                    hurtNow = true;
+                }
+                else
+                {
+                    hurtNow = Deal(id, damage, n => d.TakeDamage(n, transform.position));
+                    if (!hurtNow) { var fb = d as IHitFeedback; if (fb != null) fb.OnHitFeedback(transform.position); }   // 小数没凑满 1 点：只播受击表现
+                }
                 if (hurtNow && CameraShake.Instance != null) CameraShake.Instance.Shake(0.05f, 0.10f);
                 Destroy(gameObject);
                 return;
@@ -70,8 +79,17 @@ public class NoteShot : MonoBehaviour
             if (pa != null)
             {
                 done = true;
-                bool hurtNow = Deal(pa.GetInstanceID(), damage, n => pa.TakeDamage(n, transform.position));
-                if (!hurtNow) pa.OnHitFeedback(transform.position);   // 纸人没实现 IDamageable，直接调
+                bool hurtNow;
+                if (DevMode.On)
+                {
+                    DevMode.Hit(pa, Mathf.CeilToInt(damage), transform.position);
+                    hurtNow = true;
+                }
+                else
+                {
+                    hurtNow = Deal(pa.GetInstanceID(), damage, n => pa.TakeDamage(n, transform.position));
+                    if (!hurtNow) pa.OnHitFeedback(transform.position);   // 纸人没实现 IDamageable，直接调
+                }
                 if (hurtNow && CameraShake.Instance != null) CameraShake.Instance.Shake(0.05f, 0.10f);
                 Destroy(gameObject);
                 return;

@@ -30,7 +30,8 @@ namespace EmptyChair.EditorTools
             if (sp == null) return BgH * 21f / 9f;
             return BgH * (sp.rect.width / sp.rect.height);
         }
-        const float FullFloorFrac = 0.20f;           // 实测距底 22%
+        // 中 Boss 旧图 0.20；最终 Boss 新图（乐池·排练厅）地板线实测在距底 0.14（原 0.20 会让角色浮在地板上方）
+        static float FullFloorFrac => _final ? 0.14f : 0.20f;
         static bool UseFull => AssetDatabase.LoadAssetAtPath<Sprite>(FullPath) != null;
         // ---- 三张 4:3 拼接的备用模式 ----
         const float BgW = 33.6f;                     // 单张 4:3 宽 → 高 25.2
@@ -773,7 +774,7 @@ namespace EmptyChair.EditorTools
             ctrl.restartButton = btnRestart;
             ctrl.menuButton = btnMenu;
             ctrl.mainMenuScene = "MainMenu";
-            ctrl.levelScene = "BossArena";
+            ctrl.levelScene = _final ? "BossArena_Final" : "BossArena";
         }
 
         static void BuildSfx()

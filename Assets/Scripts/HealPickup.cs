@@ -1,19 +1,22 @@
 using UnityEngine;
 
-/// <summary>回血道具：碰到后恢复 heal（默认 2）点生命（满血时不消耗），飘起来方便看到。</summary>
+/// <summary>
+/// 药瓶拾取物（原爱心）：碰到后收进药瓶栏（最多 3 个），按 H 喝一瓶回 3 血。
+/// 满 3 个时留在地上不消耗。外观优先用 Resources/Items/item_potion。
+/// </summary>
 public class HealPickup : MonoBehaviour
 {
-    public Sprite sprite;
-    public int heal = 3;      // 房间清完掉的血包：回 3 点
+    public Sprite sprite;       // 兼容旧引用（Boss 转阶段 / 构建器传入）；有 item_potion 时以它为准
+    public int heal = Potions.HealAmount;   // 兼容字段（实际数值统一走 Potions.HealAmount）
     public float bob = 0.12f;
     public float bobSpeed = 2.4f;
 
     Vector3 basePos;
 
-    /// <summary>生成一个回血道具（Boss 转阶段时用）。</summary>
+    /// <summary>生成一个药瓶（Boss 转阶段时用）。</summary>
     public static HealPickup Spawn(Vector3 pos, Sprite spr, int amount)
     {
-        var go = new GameObject("HealPickup");
+        var go = new GameObject("PotionPickup");
         go.transform.position = pos;
         var col = go.AddComponent<BoxCollider2D>();
         col.isTrigger = true;
@@ -27,6 +30,9 @@ public class HealPickup : MonoBehaviour
     void Start()
     {
         basePos = transform.position;
+
+        var potion = Resources.Load<Sprite>("Items/item_potion");
+        if (potion != null) sprite = potion;
 
         var vis = new GameObject("Visual");
         vis.transform.SetParent(transform, false);
@@ -50,11 +56,10 @@ public class HealPickup : MonoBehaviour
         var hurt = other.GetComponentInParent<PlayerHurt>();
         if (hurt == null) return;
         if (hurt.IsDeadOrDying) return;
-        if (hurt.hp >= hurt.maxHp) return;      // 满血：先不消耗
+        if (!Potions.Add()) return;      // 药瓶满了：留在地上
 
-        hurt.hp = Mathf.Min(hurt.maxHp, hurt.hp + heal);
         Sfx.PlayPickup();
-        Debug.Log($"[Heal] 回血 → {hurt.hp}/{hurt.maxHp}");
+        Debug.Log($"[Potion] 拾取药瓶 → {Potions.Count}/{Potions.Max}");
         Destroy(gameObject);
     }
 }
