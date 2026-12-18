@@ -93,6 +93,13 @@ public class WaveDirector : MonoBehaviour
         }
 
         BuildDoors();
+
+        // 继续演出：恢复已清房间的完成状态（之前打完并选完奖励退出，再进仍是该状态；没打完的重打）
+        {
+            string scene0 = SceneKey();
+            for (int i = 0; i < n; i++)
+                if (IsRoomCleared(scene0, i)) done[i] = true;
+        }
     }
 
     void BuildDoors()
@@ -186,7 +193,7 @@ public class WaveDirector : MonoBehaviour
                     started[i] = true;
                     waveIdx[i] = 0;
                     if (r.waves != null && r.waves.Length > 0) Activate(i, 0);
-                    else done[i] = true;     // 没有怪的房间（开场第一间）直接算清完
+                    else { done[i] = true; MarkRoomCleared(SceneKey(), i); }     // 没有怪的房间（开场第一间）直接算清完
                 }
                 continue;
             }
@@ -211,6 +218,8 @@ public class WaveDirector : MonoBehaviour
             else
             {
                 done[i] = true;
+                MarkRoomCleared(SceneKey(), i);          // 清房状态存盘（退出继续后不重打这一间）
+                GameState.SaveProgress(SceneKey(), i);
                 SpawnHeal(i);
             }
         }
@@ -222,6 +231,9 @@ public class WaveDirector : MonoBehaviour
     const string PendingKey = "ec_rw_pending";
     static string SceneKey() { return UnityEngine.SceneManagement.SceneManager.GetActiveScene().name; }
     static string ClaimKey(string scene, int room) { return "ec_rw_" + scene + "_" + room; }
+    static string ClearKey(string scene, int room) { return "ec_clr_" + scene + "_" + room; }
+    static bool IsRoomCleared(string scene, int room) { return PlayerPrefs.GetInt(ClearKey(scene, room), 0) == 1; }
+    static void MarkRoomCleared(string scene, int room) { PlayerPrefs.SetInt(ClearKey(scene, room), 1); PlayerPrefs.Save(); }
     static bool IsRewardClaimed(string scene, int room) { return PlayerPrefs.GetInt(ClaimKey(scene, room), 0) == 1; }
     static void MarkRewardClaimed(string scene, int room) { PlayerPrefs.SetInt(ClaimKey(scene, room), 1); PlayerPrefs.Save(); }
 
@@ -230,9 +242,32 @@ public class WaveDirector : MonoBehaviour
     {
         string[] scenes = { "Act1_Level", "Act2_Level" };
         for (int s = 0; s < scenes.Length; s++)
+        {
             for (int r = 0; r < 8; r++)
+            {
                 PlayerPrefs.DeleteKey(ClaimKey(scenes[s], r));
+                PlayerPrefs.DeleteKey(ClearKey(scenes[s], r));
+            }
+            PlayerPrefs.DeleteKey("ec_bf_" + scenes[s] + "_cleared");
+        }
+        PlayerPrefs.DeleteKey("ec_bf_BossArena_cleared");
+        PlayerPrefs.DeleteKey("ec_bf_BossArena_Final_cleared");
         PlayerPrefs.DeleteKey(PendingKey);
+        PlayerPrefs.Save();
+    }
+
+    /// <summary>暂停菜单「重新开始本关」：清掉本场景的清房记录、领奖记录、待领记录与 Boss 通关记录。</summary>
+    public static void ResetSceneProgress(string scene)
+    {
+        if (string.IsNullOrEmpty(scene)) return;
+        for (int r = 0; r < 8; r++)
+        {
+            PlayerPrefs.DeleteKey(ClaimKey(scene, r));
+            PlayerPrefs.DeleteKey(ClearKey(scene, r));
+        }
+        string pend = PlayerPrefs.GetString(PendingKey, "");
+        if (pend.StartsWith(scene + "|")) PlayerPrefs.DeleteKey(PendingKey);
+        PlayerPrefs.DeleteKey("ec_bf_" + scene + "_cleared");
         PlayerPrefs.Save();
     }
 

@@ -87,6 +87,7 @@ public class PauseMenu : MonoBehaviour
 
     public void Restart()
     {
+        WaveDirector.ResetSceneProgress(levelScene);
         TimeScaleHub.ResetAll();
         SceneManager.LoadScene(levelScene);
     }

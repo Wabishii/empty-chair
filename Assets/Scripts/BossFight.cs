@@ -70,10 +70,18 @@ public class BossFight : MonoBehaviour
         return false;
     }
 
+    static string BossClearedKey(string scene) { return "ec_bf_" + scene + "_cleared"; }
+
     void Start()
     {
         Time.timeScale = 1f;
-        GameState.SaveProgress(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name, -1);
+        string bfs = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+        GameState.SaveProgress(bfs, -1);
+        if (PlayerPrefs.GetInt(BossClearedKey(bfs), 0) == 1)
+        {
+            RestoreCleared(bfs);
+            return;
+        }
         if (endGroup != null) { endGroup.alpha = 0f; endGroup.blocksRaycasts = false; }
         if (barGroup != null) { barGroup.alpha = 0f; barGroup.blocksRaycasts = false; }
         if (leftDoor != null) leftDoor.enabled = false;
@@ -87,6 +95,23 @@ public class BossFight : MonoBehaviour
 
         // 开场前锁住 Boss：不追击、不受伤、无接触伤害（正式开战才解锁）
         LockBoss(true);
+    }
+
+    // 继续演出：这关 Boss 已击败且已选过奖励 → 恢复战后状态（Boss 不再出现、掉落物重新生成），不重打也不重发奖励
+    void RestoreCleared(string bfs)
+    {
+        started = true;
+        cleared = true;
+        if (endGroup != null) { endGroup.alpha = 0f; endGroup.blocksRaycasts = false; }
+        if (barGroup != null) { barGroup.alpha = 0f; barGroup.blocksRaycasts = false; }
+        if (leftDoor != null) leftDoor.enabled = false;
+        if (rightDoor != null) rightDoor.enabled = false;
+        if (bossName != null) bossName.text = duelist != null ? "首 席" : "纸侯爵";
+        if (boss != null) { boss.fightLocked = true; boss.enabled = false; boss.gameObject.SetActive(false); }
+        if (duelist != null) { duelist.fightLocked = true; duelist.enabled = false; duelist.gameObject.SetActive(false); }
+        ApplyCameraBounds();
+        SpawnFinalDrop();
+        Debug.Log($"[Boss] 继续演出：{bfs} 已通关过 Boss，直接恢复战后状态（掉落物重新出现，不重发奖励）");
     }
 
     /// <summary>开场前 / 结束后锁住或解锁 Boss 的 AI、受伤与接触伤害。</summary>
@@ -176,7 +201,13 @@ public class BossFight : MonoBehaviour
         if (rightDoor != null) rightDoor.enabled = false;
         if (barGroup != null) StartCoroutine(FadeBarOut());
         // 最终 Boss：三选一 → 生成掉落（缺琴头的小提琴）→ 走到场地右端进入结局 A
-        RewardUI.Show("残  响 · 选择一项", () => StartCoroutine(AfterBossReward()));
+        RewardUI.Show("残  响 · 选择一项", () =>
+        {
+            // 选完奖励才记为已通关：退出后继续不再重打 Boss、不再重发奖励
+            PlayerPrefs.SetInt(BossClearedKey(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name), 1);
+            PlayerPrefs.Save();
+            StartCoroutine(AfterBossReward());
+        });
         PlayerPrefs.SetInt("ec_boss_cleared", 1);
         PlayerPrefs.Save();
         Debug.Log("[Boss] 已击败");
