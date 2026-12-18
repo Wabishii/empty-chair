@@ -166,18 +166,38 @@ namespace EmptyChair.EditorTools
             AddGround("Ground", -20f, 20f);
             AddBgm("Assets/Audio/bgm_menu.wav");
 
-            // 封面舞台背景（和主菜单同一张）
-            var sp = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Act1/Backdrop/bg_act1_mirrorstage.png");
-            if (sp != null)
+            // 结局 B 专用背景（空舞台 + 小红幕 + 一把小木椅）；没有就用封面图兜底
             {
-                var bg = new GameObject("BG_Stage");
-                var sr = bg.AddComponent<SpriteRenderer>();
-                sr.sprite = sp;
-                sr.sortingOrder = 0;
-                float w = sp.bounds.size.x;
-                float k = 19.2f / Mathf.Max(0.01f, w);
-                bg.transform.localScale = new Vector3(k, k, 1f);
-                bg.transform.position = new Vector3(0f, 5.4f, 0f);
+                var sp = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Ending/ending_b_stage.png");
+                bool usingNew = sp != null;
+                if (!usingNew)
+                    sp = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Act1/Backdrop/bg_act1_mirrorstage.png");
+                if (sp != null)
+                {
+                    var bg = new GameObject("BG_Stage");
+                    var sr = bg.AddComponent<SpriteRenderer>();
+                    sr.sprite = sp;
+                    sr.sortingOrder = 0;
+                    float k;
+                    float cy;
+                    if (usingNew)
+                    {
+                        // 新图：幕布/地板分界线在图像距顶 1118/1440（距底 0.2236）
+                        // 让这条线落在 GROUND_Y：背景高取 12 世界单位（宽 21.33，左右裁掉一点）
+                        const float bgH = 12.0f;
+                        const float fracFromBottom = (1440f - 1118f) / 1440f;
+                        k = bgH / Mathf.Max(0.01f, sp.bounds.size.y);
+                        float bottom = GROUND_Y - bgH * fracFromBottom;
+                        cy = bottom + bgH * 0.5f;
+                    }
+                    else
+                    {
+                        k = 19.2f / Mathf.Max(0.01f, sp.bounds.size.x);
+                        cy = 5.4f;
+                    }
+                    bg.transform.localScale = new Vector3(k, k, 1f);
+                    bg.transform.position = new Vector3(0f, cy, 0f);
+                }
             }
 
             // 玩家
@@ -185,7 +205,7 @@ namespace EmptyChair.EditorTools
 
             // 椅子（在封面图正中，交互点放这里）
             var chair = new GameObject("Chair_Spot");
-            chair.transform.position = new Vector3(0f, GROUND_Y + 0.8f, 0f);
+            chair.transform.position = new Vector3(0f, GROUND_Y + 0.3f, 0f);
             var ci = chair.AddComponent<EndingChairInteract>();
             ci.player = player.transform;
             ci.menuScene = "MainMenu";
