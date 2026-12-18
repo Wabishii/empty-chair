@@ -3,7 +3,7 @@ using UnityEngine;
 /// <summary>
 /// 纸人观众（远程杂兵）
 /// 行为：站桩 → 抬手预警 → 扔节目单 → 收手冷却；贴脸会鼓掌击退。
-/// 性格：只朝一个方向看（不看后台），被绕背不回头、也不会反击。
+/// 会转向玩家（原先固定朝一个方向、被绕背不回头）。
 /// 挂载：根节点放 BoxCollider2D(isTrigger) + Rigidbody2D(Kinematic)；
 ///      SpriteRenderer 放子物体 Visual 上（脚本会自动找）。
 /// </summary>
@@ -151,6 +151,17 @@ public class PaperAudience : MonoBehaviour
 
         // 玩家可能是运行时才实例化/激活的，所以每帧补一次查找
         if (player == null) player = FindPlayer();
+
+        // 转向玩家（原来固定朝一个方向，被绕背就不理人）
+        if (player != null)
+        {
+            float fx = player.position.x - transform.position.x;
+            if (Mathf.Abs(fx) > 0.05f)
+            {
+                int want = fx > 0f ? 1 : -1;
+                if (want != facing) { facing = want; ApplyFacing(); }
+            }
+        }
 
         t += Time.deltaTime;
         cd -= Time.deltaTime;
