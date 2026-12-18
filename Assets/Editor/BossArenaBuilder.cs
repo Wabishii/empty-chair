@@ -773,7 +773,7 @@ namespace EmptyChair.EditorTools
             ctrl.restartButton = btnRestart;
             ctrl.menuButton = btnMenu;
             ctrl.mainMenuScene = "MainMenu";
-            ctrl.levelScene = "BossArena";
+            ctrl.levelScene = _final ? "BossArena_Final" : "BossArena";
         }
 
         static void BuildSfx()

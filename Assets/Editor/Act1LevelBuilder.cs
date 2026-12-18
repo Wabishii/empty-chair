@@ -531,6 +531,7 @@ namespace EmptyChair.EditorTools
             pauseCtrl.resumeButton = btnResume;
             pauseCtrl.restartButton = btnRestart;
             pauseCtrl.menuButton = btnMenu;
+            pauseCtrl.levelScene = "Act1_Level";
 
             // ---------- 开场章节卡 ----------
             var ctCanvasGo = new GameObject("ChapterCanvas");
