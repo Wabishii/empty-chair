@@ -88,6 +88,7 @@ namespace EmptyChair.EditorTools
                 float cx = i * RoomW + RoomW * 0.5f;
                 bgCenterY = BuildBackdrop(roots, cx, RoomBackdrops[bi], RoomFloorFrac[bi],
                                           System.IO.Path.GetFileNameWithoutExtension(RoomBackdrops[bi]), RoomW);
+                if (i == 0) AddCurtainForeground(roots, cx, bgCenterY);   // 第 0 间右侧的红幕布：前景层
             }
             Debug.Log($"[Level] 房间 {roomCount} 个（每个 {RoomW} 单位宽）");
 
@@ -957,6 +958,26 @@ namespace EmptyChair.EditorTools
             go.transform.position = new Vector3(centerX, centerY, 0f);
             go.AddComponent<BackdropAlign>();     // 可在 Inspector 拖 yOffset 微调，不重建就不会丢
             return centerY;
+        }
+
+        // 前景幕布（第一幕第 0 间右侧大红幕）：画在玩家上面，角色走过去就藏在幕布后面
+        static void AddCurtainForeground(Transform parent, float centerX, float centerY)
+        {
+            var sp = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Act1/Backdrop/room1_corridor_fg.png");
+            if (sp == null) { Debug.LogWarning("[Level] 幕布前景缺失"); return; }
+            const float SrcW = 3024f, SrcH = 1296f, W = 25.2f, H = 10.8f;
+            const float X0 = 2050f, X1 = 2920f, Y0 = 0f, Y1 = 1160f;   // 源图像素（Y 从顶）
+            var go = new GameObject("CurtainForeground");
+            go.transform.SetParent(parent, false);
+            float w = (X1 - X0) / SrcW * W;
+            float h = (Y1 - Y0) / SrcH * H;
+            go.transform.position = new Vector3(
+                centerX + (((X0 + X1) * 0.5f) / SrcW - 0.5f) * W,
+                centerY + (0.5f - ((Y0 + Y1) * 0.5f) / SrcH) * H, 0f);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sp;
+            sr.sortingOrder = 35;     // 玩家图像 24~29、武器/攻击 28 → 都在幕布后面
+            go.transform.localScale = new Vector3(w / (sp.rect.width / sp.pixelsPerUnit), h / (sp.rect.height / sp.pixelsPerUnit), 1f);
         }
 
         /// <summary>Cinemachine 接入：Brain + VirtualCamera 跟随 CameraRig</summary>
