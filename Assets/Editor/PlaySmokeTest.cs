@@ -181,7 +181,12 @@ namespace EmptyChair.EditorTools
                 }
             }
             if (_ticks == 16 && _maTest != null)
+            {
                 Debug.Log($"[Smoke] 木偶朝向测试 结果 scale={_maTest.transform.localScale} pos={_maTest.transform.position.x:F1} playerX={(pc != null ? pc.transform.position.x.ToString("F1") : "无")}");
+                _maTest.TakeDamage(999, _maTest.transform.position);
+                var man = _maTest.GetComponent<MarionetteAnimator>();
+                Debug.Log("[Smoke] 木偶死亡测试 state=" + (man != null ? man.state.ToString() : "无anim"));
+            }
             if (_ticks == 12 && pc != null)
             {
                 var pu = pc.GetComponent<PlayerUpgrades>();

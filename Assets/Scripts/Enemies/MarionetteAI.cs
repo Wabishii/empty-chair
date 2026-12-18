@@ -8,6 +8,7 @@
 //    · 被打 → 闪红 + 击退 + 硬直
 //    · 血量归零 → 断线瘫倒 → 3 秒后消失
 // ============================================================
+using System.Collections;
 using UnityEngine;
 
 [RequireComponent(typeof(MarionetteAnimator))]
@@ -237,7 +238,33 @@ public class MarionetteAI : MonoBehaviour, IDamageable
         Sfx.PlayEDie();
         if (col != null) col.enabled = false;
         anim.Collapse();
-        Destroy(gameObject, 3.5f);
+        StartCoroutine(DeathRoutine());
+    }
+
+    // 死亡演出：断线瘫倒 0.55s → 六个肢体散架飞落 → 停一会儿淡出
+    IEnumerator DeathRoutine()
+    {
+        yield return new WaitForSeconds(anim != null ? anim.collapseTime : 0.55f);
+
+        float gy = transform.position.y;
+        var srs = GetComponentsInChildren<SpriteRenderer>(true);
+        foreach (var sr0 in srs)
+        {
+            if (sr0 == null || sr0.sprite == null || !sr0.enabled) continue;
+            var go = new GameObject("marionette_piece");
+            go.transform.position = sr0.transform.position;
+            go.transform.rotation = sr0.transform.rotation;
+            go.transform.localScale = sr0.transform.lossyScale;
+            var psr = go.AddComponent<SpriteRenderer>();
+            psr.sprite = sr0.sprite;
+            psr.color = sr0.color;
+            psr.sortingOrder = sr0.sortingOrder;
+            var piece = go.AddComponent<MarionetteDeathPiece>();
+            float dir = Random.value < 0.5f ? -1f : 1f;
+            piece.Init(gy, new Vector2(dir * Random.Range(0.6f, 2.6f), Random.Range(1.5f, 4.5f)), Random.Range(-420f, 420f));
+        }
+
+        Destroy(gameObject, 0.05f);
     }
 
     void SetTint(Color c)
