@@ -52,7 +52,9 @@ public static class GameState
     public static void ClearAll()
     {
         SkipIntro = false;
+        SkipChapter = false;
         Potions.Clear();
+        WaveDirector.ClearRewardState();
         loaded = true;
         items = new HashSet<string>();
         PlayerPrefs.DeleteKey(KeyItems);
@@ -78,6 +80,9 @@ public static class GameState
 
     /// <summary>继续演出 / 死亡重开：跳过第一幕开场苏醒动画与独白。</summary>
     public static bool SkipIntro;
+
+    /// <summary>继续演出 / 死亡重开：跳过开场章节卡（ChapterTitle 用过即清）。</summary>
+    public static bool SkipChapter;
 
     public static bool HasProgress => !string.IsNullOrEmpty(PlayerPrefs.GetString(KeyProgScene, ""));
 

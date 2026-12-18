@@ -61,6 +61,14 @@ public class BossFight : MonoBehaviour
     bool cleared;
     bool dropSpawned;
     bool goingEnding;
+    bool dropHintShown;
+
+    bool HasBossDrop()
+    {
+        if (GameState.HasItem(dropItemId)) return true;
+        if (!string.IsNullOrEmpty(synthItemId) && GameState.HasItem(synthItemId)) return true;
+        return false;
+    }
 
     void Start()
     {
@@ -76,6 +84,29 @@ public class BossFight : MonoBehaviour
         // Boss 碰撞体设为 Trigger：玩家可以穿过 Boss，不再像一堵墙
         if (boss != null)
             foreach (var c in boss.GetComponentsInChildren<Collider2D>(true)) c.isTrigger = true;
+
+        // 开场前锁住 Boss：不追击、不受伤、无接触伤害（正式开战才解锁）
+        LockBoss(true);
+    }
+
+    /// <summary>开场前 / 结束后锁住或解锁 Boss 的 AI、受伤与接触伤害。</summary>
+    void LockBoss(bool locked)
+    {
+        if (boss != null) LockOne(boss.gameObject, locked, () => boss.fightLocked = locked,
+                                  v => { boss.fightLocked = v; boss.enabled = !v; });
+        if (duelist != null) LockOne(duelist.gameObject, locked, () => duelist.fightLocked = locked,
+                                     v => { duelist.fightLocked = v; duelist.enabled = !v; });
+    }
+
+    void LockOne(GameObject go, bool locked, System.Action setFlag, System.Action<bool> apply)
+    {
+        if (go == null) return;
+        apply(locked);
+        foreach (var c in go.GetComponents<ContactDamage>())
+        {
+            if (locked) { c.Deactivate(); c.enabled = false; }
+            else { c.active = true; c.enabled = true; }
+        }
     }
 
     void Update()
@@ -100,6 +131,16 @@ public class BossFight : MonoBehaviour
         if (cleared && dropSpawned && !goingEnding && player != null
             && player.transform.position.x > arenaRight - 2.5f)
         {
+            // 必须先拾取掉落物（否则不该跳过；提示回去捡）
+            if (!HasBossDrop())
+            {
+                if (!dropHintShown)
+                {
+                    dropHintShown = true;
+                    SimpleLore.Show("", new[] { "先回头拾起刚才掉落的「" + dropItemName + "」吧。" }, 4.5f);
+                }
+                return;
+            }
             goingEnding = true;
             string target = isFinalBoss ? endingScene : nextScene;
             Debug.Log($"[Boss] 离开场地 → {target}（isFinalBoss={isFinalBoss}）");
@@ -110,6 +151,10 @@ public class BossFight : MonoBehaviour
     void StartFight()
     {
         started = true;
+        LockBoss(false);
+        // 13：开战后 Boss 始终能追到玩家（不再因为离屏/超警戒距离站桩被单向射击）
+        if (boss != null) boss.detectRange = Mathf.Max(boss.detectRange, 60f);
+        if (duelist != null) duelist.detectRange = Mathf.Max(duelist.detectRange, 60f);
         if (leftDoor != null) leftDoor.enabled = true;
         if (rightDoor != null) rightDoor.enabled = true;
         if (barGroup != null) barGroup.alpha = 1f;

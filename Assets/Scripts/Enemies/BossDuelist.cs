@@ -106,6 +106,7 @@ public class BossDuelist : MonoBehaviour, IDamageable, IHitFeedback
 
     [Header("调试")]
     public bool debugKeys = false;
+    public bool fightLocked;         // BossFight 开场前锁住：不行动、不受伤害
 
     int hp;
     int phase = 1;
@@ -751,7 +752,7 @@ public class BossDuelist : MonoBehaviour, IDamageable, IHitFeedback
 
     public void TakeDamage(int amount, Vector2 fromPosition)
     {
-        if (dead || phaseLock > 0f) return;
+        if (dead || phaseLock > 0f || fightLocked) return;
 
         if (state == State.Block)
         {

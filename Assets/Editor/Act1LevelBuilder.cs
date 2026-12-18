@@ -345,9 +345,9 @@ namespace EmptyChair.EditorTools
 
             // ---------- 操作说明牌（开场房） ----------
             var signGo = new GameObject("Sign_Controls");
-            signGo.transform.position = new Vector3(16.4f, GROUND_Y, 0f);
+            signGo.transform.position = new Vector3(14.2f, GROUND_Y, 0f);
             signGo.AddComponent<SignPrompt>();
-            Debug.Log("[Level] 操作说明牌已放置 x=16.4");
+            Debug.Log("[Level] 操作说明牌已放置 x=14.2");
 
             // ---------- 剧情 NPC：剧场看守 ----------
             var npcSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Characters/NPC/npc_keeper.png");
@@ -382,6 +382,7 @@ namespace EmptyChair.EditorTools
                     "后面那架老摄影机倒是给过我一些希望，只要按下开关，整个夜晚就能重新开始。",
                     "可是每一次翻到第七页，她的名字都还在倒数第二行。"
                 };
+                nd.afterRequiresItem = "roster";    // 没有名册就只显示普通对白
 
                 Debug.Log("[Level] 剧情 NPC 已放置 x=30.5");
             }
@@ -809,7 +810,7 @@ namespace EmptyChair.EditorTools
             he.player = player.transform;
             he.pc = player.GetComponent<PlayerController>();
             he.areaTr = at;
-            he.targetArea = 5;
+            he.targetArea = 4;        // 隐藏区出口回下一间（不跳过房间 4）
             he.standY = GROUND_Y;
 
 // ---------- BGM ----------
@@ -856,6 +857,9 @@ namespace EmptyChair.EditorTools
             var ai = go.AddComponent<PaperAudience>();
             ai.facing = facing;
             ai.debugKeys = false;
+            ai.debugLog = false;
+            ai.noteSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Characters/PaperAudience/paper_note.png");
+            if (ai.noteSprite == null) Debug.LogWarning("[Level] paper_note.png 缺失");
         }
 
         static void BuildDuelist(Transform parent, float x, float y)

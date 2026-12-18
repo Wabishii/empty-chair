@@ -12,7 +12,7 @@ public class HiddenExit : MonoBehaviour
     public AreaTransition areaTr;
 
     [Header("回到哪里")]
-    public int targetArea = 5;        // 第 6 屏（索引从 0 开始）
+    public int targetArea = 4;        // 下一间（不跳过房间 4）
     public float enterOffset = 1.4f;  // 距离该屏左边缘多远
     public float standY = 2.7f;
 

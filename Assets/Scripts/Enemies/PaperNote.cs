@@ -40,7 +40,7 @@ public class PaperNote : MonoBehaviour
             go.transform.localScale = new Vector3(0.55f, 0.4f, 1f) * sizeMul;
         }
         srr.color = Color.white;
-        srr.sortingOrder = 12;
+        srr.sortingOrder = 36;    // 高于前景幕布(35)，弹幕不再被遮挡（16）
 
         var note = go.AddComponent<PaperNote>();
         note.vel = velocity;

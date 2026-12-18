@@ -362,6 +362,7 @@ namespace EmptyChair.EditorTools
                     "后面那架老摄影机倒是给过我一些希望，只要按下开关，整个夜晚就能重新开始。",
                     "可是每一次翻到第七页，她的名字都还在倒数第二行。"
                 };
+                nd.afterRequiresItem = "roster";    // 没有名册就只显示普通对白
 
                 Debug.Log("[Level] 剧情 NPC 已放置 x=30.5");
             }
@@ -830,6 +831,9 @@ namespace EmptyChair.EditorTools
             var ai = go.AddComponent<PaperAudience>();
             ai.facing = facing;
             ai.debugKeys = false;
+            ai.debugLog = false;
+            ai.noteSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Characters/PaperAudience/paper_note.png");
+            if (ai.noteSprite == null) Debug.LogWarning("[Level] paper_note.png 缺失");
             ai.hp = 8;      // 第二幕：纸人血量 5 → 8
         }
 

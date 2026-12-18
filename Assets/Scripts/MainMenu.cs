@@ -154,7 +154,23 @@ public class MainMenu : MonoBehaviour
                     || PlayerPrefs.GetInt("ec_boss_cleared", 0) == 1;
         if (continueButton != null) continueButton.gameObject.SetActive(hasSave);
         if (continueLabel != null)
-            continueLabel.text = hasSave ? $"继续（已拾取 {GameState.ItemCount} 件）" : "继续";
+        {
+            string where = "";
+            string pgScene; int pgRoom;
+            if (GameState.GetProgress(out pgScene, out pgRoom))
+            {
+                if (pgScene == "Act1_Level" || pgScene == "Act2_Level")
+                {
+                    string act = pgScene == "Act1_Level" ? "第一幕" : "第二幕";
+                    where = pgRoom >= 0 ? act + " · 第 " + (pgRoom + 1) + " 间" : act;
+                }
+                else if (pgScene == "BossArena") where = "提线纸偶";
+                else if (pgScene == "BossArena_Final") where = "首席";
+                else if (pgScene == "EndingA") where = "终幕";
+                else if (pgScene == "EndingB") where = "终幕";
+            }
+            continueLabel.text = hasSave ? (where != "" ? "继续（" + where + "）" : "继续演出") : "继续";
+        }
         if (hintText != null)
             hintText.text = hasSave
                 ? "回车 开始新的演出      退出键 继续上次演出      H 操作说明"
@@ -166,6 +182,7 @@ public class MainMenu : MonoBehaviour
         if (busy) return;
         GameState.ClearAll();
         GameState.SkipIntro = false;
+        GameState.SkipChapter = false;
         GameState.PendingRoom = -1;
         levelScene = "Act1_Level";
         StartCoroutine(EnterLevel());
@@ -176,6 +193,7 @@ public class MainMenu : MonoBehaviour
         if (busy) return;
         // 读取存档：回到上次所在的场景与房间
         GameState.SkipIntro = true;
+        GameState.SkipChapter = true;
         string scene; int room;
         if (GameState.GetProgress(out scene, out room))
         {

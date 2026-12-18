@@ -75,7 +75,7 @@ public class PaperAudience : MonoBehaviour, IHitFeedback
 
     [Header("调试")]
     public bool debugKeys = false;      // 只在编辑器里手动打开（J/K）
-    public bool debugLog = true;        // 找到玩家时打一条日志
+    public bool debugLog = false;       // 默认安静（发行版）
 
     // ---- 运行时 ----
     State state = State.Idle;
@@ -248,7 +248,7 @@ public class PaperAudience : MonoBehaviour, IHitFeedback
         float spd = (dir * Mathf.Sign(dx) > 0f) ? moveSpeed : retreatSpeed;
 
         if (debugLog && Time.frameCount % 120 == 0)
-            Debug.Log("[PaperAudience] 移动中 dist=" + dist.ToString("F1") + " dir=" + dir + " spd=" + spd.ToString("F1"));
+            if (debugLog && Time.frameCount % 180 == 0) Debug.Log("[PaperAudience] 移动中 dist=" + dist.ToString("F1") + " dir=" + dir + " spd=" + spd.ToString("F1"));
 
         transform.position += Vector3.right * dir * spd * Time.deltaTime;
 

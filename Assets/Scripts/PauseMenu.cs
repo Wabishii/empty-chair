@@ -30,7 +30,7 @@ public class PauseMenu : MonoBehaviour
         if (SettingsPanel.IsOpen) return;      // 设置面板打开时 Esc 归设置面板（先关设置，再按才继续）
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            if (!paused && (RewardUI.IsOpen || ChoiceUI.IsOpen)) return;   // 选择界面开着时不响应暂停
+            if (!paused && (RewardUI.IsOpen || ChoiceUI.IsOpen || ChapterTitle.IsPlaying)) return;   // 选择界面/章节卡时不响应暂停
             Toggle();
         }
     }

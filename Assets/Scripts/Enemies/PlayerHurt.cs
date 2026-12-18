@@ -118,6 +118,8 @@ public class PlayerHurt : MonoBehaviour, IDamageable
             // 困难：黑屏显示「又一遍……」，然后从头开始
             yield return ShowDeathText(1.4f);
             GameState.ClearAll();
+            GameState.SkipIntro = true;       // 困难死亡也跳过开场苏醒与章节卡
+            GameState.SkipChapter = true;
             SceneManager.LoadScene("Act1_Level");
             yield break;
         }
@@ -127,6 +129,7 @@ public class PlayerHurt : MonoBehaviour, IDamageable
         var atD = FindObjectOfType<AreaTransition>();
         GameState.PendingRoom = atD != null ? atD.CurrentArea : -1;
         GameState.SkipIntro = true;
+        GameState.SkipChapter = true;        // 复活不播章节卡（09）
         TimeScaleHub.ResetAll();
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         yield break;

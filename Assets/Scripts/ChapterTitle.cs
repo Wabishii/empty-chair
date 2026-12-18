@@ -20,14 +20,36 @@ public class ChapterTitle : MonoBehaviour
     public float fadeOut = 1.1f;
 
     public bool Done { get; private set; }
+    public static bool IsPlaying;          // 幕卡播放中：暂停菜单不可打开
+    bool modalPushed;
 
     void Start()
     {
+        // 继续演出 / 死亡重开：跳过章节卡
+        if (GameState.SkipChapter)
+        {
+            GameState.SkipChapter = false;
+            Done = true;
+            gameObject.SetActive(false);
+            return;
+        }
+        IsPlaying = true;
         StartCoroutine(Play());
+    }
+
+    void OnDisable()
+    {
+        IsPlaying = false;
+        if (modalPushed) { TimeScaleHub.PopModal(); modalPushed = false; }
     }
 
     IEnumerator Play()
     {
+        // 等其它 Start（如 PauseMenu 的 ResetAll）先跑完，再占用模态（冻结时间/输入）
+        yield return null;
+        TimeScaleHub.PushModal();
+        modalPushed = true;
+
         // 全黑 + 元素透明
         SetAlpha(black, 1f);
         SetAlpha(art, 0f);
@@ -85,7 +107,9 @@ public class ChapterTitle : MonoBehaviour
         }
 
         SetAlpha(black, 0f);
+        if (modalPushed) { TimeScaleHub.PopModal(); modalPushed = false; }
         Done = true;
+        IsPlaying = false;
         gameObject.SetActive(false);
     }
 

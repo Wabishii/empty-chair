@@ -12,6 +12,7 @@ public class SignPrompt : MonoBehaviour
 
     Transform player;
     GameObject hintCanvas;
+    GameObject boardRoot;
 
     static string K(GameAction a) { return KeyBinds.Name(KeyBinds.Get(a)); }
 
@@ -61,6 +62,7 @@ public class SignPrompt : MonoBehaviour
         var canvasGo = new GameObject("SignCanvas");
         canvasGo.transform.SetParent(transform, false);
         canvasGo.transform.localPosition = new Vector3(0f, 2.9f, 0f);
+        boardRoot = canvasGo;
         var canvas = canvasGo.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.WorldSpace;
         var crt = canvasGo.GetComponent<RectTransform>();
@@ -146,7 +148,14 @@ public class SignPrompt : MonoBehaviour
 
     void Update()
     {
-        if (TimeScaleHub.IsModal) return;
+        // 开场苏醒/独白期间先不显示牌子；暂停/模态界面时收起（避免文字透过菜单）
+        bool hide = TimeScaleHub.IsModal || IntroWake.Running;
+        if (boardRoot != null && boardRoot.activeSelf == hide) boardRoot.SetActive(!hide);
+        if (hide)
+        {
+            if (hintCanvas != null && hintCanvas.activeSelf) hintCanvas.SetActive(false);
+            return;
+        }
         if (player == null)
         {
             var p = GameObject.FindWithTag("Player");

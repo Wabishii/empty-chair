@@ -25,7 +25,7 @@ public class EndingCameraInteract : MonoBehaviour
         if (p != null) player = p.transform;
 
         hintCg = EndingFx.CreateHint(null);
-        hintText = EndingFx.HintText(hintCg, promptText);
+        hintText = EndingFx.HintText(hintCg, promptText.Replace("Y", KeyBinds.Name(KeyBinds.Get(GameAction.Interact))));
         hintCg.alpha = 0f;
     }
 

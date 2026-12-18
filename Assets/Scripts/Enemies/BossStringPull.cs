@@ -55,7 +55,7 @@ public class BossStringPull : MonoBehaviour
     void Update()
     {
         // 在 Update 缓存按键，FixedUpdate 只消费一次（避免短按落在两次物理更新之间被漏掉）
-        if (active && Input.GetKeyDown(KeyCode.Space)) jumpQueued = true;
+        if (active && !TimeScaleHub.IsModal && KeyBinds.Down(GameAction.Jump)) jumpQueued = true;
     }
 
     void OnDisable() { Stop(); }   // Boss 死了/被销毁也要把控制权还回去

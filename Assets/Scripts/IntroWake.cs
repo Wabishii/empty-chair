@@ -19,15 +19,20 @@ public class IntroWake : MonoBehaviour
     public float lieDelay = 0.45f;
     public float wakeDur = 1.6f;
 
+    /// <summary>开场苏醒/独白是否进行中（操作牌等世界提示等它结束再显示）</summary>
+    public static bool Running;
+
     void Start()
     {
         if (GameState.SkipIntro)
         {
             GameState.SkipIntro = false;
+            Running = false;
             if (sw != null) sw.introLying = false;
             enabled = false;
             return;
         }
+        Running = true;
 
         // 锁住操作
         if (pc != null) pc.enabled = false;
@@ -105,6 +110,9 @@ public class IntroWake : MonoBehaviour
         if (pc != null) pc.enabled = true;
         if (atk != null) atk.enabled = true;
         if (hurt != null) hurt.enabled = true;
+        Running = false;
         enabled = false;
     }
+
+    void OnDisable() { Running = false; }
 }

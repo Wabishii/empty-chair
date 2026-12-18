@@ -31,7 +31,7 @@ public class EndingChairInteract : MonoBehaviour
         if (p != null) player = p.transform;
 
         hintCg = EndingFx.CreateHint(null);
-        EndingFx.HintText(hintCg, promptText);
+        EndingFx.HintText(hintCg, promptText.Replace("Y", KeyBinds.Name(KeyBinds.Get(GameAction.Interact))));
         hintCg.alpha = 0f;
     }
 

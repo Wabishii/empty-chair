@@ -54,6 +54,7 @@ public class VisualSwitcher : MonoBehaviour
     public float landFps = 18f;
 
     PlayerController.State lastState = PlayerController.State.Idle;
+    public static bool verbose = false;   // 发行版安静：逐次状态日志默认关闭
 
     // ---------- 攻击动作（一次性播放）----------
     float attackT;
@@ -172,7 +173,7 @@ public class VisualSwitcher : MonoBehaviour
 
         if (st != lastState)
         {
-            Debug.Log($"[Visual] {lastState} -> {st}  idle={idle} walk={walk} runLike={runLike} jump={jump} fall={fall} land={land}"
+            if (verbose) Debug.Log($"[Visual] {lastState} -> {st}  idle={idle} walk={walk} runLike={runLike} jump={jump} fall={fall} land={land}"
                     + $"  (jumpAnim={(jumpAnim != null ? "有" : "空")})");
             lastState = st;
         }

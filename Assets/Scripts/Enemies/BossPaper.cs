@@ -139,6 +139,7 @@ public class BossPaper : MonoBehaviour, IDamageable, IHitFeedback
 
     [Header("调试")]
     public bool debugKeys = false;   // 只在编辑器里手动打开
+    public bool fightLocked;         // BossFight 开场前锁住：不行动、不受伤害
 
     int hp;
     BossPhaseFX fx;
@@ -648,7 +649,7 @@ public class BossPaper : MonoBehaviour, IDamageable, IHitFeedback
 
     public void TakeDamage(int amount, Vector2 fromPosition)
     {
-        if (dead || phaseLock > 0f) return;
+        if (dead || phaseLock > 0f || fightLocked) return;
         hp -= amount;
         flash = hitFlashTime;
         SetTint(new Color(1f, 0.5f, 0.5f));

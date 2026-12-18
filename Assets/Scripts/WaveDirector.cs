@@ -42,6 +42,7 @@ public class WaveDirector : MonoBehaviour
     int lastRoom = -1;
 
     Collider2D[] doorL, doorR;
+    bool pendingOffered;
 
     void Start()
     {
@@ -168,8 +169,9 @@ public class WaveDirector : MonoBehaviour
             bool hadWaves = rooms[lastRoom] != null && rooms[lastRoom].waves != null && rooms[lastRoom].waves.Length > 0;
             // 成长节奏：每 rewardEveryRooms 间房才给一次三选一（1 = 原来的每间房都给）
             if (hadWaves && (rewardEveryRooms <= 1 || (lastRoom + 1) % rewardEveryRooms == 0))
-                RewardUI.Show("残  响 · 选择一项", null);
+                OfferReward(lastRoom);
         }
+        TryReofferPending();
         if (curRoom >= 0) lastRoom = curRoom;
 
         for (int i = 0; i < rooms.Length; i++)
@@ -215,6 +217,64 @@ public class WaveDirector : MonoBehaviour
 
         UpdateDoors(curRoom);
     }
+
+    // ---------------- 奖励领取状态（跨重载/继续持久化：同一房间只能领一次，14） ----------------
+    const string PendingKey = "ec_rw_pending";
+    static string SceneKey() { return UnityEngine.SceneManagement.SceneManager.GetActiveScene().name; }
+    static string ClaimKey(string scene, int room) { return "ec_rw_" + scene + "_" + room; }
+    static bool IsRewardClaimed(string scene, int room) { return PlayerPrefs.GetInt(ClaimKey(scene, room), 0) == 1; }
+    static void MarkRewardClaimed(string scene, int room) { PlayerPrefs.SetInt(ClaimKey(scene, room), 1); PlayerPrefs.Save(); }
+
+    /// <summary>新游戏/清档时调用：清掉两幕所有房间的领奖记录与待领记录。</summary>
+    public static void ClearRewardState()
+    {
+        string[] scenes = { "Act1_Level", "Act2_Level" };
+        for (int s = 0; s < scenes.Length; s++)
+            for (int r = 0; r < 8; r++)
+                PlayerPrefs.DeleteKey(ClaimKey(scenes[s], r));
+        PlayerPrefs.DeleteKey(PendingKey);
+        PlayerPrefs.Save();
+    }
+
+    void OfferReward(int room)
+    {
+        string scene = SceneKey();
+        if (IsRewardClaimed(scene, room)) return;
+        PlayerPrefs.SetString(PendingKey, scene + "|" + room);
+        PlayerPrefs.Save();
+        int r = room;
+        RewardUI.Show("残  响 · 选择一项", () =>
+        {
+            MarkRewardClaimed(scene, r);
+            if (PlayerPrefs.GetString(PendingKey, "") == scene + "|" + r) PlayerPrefs.DeleteKey(PendingKey);
+            PlayerPrefs.Save();
+        });
+    }
+
+    /// <summary>上次弹了卡但没选就退出/重载 → 读档后重新弹出（选了才记已领）。</summary>
+    void TryReofferPending()
+    {
+        if (pendingOffered) return;
+        string pend = PlayerPrefs.GetString(PendingKey, "");
+        if (string.IsNullOrEmpty(pend)) return;
+        string[] parts = pend.Split('|');
+        if (parts.Length != 2) { PlayerPrefs.DeleteKey(PendingKey); return; }
+        if (parts[0] != SceneKey()) return;
+        int room;
+        if (!int.TryParse(parts[1], out room)) { PlayerPrefs.DeleteKey(PendingKey); return; }
+        if (IsRewardClaimed(parts[0], room)) { PlayerPrefs.DeleteKey(PendingKey); PlayerPrefs.Save(); return; }
+        if (TimeScaleHub.IsModal || RewardUI.IsOpen || ChoiceListOpen()) return;   // 等其他模态/选择界面
+        pendingOffered = true;
+        string scene = parts[0];
+        RewardUI.Show("残  响 · 选择一项", () =>
+        {
+            MarkRewardClaimed(scene, room);
+            if (PlayerPrefs.GetString(PendingKey, "") == scene + "|" + room) PlayerPrefs.DeleteKey(PendingKey);
+            PlayerPrefs.Save();
+        });
+    }
+
+    static bool ChoiceListOpen() { return ChoiceUI.IsOpen; }
 
     void SpawnHeal(int room)
     {

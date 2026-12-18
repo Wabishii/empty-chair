@@ -14,11 +14,16 @@ public class NpcDialogue : MonoBehaviour
     [Header("通关后（Boss 已击败）")]
     public string[] pagesAfter;
     public string clearedKey = "ec_boss_cleared";
+    [Tooltip("通关后对白还要求持有某道具（如第二幕要求已拿名册）")]
+    public string afterRequiresItem = "";
 
     int page;
+    bool completedPages;     // 正篇对白翻到最后一页（展示过）
+    bool completedAfter;     // 通关后对白翻到最后一页
+    Text hintText;
 
-    /// <summary>是否已经听过至少一页（结局 A 的摄影机交互会检查）</summary>
-    public bool HasBeenRead => page > 0;
+    /// <summary>是否已经听完对白（翻到最后一页并展示过；结局 A 的摄影机交互会检查）</summary>
+    public bool HasBeenRead => completedPages || completedAfter;
     Transform player;
     GameObject hintCanvas;
     bool wasInside;
@@ -45,20 +50,26 @@ public class NpcDialogue : MonoBehaviour
         var rt = tgo.AddComponent<RectTransform>();
         rt.anchorMin = new Vector2(0.5f, 0.12f); rt.anchorMax = new Vector2(0.5f, 0.12f);
         rt.sizeDelta = new Vector2(600f, 60f);
-        var t = tgo.AddComponent<Text>();
-        t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        t.fontSize = 28;
-        t.alignment = TextAnchor.MiddleCenter;
-        t.color = new Color(0.96f, 0.92f, 0.84f);
-        t.text = "按 Y 对话";
-        t.raycastTarget = false;
+        hintText = tgo.AddComponent<Text>();
+        hintText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        hintText.fontSize = 28;
+        hintText.alignment = TextAnchor.MiddleCenter;
+        hintText.color = new Color(0.96f, 0.92f, 0.84f);
+        hintText.text = "按 " + KeyBinds.Name(KeyBinds.Get(GameAction.Interact)) + " 对话";
+        hintText.raycastTarget = false;
 
         hintCanvas.SetActive(false);
     }
 
     void Update()
     {
-        if (TimeScaleHub.IsModal) return;
+        if (TimeScaleHub.IsModal)
+        {
+            // 暂停/模态界面时收起提示，避免和暂停菜单叠在一起
+            if (hintCanvas != null && hintCanvas.activeSelf) hintCanvas.SetActive(false);
+            wasInside = false;
+            return;
+        }
         if (player == null)
         {
             var p = GameObject.FindWithTag("Player");
@@ -71,14 +82,23 @@ public class NpcDialogue : MonoBehaviour
                 + Mathf.Abs(player.position.y - transform.position.y) * 0.5f;
         bool inside = d < triggerRadius;
 
+        if (inside && hintText != null)
+            hintText.text = "按 " + KeyBinds.Name(KeyBinds.Get(GameAction.Interact)) + " 对话";
         if (hintCanvas != null && inside != wasInside) hintCanvas.SetActive(inside);
         wasInside = inside;
 
         if (inside && KeyBinds.Down(GameAction.Interact))
         {
             bool cleared = PlayerPrefs.GetInt(clearedKey, 0) == 1;
-            var usePages = (cleared && pagesAfter != null && pagesAfter.Length > 0) ? pagesAfter : pages;
-            string text = usePages[Mathf.Min(page, usePages.Length - 1)];
+            if (!string.IsNullOrEmpty(afterRequiresItem) && !GameState.HasItem(afterRequiresItem)) cleared = false;
+            bool useAfter = cleared && pagesAfter != null && pagesAfter.Length > 0;
+            var usePages = useAfter ? pagesAfter : pages;
+            int idx = Mathf.Min(page, usePages.Length - 1);
+            string text = usePages[idx];
+            if (idx >= usePages.Length - 1)
+            {
+                if (useAfter) completedAfter = true; else completedPages = true;   // 真正翻到末页才算听完
+            }
             if (LorePopup.Instance != null)
                 LorePopup.Instance.Show(title, new[] { text });
             else

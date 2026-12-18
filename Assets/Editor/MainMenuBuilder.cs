@@ -92,7 +92,7 @@ namespace EmptyChair.EditorTools
             subTxt.font = font; subTxt.fontSize = 30;
             subTxt.alignment = TextAnchor.MiddleCenter;
             subTxt.color = new Color(0.85f, 0.74f, 0.58f, 0.95f);
-            subTxt.text = "A C T   I   ·   T H E   C H A N G I N G   S C E N E S";
+            subTxt.text = "A C T   I   ·   O V E R T U R E";
             subTxt.raycastTarget = false;
             AddShadow(subGo, new Color(0f, 0f, 0f, 0.8f), new Vector2(2f, -2f));
 
