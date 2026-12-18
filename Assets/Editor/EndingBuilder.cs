@@ -189,7 +189,6 @@ namespace EmptyChair.EditorTools
             var ci = chair.AddComponent<EndingChairInteract>();
             ci.player = player.transform;
             ci.menuScene = "MainMenu";
-            ci.endingClip = AssetDatabase.LoadAssetAtPath<VideoClip>("Assets/Art/Ending/ending_sit.mp4");
 
             SaveAdd(EndingB);
             Debug.Log("[Ending] EndingB 已生成：" + EndingB);

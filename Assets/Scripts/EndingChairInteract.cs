@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.Video;
 
-/// <summary>结局 B：椅子 —— 靠近按 Y「坐下」→ 播放结局动画 → 黑屏「剧终」→ 回主菜单。</summary>
+/// <summary>结局 B：椅子 —— 靠近按 Y「坐下」→ 黑屏显示剧情文本 → 「终幕 散场以后」→ 回主菜单。</summary>
 public class EndingChairInteract : MonoBehaviour
 {
     public Transform player;
@@ -13,7 +13,14 @@ public class EndingChairInteract : MonoBehaviour
     public string menuScene = "MainMenu";
     public string endText = "终幕　散场以后";
     public string endSub = "After the Final Curtain";
-    public VideoClip endingClip;          // 结局动画（没有就退回黑屏占位）
+
+    [Header("坐下后黑屏显示的剧情文本")]
+    [TextArea]
+    public string[] storyLines = new[]
+    {
+        "她打碎了摄影机，这日复一日的剧演得到了终结。",
+        "可逝去的人不会复活，他们的灵魂是否能真正得到安息呢？",
+    };
 
     bool busy;
     CanvasGroup hintCg;
@@ -48,18 +55,24 @@ public class EndingChairInteract : MonoBehaviour
 
     IEnumerator PlayEnding()
     {
-        if (endingClip != null)
+        // 黑屏
+        var black = EndingFx.CreateBlackOverlay();
+        yield return EndingFx.Fade(black, 0f, 1f, 1.2f);
+        yield return new WaitForSecondsRealtime(0.6f);
+
+        // 剧情文本
+        if (storyLines != null && storyLines.Length > 0)
         {
-            yield return PlayVideo();
-        }
-        else
-        {
-            // 占位：黑屏等待
-            var black = EndingFx.CreateBlackOverlay();
-            yield return EndingFx.Fade(black, 0f, 1f, 1.2f);
-            yield return new WaitForSecondsRealtime(2.2f);
+            CanvasGroup storyCg;
+            var st = EndingFx.CreateCenterText(string.Join("\n", storyLines), 40, 1101, out storyCg);
+            st.rectTransform.sizeDelta = new Vector2(1560f, 420f);
+            yield return EndingFx.Fade(storyCg, 0f, 1f, 1.0f);
+            yield return new WaitForSecondsRealtime(4.2f);
+            yield return EndingFx.Fade(storyCg, 1f, 0f, 0.9f);
+            yield return new WaitForSecondsRealtime(0.4f);
         }
 
+        // 终幕标题
         CanvasGroup txtCg;
         var t = EndingFx.CreateCenterText(endText, 64, 1101, out txtCg);
         t.rectTransform.anchoredPosition = new Vector2(0f, 24f);
@@ -77,47 +90,5 @@ public class EndingChairInteract : MonoBehaviour
         GameState.ClearAll();          // 剧终：本轮结束
         Time.timeScale = 1f;
         SceneManager.LoadScene(menuScene);
-    }
-
-    IEnumerator PlayVideo()
-    {
-        var canvasGo = new GameObject("EndingVideoCanvas");
-        var canvas = canvasGo.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 1050;
-        var scaler = canvasGo.AddComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920f, 1080f);
-
-        var rawGo = new GameObject("Video");
-        rawGo.transform.SetParent(canvasGo.transform, false);
-        var rt = rawGo.AddComponent<RectTransform>();
-        rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
-        rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
-        var raw = rawGo.AddComponent<RawImage>();
-        raw.raycastTarget = false;
-
-        var tex = new RenderTexture(1920, 1080, 0);
-        var vp = gameObject.AddComponent<VideoPlayer>();
-        vp.playOnAwake = false;
-        vp.source = VideoSource.VideoClip;
-        vp.clip = endingClip;
-        vp.renderMode = VideoRenderMode.RenderTexture;
-        vp.targetTexture = tex;
-        vp.isLooping = false;
-        vp.audioOutputMode = VideoAudioOutputMode.None;
-        vp.skipOnDrop = true;
-
-        vp.Prepare();
-        while (!vp.isPrepared) yield return null;
-        raw.texture = tex;
-
-        vp.Play();
-        while (vp.isPlaying) yield return null;
-
-        yield return new WaitForSecondsRealtime(0.2f);
-        Destroy(canvasGo);
-        Destroy(vp);
-        Destroy(tex);
     }
 }
