@@ -83,6 +83,10 @@ public class MarionetteAI : MonoBehaviour, IDamageable
         float dy = Mathf.Abs(player.position.y - transform.position.y);
         float dist = Mathf.Abs(dx);
 
+        // 朝向：硬直 / 出招 / 看不见的时候也要面向玩家
+        // （以前这三处会提前 return，玩家绕到另一边继续打时它就一直保持旧朝向）
+        if (dist > 0.05f && dist <= detectRange && dx * facing < 0f) Face(-facing);
+
         // 待判定的攻击到点了
         if (hitAt > 0f && Time.time >= hitAt)
         {
@@ -99,9 +103,6 @@ public class MarionetteAI : MonoBehaviour, IDamageable
         bool inSight = dist <= detectRange && dy <= sameHeight;
 
         if (!inSight) { anim.walkSpeed01 = 0f; return; }
-
-        // 面向玩家（木偶会转身，和纸人不同）
-        if (dx * facing < 0f) Face(-facing);
 
         if (dist > attackRange)
         {
