@@ -793,6 +793,16 @@ public class BossDuelist : MonoBehaviour, IDamageable
         Debug.Log($"[BossDuelist] 进入第 {p} 阶段（HP {hp}）");
     }
 
+    /// <summary>开发者模式（F2 一刀秒）：无视阶段锁直接击败。</summary>
+    public void DevKill()
+    {
+        if (dead) return;
+        phaseLock = 0f;
+        phase = 2;
+        hp = 0;
+        Die();
+    }
+
     void Die()
     {
         dead = true;

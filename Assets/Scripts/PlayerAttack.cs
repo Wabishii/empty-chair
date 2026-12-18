@@ -87,11 +87,11 @@ public class PlayerAttack : MonoBehaviour
             {
                 // 兜底：没实现接口但挂着 PaperAudience 的也能打
                 var pa = h.GetComponentInParent<PaperAudience>();
-                if (pa != null) { pa.TakeDamage(meleeDamage, transform.position); count++; }
+                if (pa != null) { DevMode.Hit(pa, meleeDamage, transform.position); count++; }
                 continue;
             }
             if (d is PlayerHurt) continue;                        // 别打自己
-            d.TakeDamage(meleeDamage, transform.position);
+            DevMode.Hit(d, meleeDamage, transform.position);
             count++;
         }
         if (count > 0)

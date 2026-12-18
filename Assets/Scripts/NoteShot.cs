@@ -56,9 +56,18 @@ public class NoteShot : MonoBehaviour
             if (d != null && !(d is PlayerHurt))
             {
                 done = true;
-                var comp = d as Component;
-                int id = comp != null ? comp.GetInstanceID() : d.GetHashCode();
-                bool hurtNow = Deal(id, damage, n => d.TakeDamage(n, transform.position));
+                bool hurtNow;
+                if (DevMode.On)
+                {
+                    DevMode.Hit(d, Mathf.CeilToInt(damage), transform.position);
+                    hurtNow = true;
+                }
+                else
+                {
+                    var comp = d as Component;
+                    int id = comp != null ? comp.GetInstanceID() : d.GetHashCode();
+                    hurtNow = Deal(id, damage, n => d.TakeDamage(n, transform.position));
+                }
                 if (hurtNow && CameraShake.Instance != null) CameraShake.Instance.Shake(0.05f, 0.10f);
                 Destroy(gameObject);
                 return;
@@ -69,7 +78,16 @@ public class NoteShot : MonoBehaviour
             if (pa != null)
             {
                 done = true;
-                bool hurtNow = Deal(pa.GetInstanceID(), damage, n => pa.TakeDamage(n, transform.position));
+                bool hurtNow;
+                if (DevMode.On)
+                {
+                    DevMode.Hit(pa, Mathf.CeilToInt(damage), transform.position);
+                    hurtNow = true;
+                }
+                else
+                {
+                    hurtNow = Deal(pa.GetInstanceID(), damage, n => pa.TakeDamage(n, transform.position));
+                }
                 if (hurtNow && CameraShake.Instance != null) CameraShake.Instance.Shake(0.05f, 0.10f);
                 Destroy(gameObject);
                 return;
