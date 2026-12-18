@@ -241,9 +241,10 @@ public class WaveDirector : MonoBehaviour
         {
             k += Time.deltaTime;
             float s = Mathf.Lerp(0.25f, 1f, k / popInTime);
-            t.localScale = new Vector3(baseScale.x, baseScale.y * s, baseScale.z);
+            // x 用当前值：木偶转向会把 localScale.x 取负，不能在这里被 baseScale 覆盖回去
+            t.localScale = new Vector3(t.localScale.x, baseScale.y * s, baseScale.z);
             yield return null;
         }
-        if (t != null) t.localScale = baseScale;
+        if (t != null) t.localScale = new Vector3(t.localScale.x, baseScale.y, baseScale.z);
     }
 }

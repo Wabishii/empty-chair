@@ -23,6 +23,7 @@ namespace EmptyChair.EditorTools
         static Vector3 _firstPos;
         static bool _hooked;
         static int _contactHpBefore = -1;
+        static MarionetteAI _maTest;
         static int _dashHpBefore = -1;
         static float _dashStartX;
 
@@ -167,6 +168,20 @@ namespace EmptyChair.EditorTools
                 Debug.Log("[Smoke] 关闭设置面板 IsOpen=" + SettingsPanel.IsOpen);
             }
             if (_ticks == 11) Debug.Log("[Smoke] 设置面板关闭后 IsOpen=" + SettingsPanel.IsOpen);
+            if (_ticks == 13 && pc != null)
+            {
+                var mas = Object.FindObjectsOfType<MarionetteAI>(true);
+                if (mas.Length > 0)
+                {
+                    _maTest = mas[0];
+                    _maTest.gameObject.SetActive(true);
+                    var mp = _maTest.transform.position;
+                    pc.transform.position = new Vector3(mp.x - 3f, 2.7f, 0f);
+                    Debug.Log($"[Smoke] 木偶朝向测试 放置 {_maTest.name} x={mp.x:F1} scale={_maTest.transform.localScale}");
+                }
+            }
+            if (_ticks == 16 && _maTest != null)
+                Debug.Log($"[Smoke] 木偶朝向测试 结果 scale={_maTest.transform.localScale} pos={_maTest.transform.position.x:F1} playerX={(pc != null ? pc.transform.position.x.ToString("F1") : "无")}");
             if (_ticks == 12 && pc != null)
             {
                 var pu = pc.GetComponent<PlayerUpgrades>();
