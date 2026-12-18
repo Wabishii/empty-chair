@@ -32,6 +32,7 @@ public class WaveDirector : MonoBehaviour
     public float groundY = 2.70f;
     public Sprite healSprite;
     public bool lockDoors = true;
+    public Collider2D[] pitBlockers;      // 按房间索引：该房间没清完时堵住坑口（清完放行）
 
     bool[] started;
     int[] waveIdx;
@@ -127,6 +128,17 @@ public class WaveDirector : MonoBehaviour
             bool on = lockDoors && curRoom == i && started[i] && !done[i];
             if (doorL[i] != null) doorL[i].enabled = on;
             if (doorR[i] != null) doorR[i].enabled = on;
+        }
+
+        // 坑口：这个房间没打完怪之前堵住，清完才放行
+        if (pitBlockers != null)
+        {
+            for (int i = 0; i < pitBlockers.Length; i++)
+            {
+                if (pitBlockers[i] == null) continue;
+                bool cleared = i < done.Length && done[i];
+                pitBlockers[i].enabled = !cleared;
+            }
         }
     }
 

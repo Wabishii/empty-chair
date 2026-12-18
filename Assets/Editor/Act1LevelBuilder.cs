@@ -101,6 +101,13 @@ namespace EmptyChair.EditorTools
             MakeGround(groundRoot, PitEnd, levelW);
             Debug.Log($"[Level] 地面缺口 x {PitStart}~{PitEnd}（宽 {PitEnd - PitStart}）");
 
+            // 坑口封条：房间没打完怪之前先把缺口堵上（WaveDirector 每帧按 done[房间] 开关）
+            var pitBlockGo = new GameObject("PitBlocker");
+            pitBlockGo.transform.SetParent(groundRoot, false);
+            pitBlockGo.transform.position = new Vector3((PitStart + PitEnd) * 0.5f, GROUND_Y - 0.5f, 0f);
+            var pitBlockCol = pitBlockGo.AddComponent<BoxCollider2D>();
+            pitBlockCol.size = new Vector2(PitEnd - PitStart, 1f);
+
             // ---------- 钢丝平台（按手绘标注的位置，世界坐标）----------
             var proots = new GameObject("Platforms").transform;
             int n = 0;
@@ -331,6 +338,8 @@ namespace EmptyChair.EditorTools
                 Debug.Log($"[Level] 房间{r} 敌人 {bucket.Count} → {rw.waves.Length} 波");
             }
             wd.rooms = roomList.ToArray();
+            wd.pitBlockers = new Collider2D[roomTotal];
+            wd.pitBlockers[3] = pitBlockCol;      // 房间3（x 75.6~100.8）的塌陷口：清完这间才放行
             Debug.Log($"[Level] 波次：{roomTotal} 个房间共 {roomWaveCount} 波");
 
             // ---------- 操作说明牌（开场房） ----------
