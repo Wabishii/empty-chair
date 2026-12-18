@@ -243,6 +243,7 @@ MonoBehaviour:
   scrapSpeed: 6
   scrapSpread: 52
   paperBurstChance: 0.3
+  paperBurstWarn: 0.45
   ringBurst: 1
   ringCount: 8
   ringSpeed: 5.2

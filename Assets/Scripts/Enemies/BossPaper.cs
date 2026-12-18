@@ -97,6 +97,7 @@ public class BossPaper : MonoBehaviour, IDamageable, IHitFeedback
     public float scrapSpeed = 5.5f;
     public float scrapSpread = 52f;     // 扇面半角（46 → 52），纸屑间隙再大一点
     public float paperBurstChance = 0.3f;   // 二阶段每次挥臂触发纸屑喷射的概率（1.0 → 0.5 → 0.3）
+    public float paperBurstWarn = 0.45f;     // 纸屑喷射前摇预警时长（秒）：头顶先冒「!」再喷
 
     [Header("弹幕：环形散射（二阶段起）")]
     public bool ringBurst = true;
@@ -164,6 +165,8 @@ public class BossPaper : MonoBehaviour, IDamageable, IHitFeedback
     Atk atk = Atk.None;
     float atkTimer;
     bool dead;
+    bool paperWarnPending;
+    float paperWarnT;
     Vector3 baseScale = Vector3.one;
     float walkPhase;
     bool moving;
@@ -216,6 +219,17 @@ public class BossPaper : MonoBehaviour, IDamageable, IHitFeedback
 #endif
 
         if (flash > 0f) { flash -= Time.deltaTime; if (flash <= 0f) SetTint(Color.white); }
+
+        // 纸屑喷射预警倒计时：预警结束才真的喷
+        if (paperWarnPending)
+        {
+            paperWarnT -= Time.deltaTime;
+            if (paperWarnT <= 0f)
+            {
+                paperWarnPending = false;
+                if (!dead) PaperBurst();
+            }
+        }
 
         // 转阶段：定住 + 抖
         if (phaseLock > 0f)
@@ -284,7 +298,16 @@ public class BossPaper : MonoBehaviour, IDamageable, IHitFeedback
                     }
                     activeFrames = sf;
                     // 二阶段：先喷一圈纸屑；三阶段：灯爆闪
-                    if (phase == 2 && paperBurst && UnityEngine.Random.value < paperBurstChance) PaperBurst();
+                    if (phase == 2 && paperBurst && UnityEngine.Random.value < paperBurstChance)
+                    {
+                        if (paperBurstWarn > 0f)
+                        {
+                            paperWarnPending = true;
+                            paperWarnT = paperBurstWarn;
+                            BossAttackWarning.Spawn(transform.position + Vector3.up * 8.2f, paperBurstWarn);
+                        }
+                        else PaperBurst();
+                    }
                     if (useTether) StringsOn(sf.Length / Mathf.Max(1f, swingFps));
                     if (phase == 3)
                     {
@@ -670,6 +693,7 @@ public class BossPaper : MonoBehaviour, IDamageable, IHitFeedback
     void Die()
     {
         dead = true;
+        paperWarnPending = false;
         Sfx.PlayEDie();
         var contact = GetComponent<ContactDamage>();
         if (contact != null) contact.Deactivate();
