@@ -21,7 +21,8 @@ namespace EmptyChair.EditorTools
         const float ViewW = ViewH * 16f / 9f;        // 25.6
         const float HalfViewW = ViewW * 0.5f;        // 12.8
         // ---- 单张 21:9 模式（优先）：高 25.2 → 宽 58.8，无接缝 ----
-        const string FullPath = "Assets/Art/Boss/boss_arena_full.png";
+        // 中 Boss 场用旧图；最终 Boss 场(第二幕)用新图
+        static string FullPath => _final ? "Assets/Art/Boss/boss_arena2_full.png" : "Assets/Art/Boss/boss_arena_full.png";
         const float BgH = 25.2f;                     // 背景高度
         static float FullWCalc()
         {
@@ -192,13 +193,14 @@ namespace EmptyChair.EditorTools
             if (cable == null || rope == null) { Debug.LogWarning("[Boss] 钢丝素材缺失，跳过"); return; }
 
             // (中心 x, 顶面 y, 宽度)：5 条，中间最高、向两边递减；中间那条高于 Boss 头顶（Boss 顶 ≈ 10.7）
+            float wc = ArenaW * 0.5f;
             float[,] specs =
             {
-                { 12.3f,  5.8f, 4.0f },
-                { 20.3f,  8.8f, 4.0f },
-                { 28.35f, 11.6f, 4.4f },
-                { 36.3f,  8.8f, 4.0f },
-                { 44.3f,  5.8f, 4.0f },
+                { wc - 16.05f, 5.8f, 4.0f },
+                { wc - 8.0f,  8.8f, 4.0f },
+                { wc,        11.6f, 4.4f },
+                { wc + 8.0f,  8.8f, 4.0f },
+                { wc + 16.05f, 5.8f, 4.0f },
             };
 
             const float wireThick = 0.10f;
@@ -788,6 +790,17 @@ namespace EmptyChair.EditorTools
             s.step  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_step.wav");
             s.eshot = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_eshot.wav");
             s.edie  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_edie.wav");
+            s.clap       = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_clap.wav");
+            s.eswing     = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_eswing.wav");
+            s.epaper     = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_epaper.wav");
+            s.estomp     = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_estomp.wav");
+            s.ebolt      = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_ebolt.wav");
+            s.bossphase  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_bossphase.wav");
+            s.duelslash  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_duelslash.wav");
+            s.duellunge  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_duellunge.wav");
+            s.duelspin   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_duelspin.wav");
+            s.duelslam   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_duelslam.wav");
+            s.duelblock  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_duelblock.wav");
         }
 
         static void AddToBuildSettings()

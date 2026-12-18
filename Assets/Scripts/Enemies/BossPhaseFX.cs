@@ -101,6 +101,7 @@ public class BossPhaseFX : MonoBehaviour
 
     public void Play(int phase)
     {
+        Sfx.PlayBossPhase();
         if (running != null) StopCoroutine(running);
         running = StartCoroutine(Run(phase));
     }

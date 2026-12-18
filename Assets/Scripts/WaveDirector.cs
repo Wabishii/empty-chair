@@ -152,8 +152,10 @@ public class WaveDirector : MonoBehaviour
             && lastRoom < rewarded.Length && done[lastRoom] && !rewarded[lastRoom])
         {
             rewarded[lastRoom] = true;
+            // 没有怪的开场房（第一幕/第二幕第 0 间）不算战斗房间，不给奖励
+            bool hadWaves = rooms[lastRoom] != null && rooms[lastRoom].waves != null && rooms[lastRoom].waves.Length > 0;
             // 成长节奏：每 rewardEveryRooms 间房才给一次三选一（1 = 原来的每间房都给）
-            if (rewardEveryRooms <= 1 || (lastRoom + 1) % rewardEveryRooms == 0)
+            if (hadWaves && (rewardEveryRooms <= 1 || (lastRoom + 1) % rewardEveryRooms == 0))
                 RewardUI.Show("残  响 · 选择一项", null);
         }
         if (curRoom >= 0) lastRoom = curRoom;

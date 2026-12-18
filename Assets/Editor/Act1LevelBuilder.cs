@@ -333,6 +333,12 @@ namespace EmptyChair.EditorTools
             wd.rooms = roomList.ToArray();
             Debug.Log($"[Level] 波次：{roomTotal} 个房间共 {roomWaveCount} 波");
 
+            // ---------- 操作说明牌（开场房） ----------
+            var signGo = new GameObject("Sign_Controls");
+            signGo.transform.position = new Vector3(16.4f, GROUND_Y, 0f);
+            signGo.AddComponent<SignPrompt>();
+            Debug.Log("[Level] 操作说明牌已放置 x=16.4");
+
             // ---------- 剧情 NPC：剧场看守 ----------
             var npcSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Characters/NPC/npc_keeper.png");
             if (npcSprite != null)
@@ -581,13 +587,19 @@ namespace EmptyChair.EditorTools
 
             var ct = ctCanvasGo.AddComponent<ChapterTitle>();
             ct.art = ctArt; ct.black = ctBlack; ct.actText = actTxt; ct.nameText = nmTxt;
-            var om = player.AddComponent<OpeningMonologue>();
-            om.chapter = ct;
-            om.lines = new[] {
+            // 开场：章节卡播完后，主角躺地苏醒 → 站起 → 独白 → 解锁操作
+            var iw = player.AddComponent<IntroWake>();
+            iw.chapter = ct;
+            iw.sw = player.GetComponent<VisualSwitcher>();
+            iw.pc = player.GetComponent<PlayerController>();
+            iw.atk = player.GetComponent<PlayerAttack>();
+            iw.hurt = player.GetComponent<PlayerHurt>();
+            iw.lines = new[] {
                 "醒来时，我的手里攥着一截断弦，掌心已经留下了一道细长的红印。",
                 "我想不起自己是怎么来到这里的，却清楚地记得，出门时要跨过第三块木地板。",
                 "那块地板已经松动很久了，倘若不小心踩上去，连台上的乐师都会听见。"
             };
+            iw.hold = 5.5f;
 
             // ---------- 音效 ----------
             var sfxGo = new GameObject("Sfx");
@@ -602,6 +614,17 @@ namespace EmptyChair.EditorTools
             sfx.step   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_step.wav");
             sfx.eshot  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_eshot.wav");
             sfx.edie   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_edie.wav");
+            sfx.clap       = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_clap.wav");
+            sfx.eswing     = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_eswing.wav");
+            sfx.epaper     = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_epaper.wav");
+            sfx.estomp     = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_estomp.wav");
+            sfx.ebolt      = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_ebolt.wav");
+            sfx.bossphase  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_bossphase.wav");
+            sfx.duelslash  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_duelslash.wav");
+            sfx.duellunge  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_duellunge.wav");
+            sfx.duelspin   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_duelspin.wav");
+            sfx.duelslam   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_duelslam.wav");
+            sfx.duelblock  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_duelblock.wav");
             Debug.Log($"[Level] 音效已挂载");
 
             // ---------- 血量 UI ----------
@@ -1041,6 +1064,7 @@ namespace EmptyChair.EditorTools
             var attackVis = BuildFrameVisual(rig.transform, "Assets/Art/Characters/AttackFrames", "attack_", null, 24f, 28, false);
             var dashVis = BuildFrameVisual(rig.transform, "Assets/Art/Characters/DashFrames", "dash_", null, 24f, 29, false);
             var deathVis = BuildFrameVisual(rig.transform, "Assets/Art/Characters/DeathFrames", "death_", null, 12f, 25, false);
+            var wakeVis = BuildFrameVisual(rig.transform, "Assets/Art/Characters/WakeFrames", "wake_", null, 10f, 24, false);
 
             var pc = player.AddComponent<PlayerController>();
             pc.groundCheck = gc.transform;
@@ -1077,6 +1101,8 @@ namespace EmptyChair.EditorTools
             sw.dashAnim = dashVis != null ? dashVis.GetComponent<SpriteFrameAnimator>() : null;
             sw.deathAnim = deathVis != null ? deathVis.GetComponent<SpriteFrameAnimator>() : null;
             if (sw.deathAnim != null) { sw.deathAnim.loop = false; sw.deathAnim.gameObject.SetActive(false); }
+            sw.wakeAnim = wakeVis != null ? wakeVis.GetComponent<SpriteFrameAnimator>() : null;
+            if (sw.wakeAnim != null) { sw.wakeAnim.loop = false; sw.wakeAnim.fps = 10f; sw.wakeAnim.gameObject.SetActive(false); }
             if (sw.attackAnim != null) { sw.attackAnim.loop = false; sw.attackAnim.gameObject.SetActive(false); }
 
             return player;
@@ -1132,6 +1158,7 @@ namespace EmptyChair.EditorTools
                       : folder.Contains("Land") ? "LandVisual"
                       : folder.Contains("Attack") ? "AttackVisual"
                       : folder.Contains("Dash") ? "DashVisual"
+                      : folder.Contains("Wake") ? "WakeVisual"
                       : "WalkVisual";
             var go = new GameObject(nm);
             go.transform.SetParent(parent, false);

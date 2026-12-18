@@ -10,6 +10,7 @@ public class SpriteFrameAnimator : MonoBehaviour
     public Sprite[] frames;
     public float fps = 14f;
     public bool loop = true;
+    public bool paused;          // 暂停在当前帧（开场醒来的躺地姿势用）
 
     float t;
     int idx;
@@ -30,6 +31,7 @@ public class SpriteFrameAnimator : MonoBehaviour
 
     void Update()
     {
+        if (paused) return;
         if (frames == null || frames.Length < 2) return;
         float step = 1f / Mathf.Max(0.01f, fps);
         t += Time.deltaTime;

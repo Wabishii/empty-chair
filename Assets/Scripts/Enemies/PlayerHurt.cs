@@ -126,6 +126,7 @@ public class PlayerHurt : MonoBehaviour, IDamageable
         yield return ShowDeathText(0.7f);
         var atD = FindObjectOfType<AreaTransition>();
         GameState.PendingRoom = atD != null ? atD.CurrentArea : -1;
+        GameState.SkipIntro = true;
         TimeScaleHub.ResetAll();
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         yield break;

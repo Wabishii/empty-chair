@@ -8,7 +8,8 @@ public class Sfx : MonoBehaviour
 {
     public static Sfx I;
 
-    public enum Id { Whip, Hit, Hurt, Pickup, Jump, Land, Note, Step, EShot, EDie }
+    public enum Id { Whip, Hit, Hurt, Pickup, Jump, Land, Note, Step, EShot, EDie,
+                     Clap, ESwing, EPaper, EStomp, EBolt, BossPhase, DuelSlash, DuelLunge, DuelSpin, DuelSlam, DuelBlock }
 
     [Header("音源")]
     public AudioClip whip;
@@ -21,6 +22,17 @@ public class Sfx : MonoBehaviour
     public AudioClip step;
     public AudioClip eshot;
     public AudioClip edie;
+    public AudioClip clap;
+    public AudioClip eswing;
+    public AudioClip epaper;
+    public AudioClip estomp;
+    public AudioClip ebolt;
+    public AudioClip bossphase;
+    public AudioClip duelslash;
+    public AudioClip duellunge;
+    public AudioClip duelspin;
+    public AudioClip duelslam;
+    public AudioClip duelblock;
 
     AudioSource[] pool;
     int next;
@@ -55,6 +67,17 @@ public class Sfx : MonoBehaviour
             case Id.Step:   return step;
             case Id.EShot:  return eshot;
             case Id.EDie:   return edie;
+            case Id.Clap: return clap;
+            case Id.ESwing: return eswing;
+            case Id.EPaper: return epaper;
+            case Id.EStomp: return estomp;
+            case Id.EBolt: return ebolt;
+            case Id.BossPhase: return bossphase;
+            case Id.DuelSlash: return duelslash;
+            case Id.DuelLunge: return duellunge;
+            case Id.DuelSpin: return duelspin;
+            case Id.DuelSlam: return duelslam;
+            case Id.DuelBlock: return duelblock;
         }
         return null;
     }
@@ -85,4 +108,15 @@ public class Sfx : MonoBehaviour
     public static void PlayStep()   { if (I != null) I.Play(Id.Step, 0.35f, 0.12f); }
     public static void PlayEShot()  { if (I != null) I.Play(Id.EShot, 0.55f, 0.10f); }
     public static void PlayEDie()   { if (I != null) I.Play(Id.EDie, 0.6f, 0.08f); }
+    public static void PlayClap() { if (I != null) I.Play(Id.Clap, 0.6f); }
+    public static void PlayESwing() { if (I != null) I.Play(Id.ESwing, 0.55f, 0.08f); }
+    public static void PlayEPaper() { if (I != null) I.Play(Id.EPaper, 0.6f, 0.10f); }
+    public static void PlayEStomp() { if (I != null) I.Play(Id.EStomp, 0.8f, 0.05f); }
+    public static void PlayEBolt() { if (I != null) I.Play(Id.EBolt, 0.6f, 0.08f); }
+    public static void PlayBossPhase() { if (I != null) I.Play(Id.BossPhase, 0.9f, 0f); }
+    public static void PlayDuelSlash() { if (I != null) I.Play(Id.DuelSlash, 0.7f, 0.08f); }
+    public static void PlayDuelLunge() { if (I != null) I.Play(Id.DuelLunge, 0.6f, 0.08f); }
+    public static void PlayDuelSpin() { if (I != null) I.Play(Id.DuelSpin, 0.7f, 0.06f); }
+    public static void PlayDuelSlam() { if (I != null) I.Play(Id.DuelSlam, 0.85f, 0.05f); }
+    public static void PlayDuelBlock() { if (I != null) I.Play(Id.DuelBlock, 0.7f, 0.05f); }
 }

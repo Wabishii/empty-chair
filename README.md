@@ -1,9 +1,15 @@
-# EmptyTheater · 《空剧场》
+# 空剧场 · Empty Theater
 
 2026 绘蓝杯游戏开发赛（B 组）参赛工程。2D 横版动作。
 
-一位白裙少女在剧场后台一路向右，穿过六间后台房间，掉进舞台下方的隐藏空间，
-最后在「舞台下方」的巨型场地里对战纸偶 Boss。
+> 第一幕　序曲　Overture
+> 第二幕　幕间休息　Intermission
+> 终幕　散场以后　After the Final Curtain
+
+白裙少女塞西莉亚·霍洛韦在剧院后台醒来，手里攥着一截断弦。她一路向右——
+穿过后台、红幕、舞台，遇见那位剧场看守，捡到「琴头」与名册，
+与「提线纸偶」、乐池里的「首席」交手，最终回到摄影棚，
+面对那架能让夜晚重新开始的旧摄影机。
 
 ## 环境
 
@@ -11,7 +17,7 @@
 |---|---|
 | Unity | 2022.3.62f3c1 |
 | 渲染管线 | URP 14.0.12（2D Renderer） |
-| 关键包 | Cinemachine 2.9.7、Timeline 1.7.7、2D Feature Set 2.0.1 |
+| 关键包 | Cinemachine 2.9.7、Timeline 1.7.7 |
 
 ## 打开 / 运行
 
@@ -23,77 +29,92 @@
 
 **打包运行**
 
-Unity 菜单 → `Theater → 90. Build Windows Player`
-输出 `Build/Windows/EmptyTheater.exe`（约 272 MB）。
+Unity 菜单 → `Theater → 90. Build Windows Player`，输出 `Build/Windows/EmptyTheater.exe`（Windows x64）。
+命令行：
 
-## 场景
+```
+Unity.exe -projectPath <项目路径> -batchmode -quit ^
+  -executeMethod EmptyChair.EditorTools.BuildGame.BuildWindows
+```
+
+## 流程
 
 | 场景 | 内容 |
 |---|---|
-| `Assets/Scenes/MainMenu.unity` | 主菜单（封面图 `bg_act1_mirrorstage.png`） |
-| `Assets/Scenes/Act1_Level.unity` | 第一幕：6 个房间 + 隐藏区 |
-| `Assets/Scenes/BossArena.unity` | Boss 场地：56.7 × 25.2 单位，单张 21:9 背景 |
+| `MainMenu.unity` | 主菜单：开始新演出 / 继续演出 / 设置 / 操作说明（H）/ 难度（简单·困难） |
+| `Act1_Level.unity` | 第一幕：8 个房间。第 0 间是无怪开场房（章节卡 → 苏醒站起 → 独白 → 操作说明牌），往右才进入有怪房间 |
+| `BossArena.unity` | 中 Boss：提线纸偶（三阶段，纸偶会提线拽人） |
+| `Act2_Level.unity` | 第二幕：8 个房间（绞盘房 / 乐器库 / 化妆间 / 放映室 / 废弃观众厅 / 地下通道……无隐藏区） |
+| `BossArena_Final.unity` | 最终 Boss：首席（刀剑 Boss，两阶段，乐池·排练厅背景，5 条钢丝） |
+| `EndingA.unity` | 终幕·摄影棚：听看守说完后选择「按下」或「打碎」摄影机 |
+| `EndingB.unity` | 终幕·舞台：坐上椅子 → 结局视频 → 「终幕　散场以后」→ 主菜单 |
 
-游戏流程：主菜单 → 章节卡 → 6 个房间 → （可选）掉坑进隐藏区 → 关卡尽头 → Boss 场 → 打 Boss。
+流程：
+主菜单 → **第一幕**（开场房 → 7 间房 → 第一幕终点）→ **BossArena**（击败提线纸偶 → 拾取「已故人员身份信息」名册 → 走到场地右端）→ **第二幕** → 第二幕终点 → **BossArena_Final**（击败首席 → 拾取「缺琴头的小提琴」→ 与「琴头」合成「小提琴」→ 走到右端）→ **EndingA** →（按下：回主菜单 / 打碎：EndingB → 主菜单）
 
-## 操作
+## 操作（可在 设置 里改键，H 看完整说明）
 
-| 按键 | 作用 |
+| 动作 | 默认键 |
 |---|---|
-| A / D 或 ← / → | 移动 |
-| 空格 | 跳跃（空中可二段跳） |
-| Shift | 闪避 |
-| J | 近战「断弦鞭」（前方扇形，伤害 2） |
-| K | 远程「音符弹」（直线飞行，伤害 1） |
-| Esc | 暂停菜单（关卡 / Boss 场） |
-| F1 | 调试面板开关（默认隐藏，正式版不用） |
-| 回车 / 空格 | 主菜单开始新演出 |
-| Esc（主菜单） | 继续上次演出（有存档时） |
+| 移动 | A / D（或 ← / →） |
+| 跳跃 / 二段跳 | 空格 |
+| 冲刺（期间无敌） | 左 Shift |
+| 近战「断弦鞭」 | J |
+| 远程「音符弹」 | K |
+| 交互 / 对话 / 看牌子 | Y |
+| 下穿钢丝 | S / ↓ |
+| 暂停（继续 / 重新开始 / 返回主菜单 / 设置） | Esc |
+| 三选一奖励 | 1 / 2 / 3 |
+
+主菜单：回车 / 空格 开始新演出；Esc 继续（有存档时）；H 操作说明。
 
 ## 玩法要点
 
-- **血量**：左上角 5 盏铜脚灯，掉血熄灭；血空 → 黑屏 → 回本房间起点
-- **背刺**：绕到敌人背后攻击，伤害 ×1.5
-- **纸人观众**：扔节目单、近身拍手
-- **提线木偶**：近战冲刺型
-- **纸偶 Boss**：三阶段，阶段间无敌演出；二阶段会把玩家拽过去（可跳跃挣脱）；顶部血条
-- **隐藏区**：第 4 个房间的坑掉下去进入「舞台下方」，捡到「断裂的琴弦」并触发叙事文字，走到尽头出口回到主路径
-- **存档**：PlayerPrefs（`ec_items`）记录拾取过的物品
+- **血条**：左上角金边血条；受伤有闪烁无敌帧；冲刺期间无敌
+- **死亡**：简单模式 → 显示「从第一个小节再来一遍。」→ 重载当前场景、从当前房间起点重来（房间波次与怪物重置）；困难模式 → 清空存档从第一幕开始
+- **回血**：每清完一个房间掉一个爱心（恢复 1 点血，满血不消耗）
+- **锁门**：房间战斗期间两侧的门会锁住，清完才打开
+- **出场特效**：每波怪出现时脚下纸屑炸开 + 缩放弹出
+- **三选一强化**：清完房间进下一间时出现——重弓 / 强奏 / 延音 / 快板 / 安可（效果数值见卡片说明）
+- **钢丝平台**：单向平台，从下往上可穿，S / ↓ 下穿；第一幕 16 条、第二幕 22 条（每房间 2~3 条）、Boss 场 5 条
+- **第一幕隐藏区**：第 4 间房地板缺口掉下去 → 舞台下方 → 拿「琴头」→ 走尽头出口回主路径（第二幕没有隐藏区）
+- **Boss 场**：进场锁门、Boss 名卡 + 特写镜头、顶部血条；两端有常驻边界墙；钢丝 5 条（中间最高，高于 Boss 头顶）
+- **存档**（PlayerPrefs）：物品 `ec_items`、强化 `ec_upg_*`、进度（场景+房间）`ec_prog_scene` / `ec_prog_room`、Boss 通关 `ec_boss_cleared`、难度 `ec_hard`、音量 `vol_*`、键位 `key_*`
+  - 「继续演出」读取上次场景与房间；「开始新演出」清空存档；结局后清档
+- **开场**：章节卡演完后，主角躺地苏醒 → 站起 → 开场独白 → 解锁操作；继续 / 死亡重开跳过
+- 敌人：纸人观众（扔节目单）、纸蛾（三连发 / 单发弹幕）、提线木偶（冲刺型）；第二幕怪物血量更高
 
 ## 目录
 
 ```
 Assets/
-  Design/     关卡数据 act1_layout.json
+  Design/     关卡数据 act1_layout.json / act2_layout.json
   Editor/     编辑器工具（场景构建、导入设置、打包）
-  Scenes/     场景
+  Scenes/     7 个正式场景 + 旧场景
   Scripts/    玩法脚本
-  Art/        美术资源
-  Audio/      音效（代码合成）
+  Art/        Act1 / Act2 / Boss / Characters / Ending / Props / UI / Platforms
+  Audio/      BGM 与音效（wav）
+  Resources/Items/  持有物 HUD 图标
   Settings/   URP 配置
 ```
 
-## 关卡重建（数据驱动）
+## 重建场景（构建器）
 
-关卡由 JSON 驱动生成，不在场景里手拖。
-
-```
-修改 Assets/Design/act1_layout.json
-        ↓
-菜单：Theater → 13. Build Act1 Level
-        ↓
-重建 Assets/Scenes/Act1_Level.unity
-```
+场景均由编辑器脚本生成，不在场景里手拖（`.unity` 冲突时重建而不是合并）。
 
 | 菜单 | 作用 |
 |---|---|
-| Theater → 13. Build Act1 Level | 重建第一幕关卡场景 |
-| Theater → 14. Build Main Menu | 重建主菜单场景 |
-| Theater → 15. Build Boss Arena | 重建 Boss 场地场景 |
+| Theater → 5. Fix Sprite Import Settings | 统一贴图导入（PPU 等） |
+| Theater → 13. Build Act1 Level | 重建 `Act1_Level.unity` |
+| Theater → 14. Build Main Menu | 重建 `MainMenu.unity` |
+| Theater → 15. Build Boss Arena | 重建 `BossArena.unity` |
+| Theater → 16. Build Ending A (Studio) | 重建 `EndingA.unity` |
+| Theater → 17. Build Ending B (Chair) | 重建 `EndingB.unity` |
+| Theater → 18. Build Act2 Level | 重建 `Act2_Level.unity` |
+| Theater → 18b. Fix Build Scene List | 修正 EditorBuildSettings 场景列表 |
+| Theater → 19. Build Final Boss Arena | 重建 `BossArena_Final.unity` |
 | Theater → 90. Build Windows Player | 打包 Windows 版 |
-| Theater → 95. Diagnose Marionette | 诊断木偶脚底对齐 |
 | Theater → 98. Clear Save | 清空存档 |
-| Theater → 99. Diagnose Visual Switch | 诊断动画状态切换 |
 
 命令行重建：
 
@@ -102,24 +123,24 @@ Unity.exe -projectPath <项目路径> -batchmode -quit ^
   -executeMethod EmptyChair.EditorTools.Act1LevelBuilder.BuildAndSave
 ```
 
-## 第一幕参数
+## 参数
 
 | 项 | 值 |
 |---|---|
-| 画布 | 1920 × 1080（相机正交 5.4，视野 10.8 高） |
+| 画布 | 1920 × 1080（关卡相机正交 5.4，视野 10.8 高；Boss 场视野 14.4 高） |
 | 房间宽 | 25.2 单位（一张 21:9 背景） |
 | 地面线 | `groundY = 2.70` |
-| 关卡总长 | 151.2 单位（6 个房间） |
-| 平台 | 43 |
-| 敌人 | 9（纸人观众 7 / 提线木偶 2） |
-| 隐藏区 | x 200 ~ 219.2，出口 x=218.4 |
-| Boss 场 | 56.7 × 25.2，相机 25.6 × 14.4 |
+| 第一幕 / 第二幕总长 | 8 个房间 = 201.6 单位 |
+| 隐藏区 | 仅第一幕：x 260 附近 |
+| Boss 场（中） | 56.7 × 25.2（旧图 `boss_arena_full.png`） |
+| Boss 场（最终） | 58.8 × 25.2（新图 `boss_arena2_full.png`） |
+| 钢丝 | 第一幕 16 条 / 第二幕 22 条 / Boss 场各 5 条 |
 
 ## 注意
 
 - `.unity` / `.prefab` / `.asset` 在 `.gitattributes` 里标为 binary，冲突时**重建而不是手动合并**。
 - `Library/` `Temp/` `Logs/` `Build/` 已被 `.gitignore` 忽略。
-- `Assets/Art/Platforms/Placeholder/` 是队友的占位图（PPU=1），批量导入脚本已排除该目录。
+- 素材来源见 [ASSETS_CREDITS.md](ASSETS_CREDITS.md)。
 
 ## 提交
 

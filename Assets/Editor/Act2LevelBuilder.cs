@@ -96,8 +96,42 @@ namespace EmptyChair.EditorTools
             MakeGround(groundRoot, 0f, levelW);
             Debug.Log("[Level] 第二幕地面完整（无坑/无隐藏区入口）");
 
-            // ---------- 平台：按要求全部移除（不生成 Platforms） ----------
+            // ---------- 钢丝平台（第二幕，每房间 2~3 条；位置按背景估算）----------
+            var proots = new GameObject("Platforms").transform;
             int n = 0;
+            var wires = new (float x1, float x2, float y)[]
+            {
+                // 房间0 绞盘房
+                (3.00f, 8.00f, 5.20f), (10.00f, 16.50f, 7.40f), (17.50f, 22.50f, 5.60f),
+                // 房间1 乐器库（老人左侧留空）
+                (33.70f, 39.20f, 5.40f), (40.20f, 46.20f, 7.10f),
+                // 房间2 化妆间
+                (54.40f, 59.90f, 5.30f), (62.40f, 67.90f, 6.90f), (68.90f, 73.90f, 5.50f),
+                // 房间3 放映室
+                (83.10f, 88.60f, 5.50f), (90.10f, 95.60f, 7.60f), (96.60f, 100.10f, 6.00f),
+                // 房间4 废弃观众厅
+                (104.30f, 109.80f, 5.40f), (112.30f, 118.30f, 7.20f), (119.80f, 124.30f, 5.70f),
+                // 房间5 地下通道
+                (129.50f, 134.50f, 5.20f), (136.00f, 141.50f, 7.00f),
+                // 房间6 绞盘房(复用)
+                (155.20f, 159.70f, 5.50f), (162.20f, 167.20f, 7.30f), (169.20f, 173.70f, 5.90f),
+                // 房间7 乐器库(复用)
+                (179.40f, 183.90f, 5.20f), (186.40f, 192.40f, 7.00f), (194.40f, 199.40f, 5.60f),
+            };
+            foreach (var w in wires)
+            {
+                var wp = new Plat
+                {
+                    x = Mathf.RoundToInt(w.x1 * PPU),
+                    y = Mathf.RoundToInt(w.y * PPU),
+                    w = Mathf.RoundToInt((w.x2 - w.x1) * PPU),
+                    h = 24,
+                    type = "wire"
+                };
+                BuildPlatform(proots, wp);
+                n++;
+            }
+            Debug.Log($"[Level] 钢丝平台 {n} 条");
 
             // ---------- 玩家 ----------
             var player = BuildPlayer(new Vector3(9.6f, GROUND_Y, 0f));
@@ -558,6 +592,17 @@ namespace EmptyChair.EditorTools
             sfx.step   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_step.wav");
             sfx.eshot  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_eshot.wav");
             sfx.edie   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_edie.wav");
+            sfx.clap       = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_clap.wav");
+            sfx.eswing     = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_eswing.wav");
+            sfx.epaper     = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_epaper.wav");
+            sfx.estomp     = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_estomp.wav");
+            sfx.ebolt      = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_ebolt.wav");
+            sfx.bossphase  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_bossphase.wav");
+            sfx.duelslash  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_duelslash.wav");
+            sfx.duellunge  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_duellunge.wav");
+            sfx.duelspin   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_duelspin.wav");
+            sfx.duelslam   = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_duelslam.wav");
+            sfx.duelblock  = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_duelblock.wav");
             Debug.Log($"[Level] 音效已挂载");
 
             // ---------- 血量 UI ----------

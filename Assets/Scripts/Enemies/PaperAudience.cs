@@ -306,6 +306,7 @@ public class PaperAudience : MonoBehaviour
 
     void Clap()
     {
+        Sfx.PlayClap();
         var rb = player ? player.GetComponent<Rigidbody2D>() : null;
         if (rb != null)
         {

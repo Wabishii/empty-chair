@@ -300,6 +300,7 @@ public class BossPaper : MonoBehaviour, IDamageable
 
                     if (sf != null && sf.Length > 1)
                     {
+                        Sfx.PlayESwing();
                         atk = Atk.SwingPlay; swingIdx = 0; swingT = 0f;
                         if (armVisual != null) armVisual.enabled = false;
                         if (visual != null) visual.sprite = sf[0];
@@ -487,6 +488,7 @@ public class BossPaper : MonoBehaviour, IDamageable
     {
         if (strings == null) strings = GetComponent<BossStrings>();
         if (strings == null) strings = gameObject.AddComponent<BossStrings>();
+        Sfx.PlayNote();
         strings.Show(dur);
         if (pull == null) pull = GetComponent<BossStringPull>();
         if (pull == null) pull = gameObject.AddComponent<BossStringPull>();
@@ -512,6 +514,7 @@ public class BossPaper : MonoBehaviour, IDamageable
     void LampShot()
     {
         if (player == null) return;
+        Sfx.PlayEBolt();
         Vector2 origin = (Vector2)transform.position + new Vector2(facing * 0.9f, 3.1f);   // 胸口灯高度
         Vector2 aim = ((Vector2)player.position + Vector2.up * 1.0f - origin).normalized;
         int n = Mathf.Max(1, lampBolts);
@@ -524,6 +527,7 @@ public class BossPaper : MonoBehaviour, IDamageable
 
     void BoneBurst()
     {
+        Sfx.PlayEPaper();
         Vector2 origin = (Vector2)transform.position + new Vector2(facing * 0.8f, 3.4f);
         int n = Mathf.Max(1, boneCount);
         for (int i = 0; i < n; i++)
@@ -538,6 +542,7 @@ public class BossPaper : MonoBehaviour, IDamageable
     void RingBurst()
     {
         if (!ringBurst || ringCount <= 0) return;
+        Sfx.PlayEPaper();
         Vector2 origin = (Vector2)transform.position + new Vector2(0f, 2.2f);
         for (int i = 0; i < ringCount; i++)
         {
@@ -551,6 +556,7 @@ public class BossPaper : MonoBehaviour, IDamageable
     void PaperBurst()
     {
         if (scrapCount <= 0) return;
+        Sfx.PlayEPaper();
         Vector2 origin = (Vector2)transform.position + new Vector2(facing * 0.8f, 1.6f);
         for (int i = 0; i < scrapCount; i++)
         {
@@ -563,6 +569,7 @@ public class BossPaper : MonoBehaviour, IDamageable
 
     void DoStomp()
     {
+        Sfx.PlayEStomp();
         Vector2 center = (Vector2)transform.position + new Vector2(0f, 0.3f);
         var hits = Physics2D.OverlapCircleAll(center, stompRadius);
         bool done = false;
@@ -653,6 +660,7 @@ public class BossPaper : MonoBehaviour, IDamageable
     void Die()
     {
         dead = true;
+        Sfx.PlayEDie();
         var contact = GetComponent<ContactDamage>();
         if (contact != null) contact.Deactivate();
         SetTint(new Color(0.6f, 0.6f, 0.6f));

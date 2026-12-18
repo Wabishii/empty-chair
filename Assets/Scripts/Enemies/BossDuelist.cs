@@ -348,6 +348,7 @@ public class BossDuelist : MonoBehaviour, IDamageable
         }
         if (timer <= 0f)
         {
+            Sfx.PlayDuelLunge();
             state = State.Lunge;
             timer = lungeTime;
             stateTotal = Mathf.Max(0.01f, lungeTime);
@@ -400,6 +401,7 @@ public class BossDuelist : MonoBehaviour, IDamageable
     // ---------------- 三连斩 ----------------
     void StartCombo()
     {
+        Sfx.PlayDuelSlash();
         state = State.Combo;
         comboDone = 0;
         timer = 0.15f;
@@ -467,6 +469,7 @@ public class BossDuelist : MonoBehaviour, IDamageable
     // ---------------- 格挡 ----------------
     void StartBlock()
     {
+        Sfx.PlayDuelBlock();
         state = State.Block;
         timer = blockTime;
         stateTotal = Mathf.Max(0.01f, blockTime);
@@ -498,6 +501,7 @@ public class BossDuelist : MonoBehaviour, IDamageable
 
     void OnBlock(Vector2 fromPosition)
     {
+        Sfx.PlayDuelBlock();
         // 弹开玩家，不扣血
         var hurt = FindObjectOfType<PlayerHurt>();
         if (hurt != null)
@@ -547,6 +551,7 @@ public class BossDuelist : MonoBehaviour, IDamageable
         else if (vt != null) vt.localRotation = Quaternion.Euler(0f, 0f, -12f);
         if (timer <= 0f)
         {
+            Sfx.PlayDuelSpin();
             state = State.Spin;
             timer = spinTime;
             spinHit = false;
@@ -602,6 +607,7 @@ public class BossDuelist : MonoBehaviour, IDamageable
         else if (vt != null) vt.localRotation = Quaternion.Euler(0f, 0f, -6f);
         if (timer <= 0f)
         {
+            Sfx.PlayDuelSlam();
             BossShockwave.Spawn(transform.position + Vector3.up * 0.3f, new Color(0.92f, 0.85f, 0.7f, 0.9f), slamRadius * 2.2f);
             HitPlayer((Vector2)transform.position + new Vector2(0f, 0.6f), slamRadius, slamDamage);
             if (CameraShake.Instance != null) CameraShake.Instance.Shake(0.2f, 0.25f);
@@ -625,6 +631,7 @@ public class BossDuelist : MonoBehaviour, IDamageable
     // ---------------- 二阶段普通攻击：斜劈 ----------------
     void StartP2Slash()
     {
+        Sfx.PlayDuelSlash();
         state = State.P2Slash;
         p2SlashHit = false;
         atkAnim = false;
@@ -789,6 +796,7 @@ public class BossDuelist : MonoBehaviour, IDamageable
     void Die()
     {
         dead = true;
+        Sfx.PlayEDie();
         var col = GetComponent<Collider2D>();
         if (col != null) col.enabled = false;
         if (deathFrames != null && deathFrames.Length > 1)
