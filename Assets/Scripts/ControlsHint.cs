@@ -18,7 +18,7 @@ public class ControlsHint : MonoBehaviour
             return "移动 " + K(GameAction.Left) + " / " + K(GameAction.Right) +
                    "　　跳跃 · 二段跳 " + K(GameAction.Jump) + "　　闪避 " + K(GameAction.Dash) + "（闪避时无敌）\n" +
                    "近战 " + K(GameAction.Melee) + "　　远程 " + K(GameAction.Ranged) +
-                   "　　下穿钢丝 " + K(GameAction.Down) + "+" + K(GameAction.Jump) + "　　暂停 Esc　　对话 " + K(GameAction.Interact);
+                   "　　下穿钢丝 " + K(GameAction.Down) + "+" + K(GameAction.Jump) + "　　喝药 H　　暂停 Esc　　对话 " + K(GameAction.Interact);
         }
     }
 
@@ -33,6 +33,7 @@ public class ControlsHint : MonoBehaviour
                    "近 战：" + K(GameAction.Melee) + "　　远 程：" + K(GameAction.Ranged) + "\n" +
                    "下穿钢丝：" + K(GameAction.Down) + " + " + K(GameAction.Jump) + "（同时按，↓ 也可）　　攀爬：" + K(GameAction.Up) + " / " + K(GameAction.Down) + "\n" +
                    "对 话：" + K(GameAction.Interact) + "（靠近 NPC 时）\n" +
+                   "药 瓶：拾取后存起来（最多 3 个）；按 H 喝一瓶回复 3 点血\n" +
                    "暂 停：Esc\n" +
                    "三选一：1 / 2 / 3\n" +
                    "改键：主菜单 / 暂停菜单 →「设 置」";

@@ -52,6 +52,7 @@ public static class GameState
     public static void ClearAll()
     {
         SkipIntro = false;
+        Potions.Clear();
         loaded = true;
         items = new HashSet<string>();
         PlayerPrefs.DeleteKey(KeyItems);
