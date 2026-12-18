@@ -58,8 +58,8 @@ public class PotionHud : MonoBehaviour
             var rt = go.AddComponent<RectTransform>();
             rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
             rt.pivot = new Vector2(0f, 1f);
-            rt.sizeDelta = new Vector2(40f, 40f);
-            rt.anchoredPosition = new Vector2(24f + i * 44f, -66f);
+            rt.sizeDelta = new Vector2(44f, 44f);
+            rt.anchoredPosition = new Vector2(24f + i * 47f, -64f);
             var img = go.AddComponent<Image>();
             img.sprite = sprite;
             img.color = sprite != null ? new Color(1f, 1f, 1f, 0.16f) : new Color(0.3f, 0.28f, 0.25f, 0.4f);
@@ -73,7 +73,7 @@ public class PotionHud : MonoBehaviour
         trt.anchorMin = trt.anchorMax = new Vector2(0f, 1f);
         trt.pivot = new Vector2(0f, 1f);
         trt.sizeDelta = new Vector2(320f, 30f);
-        trt.anchoredPosition = new Vector2(164f, -73f);
+        trt.anchoredPosition = new Vector2(172f, -73f);
         hintText = tgo.AddComponent<Text>();
         hintText.font = font;
         hintText.fontSize = 16;
