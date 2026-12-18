@@ -23,7 +23,7 @@ public class SignPrompt : MonoBehaviour
                    "跳 跃　" + K(GameAction.Jump) + "（可二段跳）\n" +
                    "闪 避　" + K(GameAction.Dash) + "（期间无敌）\n" +
                    "近 战　" + K(GameAction.Melee) + "　　远 程　" + K(GameAction.Ranged) + "\n" +
-                   "下穿钢丝　" + K(GameAction.Down) + "　　交 互　" + K(GameAction.Interact) + "\n" +
+                   "下穿钢丝　" + K(GameAction.Down) + " + " + K(GameAction.Jump) + "　　交 互　" + K(GameAction.Interact) + "\n" +
                    "暂 停　Esc";
         }
     }
@@ -38,7 +38,7 @@ public class SignPrompt : MonoBehaviour
                 "跳跃：" + K(GameAction.Jump) + "（可二段跳）",
                 "闪避：" + K(GameAction.Dash) + "（期间无敌，可穿钢丝）",
                 "近战：" + K(GameAction.Melee) + "　　远程：" + K(GameAction.Ranged),
-                "下穿钢丝：" + K(GameAction.Down) + " / ↓",
+                "下穿钢丝：" + K(GameAction.Down) + " / ↓ + " + K(GameAction.Jump) + "（同时按）",
                 "交互 / 对话：" + K(GameAction.Interact),
                 "暂停：Esc　　三选一：1 / 2 / 3",
                 "改键：暂停菜单 →「设 置」",
