@@ -271,6 +271,13 @@ public class PaperAudience : MonoBehaviour, IHitFeedback
         return false;
     }
 
+    /// <summary>受击：抬手(Windup)阶段不打断，只保留闪白/后仰的视觉；其它状态才进入 Hit。</summary>
+    void EnterHitOrKeepWindup()
+    {
+        if (state == State.Windup) return;
+        Enter(State.Hit);
+    }
+
     void Enter(State s)
     {
         state = s;
@@ -341,7 +348,7 @@ public class PaperAudience : MonoBehaviour, IHitFeedback
         syVel -= 2.5f;
         flashT = 0.12f;
         sr.color = Color.white;
-        Enter(State.Hit);
+        EnterHitOrKeepWindup();
     }
 
     public void TakeDamage(int amount, Vector2 fromPosition)
@@ -365,7 +372,7 @@ public class PaperAudience : MonoBehaviour, IHitFeedback
 
         if (hpLeft <= 0) { Die(); return; }
 
-        Enter(State.Hit);
+        EnterHitOrKeepWindup();
     }
 
     void Die()
