@@ -470,7 +470,7 @@ namespace EmptyChair.EditorTools
             icName.font = font; icName.fontSize = 76; icName.fontStyle = FontStyle.Bold;
             icName.alignment = TextAnchor.MiddleCenter;
             icName.color = new Color(0.96f, 0.92f, 0.84f);
-            icName.text = duelist != null ? "首 席" : "提线纸偶";
+            icName.text = duelist != null ? "首 席" : "纸侯爵";
             icName.raycastTarget = false;
 
             var icSubGo = new GameObject("Sub");
@@ -513,7 +513,7 @@ namespace EmptyChair.EditorTools
             nameTxt.font = font; nameTxt.fontSize = 34; nameTxt.fontStyle = FontStyle.Bold;
             nameTxt.alignment = TextAnchor.MiddleCenter;
             nameTxt.color = new Color(0.96f, 0.90f, 0.78f);
-            nameTxt.text = duelist != null ? "首 席" : "提线纸偶";
+            nameTxt.text = duelist != null ? "首 席" : "纸侯爵";
             nameTxt.raycastTarget = false;
             var nsh = nameGo.AddComponent<Shadow>();
             nsh.effectColor = new Color(0f, 0f, 0f, 0.9f); nsh.effectDistance = new Vector2(2f, -2f);

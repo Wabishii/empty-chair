@@ -164,7 +164,7 @@ public class MainMenu : MonoBehaviour
                     string act = pgScene == "Act1_Level" ? "第一幕" : "第二幕";
                     where = pgRoom >= 0 ? act + " · 第 " + (pgRoom + 1) + " 间" : act;
                 }
-                else if (pgScene == "BossArena") where = "提线纸偶";
+                else if (pgScene == "BossArena") where = "纸侯爵";
                 else if (pgScene == "BossArena_Final") where = "首席";
                 else if (pgScene == "EndingA") where = "终幕";
                 else if (pgScene == "EndingB") where = "终幕";

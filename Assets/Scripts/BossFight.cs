@@ -79,7 +79,7 @@ public class BossFight : MonoBehaviour
         if (leftDoor != null) leftDoor.enabled = false;
         if (rightDoor != null) rightDoor.enabled = false;
         ApplyCameraBounds();
-        if (bossName != null) bossName.text = duelist != null ? "首 席" : "提线纸偶";
+        if (bossName != null) bossName.text = duelist != null ? "首 席" : "纸侯爵";
 
         // Boss 碰撞体设为 Trigger：玩家可以穿过 Boss，不再像一堵墙
         if (boss != null)
