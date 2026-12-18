@@ -349,6 +349,11 @@ public class BossDuelist : MonoBehaviour, IDamageable, IHitFeedback
         if (timer <= 0f)
         {
             Sfx.PlayDuelLunge();
+            {
+                float len = lungeSpeed * lungeTime * 0.85f + 1.2f;
+                Vector2 sc = (Vector2)transform.position + new Vector2(lockedDir.x * (len * 0.5f + 0.6f), 1.8f);
+                BossAttackFx.Streak(sc, facing, len, lungeHitRadius * 2f, new Color(1f, 0.86f, 0.62f, 0.72f), 0.26f);
+            }
             state = State.Lunge;
             timer = lungeTime;
             stateTotal = Mathf.Max(0.01f, lungeTime);
@@ -370,6 +375,8 @@ public class BossDuelist : MonoBehaviour, IDamageable, IHitFeedback
 
         if (HitPlayer(transform.position + (Vector3)(lockedDir * 1.2f) + Vector3.up * 1.8f, lungeHitRadius, lungeDamage))
         {
+            BossAttackFx.Ring((Vector2)transform.position + lockedDir * 1.2f + Vector2.up * 1.8f, lungeHitRadius,
+                              new Color(1f, 0.9f, 0.7f, 0.9f), 0.26f);
             EnterRecoverFromLunge();
             return;
         }
@@ -436,6 +443,7 @@ public class BossDuelist : MonoBehaviour, IDamageable, IHitFeedback
                 {
                     comboHitDone++;
                     Vector2 cc = (Vector2)transform.position + new Vector2(facing * comboForward, 1.6f);
+                    BossAttackFx.Arc(cc, comboRadius, facing, new Color(1f, 0.92f, 0.78f, 0.9f));
                     HitPlayer(cc, comboRadius, comboDamage);
                 }
             }
@@ -446,6 +454,7 @@ public class BossDuelist : MonoBehaviour, IDamageable, IHitFeedback
         {
             // 砍出去
             Vector2 c = (Vector2)transform.position + new Vector2(facing * comboForward, 1.6f);
+            BossAttackFx.Arc(c, comboRadius, facing, new Color(1f, 0.92f, 0.78f, 0.9f));
             HitPlayer(c, comboRadius, comboDamage);
             comboDone++;
             comboHitPending = false;
@@ -552,6 +561,8 @@ public class BossDuelist : MonoBehaviour, IDamageable, IHitFeedback
         if (timer <= 0f)
         {
             Sfx.PlayDuelSpin();
+            BossAttackFx.Spin((Vector2)transform.position + Vector2.up * 1.6f, spinRadius, facing,
+                              new Color(1f, 0.9f, 0.72f, 0.85f), spinTime);
             state = State.Spin;
             timer = spinTime;
             spinHit = false;
@@ -567,7 +578,11 @@ public class BossDuelist : MonoBehaviour, IDamageable, IHitFeedback
         if (!spinHit)
         {
             if (HitPlayer((Vector2)transform.position + new Vector2(0f, 1.6f), spinRadius, spinDamage))
+            {
+                BossAttackFx.Ring((Vector2)transform.position + new Vector2(0f, 1.6f), spinRadius,
+                                  new Color(1f, 0.92f, 0.72f, 0.9f), 0.28f);
                 spinHit = true;
+            }
         }
         if (timer <= 0f)
         {
@@ -608,6 +623,8 @@ public class BossDuelist : MonoBehaviour, IDamageable, IHitFeedback
         if (timer <= 0f)
         {
             Sfx.PlayDuelSlam();
+            BossAttackFx.Ring((Vector2)transform.position + new Vector2(0f, 0.6f), slamRadius,
+                              new Color(1f, 0.82f, 0.55f, 0.85f), 0.36f, 0.55f, 1.02f);
             BossShockwave.Spawn(transform.position + Vector3.up * 0.3f, new Color(0.92f, 0.85f, 0.7f, 0.9f), slamRadius * 2.2f);
             HitPlayer((Vector2)transform.position + new Vector2(0f, 0.6f), slamRadius, slamDamage);
             if (CameraShake.Instance != null) CameraShake.Instance.Shake(0.2f, 0.25f);
@@ -654,6 +671,7 @@ public class BossDuelist : MonoBehaviour, IDamageable, IHitFeedback
         {
             p2SlashHit = true;
             Vector2 c = (Vector2)transform.position + new Vector2(facing * comboForward, 1.6f);
+            BossAttackFx.Arc(c, comboRadius, facing, new Color(1f, 0.92f, 0.78f, 0.92f), 0.22f);
             HitPlayer(c, comboRadius, comboDamage);
         }
         if (timer <= 0f)
